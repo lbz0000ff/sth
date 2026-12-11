@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, unlink, writeFile } from 'node:fs/promises'
+import { join, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { pathToFileURL } from 'node:url'
 import { connect } from './http.mjs'
+import { loadDeployment } from '../../personal-agent-config.mjs'
 
-const home = new URL('../../personal-agent-home/', import.meta.url)
+const deployment = await loadDeployment()
+const home = pathToFileURL(deployment.dshHome + sep)
 const evidencePath = new URL('personal-agent-smoke.json', home)
 
 async function ledger() {
@@ -26,7 +30,7 @@ async function until(read, label, milliseconds = 90_000) {
   throw new Error(`Timed out waiting for ${label}`)
 }
 
-const rpc = await connect()
+const rpc = await connect(deployment)
 const main = await until(async () => {
   const state = (await ledger())?.global
   return state?.ready && state.mainSessionId
@@ -184,6 +188,41 @@ if (process.argv[2] === 'before-restart') {
 } else if (process.argv[2] === 'topics') {
   const { testTopics } = await import('./topic-roundtrip.mjs')
   await testTopics({ main, home, rpc, prompt, settled, answer, until, readTask })
+} else if (process.argv[2] === 'workspace-config') {
+  const previous = JSON.parse(await readFile(evidencePath, 'utf8'))
+  assert.equal(main, previous.main)
+  assert.equal((await readTask(previous.requestKey)).result.trim(), previous.marker)
+  const nonce = randomUUID()
+  const requestKey = `workspace-config-${nonce}`
+  const filename = `.personal-workspace-probe-${nonce}.txt`
+  const fixture = join(deployment.workspace, filename)
+  const marker = `WORKSPACE_${randomUUID()}`
+  await writeFile(fixture, marker, { flag: 'wx' })
+  try {
+    const reply = await settled(await prompt(`Call personal_task with these exact arguments: ${JSON.stringify({
+      action: 'start', label: 'Configured workspace verification',
+      task: `Read the workspace-relative file ${filename}. Return its exact text only.`,
+      request_key: requestKey,
+    })}. Then reply WORKSPACE_TASK_ACCEPTED.`))
+    assert.match(answer(reply), /WORKSPACE_TASK_ACCEPTED/)
+    const worker = await until(async () => {
+      const task = await readTask(requestKey)
+      if (['failed', 'interrupted', 'cancelled'].includes(task?.state)) throw new Error(`Worker ${task.state}: ${task.detail}`)
+      return task?.state === 'completed' && task
+    }, 'a completed workspace probe')
+    assert.equal(worker.result.trim(), marker)
+    const page = await rpc('session/events', {
+      request: {
+        address: { kind: 'subagent', mode: 'continuable', parentSessionId: main, childSessionId: worker.childSessionId },
+        maxMessages: 30,
+      },
+    })
+    assert.ok(page.records.some(({ event }) => event?.type === 'tool/call' && event.data.name === 'read'))
+    assert.equal(notices(await history(), previous.noticeId), 1)
+    console.log(JSON.stringify({ main, priorTaskRecovered: true, priorNotices: 1, workspace: deployment.workspace, workerRead: true }))
+  } finally {
+    await unlink(fixture)
+  }
 } else if (process.argv[2] === 'inspect') {
   console.log(JSON.stringify((await history()).slice(-25).map(event => ({
     type: event.type,
@@ -194,5 +233,5 @@ if (process.argv[2] === 'before-restart') {
     ...(event.type === 'tool/result' ? { text: text(event) } : {}),
   })), null, 2))
 } else {
-  throw new Error('Use before-restart, after-restart, replay-request, cancel, receipt-restart, baseline, tool-surfaces, topics or inspect')
+  throw new Error('Use before-restart, after-restart, replay-request, cancel, receipt-restart, baseline, tool-surfaces, topics, workspace-config or inspect')
 }

@@ -32,7 +32,32 @@ Worker 使用独立会话和仅供阅读的文件工具。任务记录包含 Wor
 
 ## 在这台电脑验证
 
-运行 `tests/restart.ps1 -OpenBrowser` 可启动个人 DSH。默认监听 `127.0.0.1:4381`，也可以通过 `-Port` 指定可用端口。
+### 部署配置
+
+从项目根目录运行 `git submodule update --init --recursive` 获取固定版本的 DSH。
+按 DSH 自带 README 安装依赖并构建。把根目录的 `personal-agent.example.json` 复制为
+`.personal-agent.local.json`，按设备填写：
+
+| 字段 | 用途 |
+| --- | --- |
+| `dshSource` | 已构建的 DSH 源码目录。可以使用检出的 submodule，也可以指定另一个相同版本的 checkout。 |
+| `dshHome` | 个人 DSH 数据目录。迁移已有实例时应指向复制过来的个人 Home。 |
+| `workspace` | 主会话和新 Worker 使用的工作区。现有会话记录的工作目录由 DSH 持久化。 |
+| `web.host` / `web.port` | DSH Web 实例的监听地址和端口。 |
+
+相对路径以配置文件所在目录为基准。通过 `PERSONAL_AGENT_CONFIG` 可选择另一份配置。
+本机配置文件和示例中的数据目录已被 Git 忽略。自定义数据目录宜放在 Git 工作树之外。
+
+在项目根目录执行 `node personal-agent-web.mjs` 可前台运行个人 DSH，默认不打开浏览器。
+Windows 可通过 `tests/restart.ps1 -OpenBrowser` 后台启动并保存测试所需的启动日志，
+也可以用 `-Config` 指定配置文件、用 `-Port` 临时覆盖端口。
+三个入口使用同一份配置，启动时将 `DSH_HOME` 和 `DSH_PERSONAL_WORKSPACE` 传给 DSH。
+首次部署仍需在个人 Web profile 中安装此 bundle。
+
+ACP 检查和委派分别使用项目根目录下的 `node personal-agent-acp.mjs --check` 和
+`node personal-agent-acp.mjs "要委派的任务"`。
+
+### 回归验证
 
 `tests/smoke.mjs before-restart` 向个人实例派发一条合成任务，并确认结果先于通知写入。
 从 PowerShell 运行 `tests/restart.ps1` 只重启个人 DSH，再运行

@@ -1,14 +1,20 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadDeployment } from '../../personal-agent-config.mjs'
 
 export const bundle = fileURLToPath(new URL('../', import.meta.url))
-const home = new URL('../../personal-agent-home/', import.meta.url)
 
-export async function connect() {
-  const stdout = await readFile(new URL('web.stdout.log', home), 'utf8')
-  const launch = [...stdout.matchAll(/dsh web: (http:\/\/127\.0\.0\.1:\d{1,5}\/[^\s]+)/g)].at(-1)?.[1]
+export async function connect(deployment) {
+  const { dshHome, web } = deployment ?? await loadDeployment()
+  const stdout = await readFile(join(dshHome, 'web.stdout.log'), 'utf8')
+  const launch = [...stdout.matchAll(/^dsh web: (https?:\/\/\S+)/gm)].at(-1)?.[1]
   if (!launch) throw new Error('Personal DSH startup URL is missing')
+  const host = web.host.includes(':') ? `[${web.host}]` : web.host
+  if (new URL(launch).hostname !== new URL(`http://${host}`).hostname) {
+    throw new Error('DSH startup URL does not match the configured listener host')
+  }
   const auth = await fetch(launch, { redirect: 'manual', signal: AbortSignal.timeout(5000) })
   if (auth.status !== 303) throw new Error(`Local startup authentication returned HTTP ${auth.status}`)
   const cookie = auth.headers.get('set-cookie')?.split(';', 1)[0]

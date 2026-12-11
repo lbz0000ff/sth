@@ -3,12 +3,8 @@ import { statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { Readable, Writable } from 'node:stream'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-
-const root = fileURLToPath(new URL('.', import.meta.url))
-const source = join(root, 'deepseek-harness')
-const dshHome = join(root, 'personal-agent-home')
-const workspace = join(root, 'personal-agent-workspace', 'deepseek-harness', 'default-workspace')
+import { pathToFileURL } from 'node:url'
+import { deploymentEnv, dshCliArgs, loadDeployment } from './personal-agent-config.mjs'
 
 function withTimeout(operation, milliseconds, label) {
   let timer
@@ -19,15 +15,17 @@ function withTimeout(operation, milliseconds, label) {
 }
 
 async function run(input, checkOnly) {
+  const deployment = await loadDeployment()
+  const { dshSource: source, dshHome, workspace } = deployment
   for (const directory of [dshHome, workspace]) {
     if (!statSync(directory).isDirectory()) throw new Error(`Expected a directory: ${directory}`)
   }
   const require = createRequire(join(source, 'packages', 'subagent', 'subagent-acp', 'package.json'))
   const sdk = await import(pathToFileURL(require.resolve('@agentclientprotocol/sdk')).href)
   const { client, methods, ndJsonStream, PROTOCOL_VERSION } = sdk
-  const child = spawn(process.execPath, ['--import', 'tsx/esm', 'apps/cli/src/bin.ts', '--profile', 'acp'], {
+  const child = spawn(process.execPath, [...dshCliArgs, '--profile', 'acp'], {
     cwd: source,
-    env: { ...process.env, DSH_HOME: dshHome, DSH_PERMISSION_MODE: 'read-only' },
+    env: { ...deploymentEnv(deployment), DSH_PERMISSION_MODE: 'read-only' },
     stdio: ['pipe', 'pipe', 'inherit'],
     windowsHide: true,
   })

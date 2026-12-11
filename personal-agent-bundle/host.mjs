@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { basename, dirname, join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { fromHost } from './runtime.mjs'
 import { registerTopics } from './topics.mjs'
 
@@ -50,11 +50,15 @@ export default class PersonalTasks extends Service {
 
   constructor(ctx) {
     super(ctx, 'personalTasks')
-    const home = resolveDshHome()
-    if (basename(home).toLowerCase() !== 'personal-agent-home') {
-      throw new Error('Personal Agent bundle requires an independent personal-agent-home')
+    if (!process.env.DSH_HOME || !isAbsolute(process.env.DSH_HOME)) {
+      throw new Error('Personal Agent requires an explicitly configured absolute DSH_HOME')
     }
-    this.workspace = join(dirname(home), 'personal-agent-workspace', 'deepseek-harness', 'default-workspace')
+    const home = resolveDshHome()
+    const workspace = process.env.DSH_PERSONAL_WORKSPACE
+    if (!workspace || !isAbsolute(workspace)) {
+      throw new Error('Personal Agent requires an absolute DSH_PERSONAL_WORKSPACE')
+    }
+    this.workspace = workspace
     this.topicCatalog = join(home, 'personal-topics.json')
     this.log = ctx.logger('personal-tasks')
     // Cordis accesses services through caller-tracking proxies. Keep the
