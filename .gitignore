@@ -1,0 +1,6 @@
+# Local DSH runtime state, credentials, sessions, and working files
+/personal-agent-home/
+/personal-agent-workspace/
+
+# Independently managed upstream and reference checkouts
+/deepseek-harness/
