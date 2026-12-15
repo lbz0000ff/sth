@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex App Server 桥接器",
+    "description": "通过 stdio 连接本机 Codex App Server，支持在指定项目目录下创建可见持久化对话、下发编码任务、在同一对话内多轮续聊返工及读取执行结果。"
+  }
+}

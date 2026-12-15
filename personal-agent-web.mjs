@@ -6,8 +6,9 @@ try {
   const deployment = await loadDeployment()
   await mkdir(deployment.dshHome, { recursive: true })
   await mkdir(deployment.workspace, { recursive: true })
-  const { host, port } = deployment.web
-  const args = [...dshCliArgs, 'web', '--host', host, '--port', String(port)]
+  const { host, port, publicUrl } = deployment.web
+  const args = [...(deployment.cliArgs ?? dshCliArgs), 'web', '--host', host, '--port', String(port)]
+  if (publicUrl) args.push('--public-url', publicUrl)
   if (!process.argv.includes('--open-browser')) args.push('--no-open')
 
   const child = spawn(process.execPath, args, {

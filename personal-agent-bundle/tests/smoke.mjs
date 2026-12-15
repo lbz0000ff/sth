@@ -179,11 +179,14 @@ if (process.argv[2] === 'before-restart') {
       maxMessages: 30,
     },
   })
-  const toolsFor = events => events.find(event => event?.type === 'request/header').data.header.tools.map(tool => tool.name)
+  const toolsFor = events => events.findLast(event => event?.type === 'request/header').data.header.tools.map(tool => tool.name)
   const personal = toolsFor(await history())
   const workerTools = toolsFor(worker.records.map(row => row.event))
-  assert.deepEqual(personal, ['personal_task'])
-  assert.deepEqual(workerTools, ['read'])
+  const expected=['personal_task','propose_topic','read','read_image','grep','glob','web_fetch',
+    'schedule_create','schedule_list','schedule_view','schedule_edit']
+  assert.deepEqual(personal.filter(t=>t!=='web_search').sort(),expected.sort())
+  for (const tool of ['glob','grep','read','read_image']) assert(workerTools.includes(tool))
+  assert(workerTools.every(tool=>['glob','grep','read','read_image','web_fetch','web_search'].includes(tool)))
   console.log(JSON.stringify({ personal, worker: workerTools }))
 } else if (process.argv[2] === 'topics') {
   const { testTopics } = await import('./topic-roundtrip.mjs')

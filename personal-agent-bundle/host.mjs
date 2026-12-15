@@ -1,7 +1,10 @@
+import { manageSchedule } from './schedules.mjs'
+import { searchHistory } from './history.mjs'
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, join } from 'node:path'
 import { fromHost } from './runtime.mjs'
-import { registerTopics } from './topics.mjs'
+import { PersonalApi } from './api.mjs'
+import { registerTopics, createCatalog } from './topics.mjs'
 
 const [{ Service }, { defineDomain, domainTable }, { z }, { resolveDshHome }] = await Promise.all([
   fromHost('@deepseek-ai/cordis'),
@@ -24,14 +27,27 @@ const taskSchema = z.object({
   childSessionId: z.string().uuid(),
   noticeId: z.string().uuid(),
   result: z.string().optional(),
+  truncated: z.boolean().optional(),
   detail: z.string().optional(),
   updatedAt: z.string(),
+  createdAt: z.string().optional(),
+  originTurn: z.number().int().optional(),
+  originSeq: z.number().int().optional(),
+  toolCallId: z.string().optional(),
+  userSeenAt: z.string().optional(),
+})
+const draftSchema = z.strictObject({
+  id: z.string().uuid(), turn: z.number().int(), seq: z.number().int(),
+  alias: z.string().trim().min(3).max(96).regex(/^[^，,\n]+$/),
+  decision: z.string().trim().min(1).max(600),
+  nextStep: z.string().trim().max(400).optional(),
+  openQuestion: z.string().trim().max(400).optional(),
 })
 const domainSpec = defineDomain({
   name: 'personal_agent',
   version: 1,
   global: {
-    schema: z.object({ mainSessionId: z.string().uuid().nullable(), ready: z.boolean() }),
+    schema: z.object({ mainSessionId: z.string().uuid().nullable(), ready: z.boolean(), scheduleIds: z.array(z.string()).optional(), drafts: z.array(draftSchema).max(12).optional() }),
     initial: { mainSessionId: null, ready: false },
   },
   tables: { tasks: domainTable(taskSchema) },
@@ -39,7 +55,7 @@ const domainSpec = defineDomain({
 
 export default class PersonalTasks extends Service {
   static inject = [
-    'sessionController', 'storageDomain', 'sessions', 'sessionPersistence',
+    'agents', 'sessionController', 'storageDomain', 'sessions', 'sessionPersistence',
     'sessionProjections', 'workspaceRegistry', 'subagents',
   ]
 
@@ -47,6 +63,12 @@ export default class PersonalTasks extends Service {
   #pending = new Map()
   #closing = false
   #main
+  #listeners = new Set()
+  #toolCalls = new Map()
+  #turnProgress = null
+  #revision = 0
+  #settingsQueue = Promise.resolve()
+  #legacyOrigins
 
   constructor(ctx) {
     super(ctx, 'personalTasks')
@@ -63,6 +85,12 @@ export default class PersonalTasks extends Service {
     this.log = ctx.logger('personal-tasks')
     // Cordis accesses services through caller-tracking proxies. Keep the
     // actual service instance as the receiver of methods using private fields.
+    this.catalog = createCatalog(this.topicCatalog)
+    this.ensureMain = this.ensureMain.bind(this)
+    this.schedule = this.schedule.bind(this)
+    this.propose = this.propose.bind(this)
+    this.perform = this.perform.bind(this)
+    this.watch = this.watch.bind(this)
     this.list = this.list.bind(this)
     this.start = this.start.bind(this)
     this.cancel = this.cancel.bind(this)
@@ -74,13 +102,50 @@ export default class PersonalTasks extends Service {
     let startup
     this.domain = await this.ctx.storageDomain.open(domainSpec)
     this.tasks = this.domain.table('tasks')
+    // The UI needs only safe activity counts and tool names, never a path, query or tool argument.
+    this.ctx.on('session/event', (session, event) => {
+      if (!['turn/start', 'step/start', 'tool/call', 'tool/result', 'turn/end'].includes(event.type) ||
+          this.#closing || session.id !== this.domain.global.get().mainSessionId) return
+      let changed = false
+      if (event.type === 'turn/start') {
+        this.#toolCalls.clear()
+        this.#turnProgress = { startedAt: event.time ?? Date.now(), steps: 0, completedTools: 0, recentTools: [] }
+        changed = true
+      } else if (event.type === 'step/start') {
+        this.#turnProgress ??= { startedAt: event.time ?? Date.now(), steps: 0, completedTools: 0, recentTools: [] }
+        this.#turnProgress = { ...this.#turnProgress, steps: this.#turnProgress.steps + 1 }
+        changed = true
+      } else if (event.type === 'tool/call') {
+        this.#toolCalls.set(event.data.callId, event.data.name)
+        this.#turnProgress ??= { startedAt: event.time ?? Date.now(), steps: 1, completedTools: 0, recentTools: [] }
+        const recentTools = [...this.#turnProgress.recentTools, event.data.name].slice(-4)
+        this.#turnProgress = { ...this.#turnProgress, recentTools, toolError: false }
+        changed = true
+      } else if (event.type === 'tool/result') {
+        this.#toolCalls.delete(event.data.message.toolCallId)
+        if (this.#turnProgress) {
+          this.#turnProgress = { ...this.#turnProgress, toolError: Boolean(event.data.message.isError), completedTools: this.#turnProgress.completedTools + 1 }
+        }
+        changed = true
+      } else if (event.type === 'turn/end') {
+        this.#toolCalls.clear()
+        this.#turnProgress = null
+        changed = true
+      }
+      if (changed) this.#publish()
+    })
+    this.ctx.on('schedule/changed', () => {
+      if (!this.#closing) this.#publish()
+    })
     this.ctx.effect(() => async () => {
       this.#closing = true
+      this.#publish()
       clearTimeout(startup)
       for (const entry of this.#active.values()) entry.controller.abort()
-      await Promise.allSettled([...this.#pending.values()])
+      await Promise.allSettled([...this.#pending.values()].map(item => item.operation))
       await Promise.allSettled([...this.#active.values()].map(entry => entry.done))
       if (this.#main) await Promise.allSettled([this.#main])
+      await this.#settingsQueue
       await this.domain.close()
     })
 
@@ -109,13 +174,11 @@ export default class PersonalTasks extends Service {
     startup = setTimeout(() => {
       void this.ensureMain().catch(error => this.log.error('Main session: %s', error.message))
     }, 0)
+    this.ctx.plugin(PersonalApi)
   }
 
   ensureMain() {
-    this.#main ??= this.#openMain().catch(error => {
-      this.#main = undefined
-      throw error
-    })
+    this.#main ??= this.#openMain().finally(() => { this.#main = undefined })
     return this.#main
   }
 
@@ -124,8 +187,12 @@ export default class PersonalTasks extends Service {
     const sessionId = previous.mainSessionId ?? randomUUID()
     if (!previous.mainSessionId) await this.domain.global.set({ mainSessionId: sessionId, ready: false })
     const known = await this.ctx.sessionPersistence.stat(sessionId)
-    if (this.ctx.workspaceRegistry.archivedSessionIds.includes(sessionId) || (previous.ready && !known)) {
-      throw new Error(`Pinned personal session ${sessionId} is archived or missing`)
+    if (previous.ready && !known) throw new Error('Pinned history is missing. Restore the session backup before continuing.')
+    if (known && this.ctx.workspaceRegistry.archivedSessionIds.includes(sessionId)) {
+      await this.ctx.workspaceRegistry.unarchiveSession(sessionId)
+    }
+    if (known && previous.ready && !this.ctx.workspaceRegistry.pinnedSessionIds.includes(sessionId)) {
+      await this.ctx.workspaceRegistry.pinSession(sessionId)
     }
     if (!known) {
       const workspace = await this.ctx.workspaceRegistry.create(this.workspace)
@@ -158,21 +225,27 @@ export default class PersonalTasks extends Service {
       .map(task => this.#public(task, false))
   }
 
-  start(agent, { task, label, requestKey }) {
+  start(agent, { task, label, requestKey, callId }) {
     this.#checkCaller(agent)
     const key = JSON.stringify([agent.id, requestKey])
     const pending = this.#pending.get(key)
-    if (pending) return pending
+    if (pending) {
+      if (pending.prompt !== task || pending.label !== label) throw new Error('Request key was already used for a different task')
+      return pending.operation
+    }
     const existing = [...this.tasks.entries()].find(([, row]) => row.caller === agent.id && row.requestKey === requestKey)?.[1]
     if (existing) {
       if (existing.prompt !== task || existing.label !== label) throw new Error('Request key was already used for a different task')
       return Promise.resolve(this.#public(existing))
     }
+    const boundary = this.ctx.agents.turnBoundaryOf(agent.session)
     const operation = this.#launch(agent, {
       id: randomUUID(), caller: agent.id, requestKey, label, prompt: task,
+      createdAt: new Date().toISOString(), toolCallId: callId,
+      originTurn: boundary.lastTurn, originSeq: boundary.openTurnStartSeq ?? agent.session.seq,
       state: 'starting', attempt: 1, childSessionId: randomUUID(), noticeId: randomUUID(),
     }).finally(() => this.#pending.delete(key))
-    this.#pending.set(key, operation)
+    this.#pending.set(key, { operation, prompt: task, label })
     return operation
   }
 
@@ -207,7 +280,7 @@ export default class PersonalTasks extends Service {
         : result.stopReason === 'completed' && text ? 'completed' : 'failed'
       await this.#write({
         ...task, state,
-        ...(text && state === 'completed' ? { result: text.slice(0, 6000) } : {}),
+        ...(text && state === 'completed' ? { result: text.slice(0, 6000), truncated: text.length > 6000 } : {}),
         ...(state === 'completed' ? {} : { detail: result.diagnostic ?? result.stopReason }),
       })
     } catch (error) {
@@ -233,17 +306,229 @@ export default class PersonalTasks extends Service {
     if (!this.isMain(agent)) return []
     const receipts = this.receipts.stateOf(agent.session)
     return [...this.tasks.entries()].map(([, task]) => task)
-      .filter(task => task.caller === agent.id && TERMINAL.has(task.state) && !receipts[task.noticeId])
+      .filter(task => task.caller === agent.id && TERMINAL.has(task.state) && !task.userSeenAt && !receipts[task.noticeId])
       .slice(0, 3)
   }
 
-  recallTopic(agent, messages, signal) {
+  async recallTopic(agent, messages, signal) {
     if (!this.isMain(agent)) return null
-    return this.recallManualTopic(agent.session, messages, signal)
+    const startedAt = this.#turnProgress?.startedAt
+    const topics = await this.recallManualTopic(agent.session, messages, signal)
+    if (topics.length && startedAt && this.#turnProgress?.startedAt === startedAt) {
+      this.#turnProgress.recalled = true
+      this.#publish()
+    }
+    return topics
   }
 
-  #write(task) {
-    return this.tasks.put(task.id, { ...task, updatedAt: new Date().toISOString() })
+  async #write(task) {
+    await this.tasks.put(task.id, { ...task, updatedAt: new Date().toISOString() })
+    this.#publish()
+  }
+
+  #publish() {
+    this.#revision++
+    for (const wake of this.#listeners) wake()
+  }
+
+  #serializeSettings(fn) {
+    const result = this.#settingsQueue.then(fn)
+    this.#settingsQueue = result.catch(() => {})
+    return result
+  }
+
+  schedule(api, name, args, {agent,signal}) {
+    this.#checkCaller(agent)
+    return this.#serializeSettings(async () => {
+      const state = this.domain.global.get()
+      const out = await manageSchedule({
+        api, signal, sessionId:agent.id, owned:state.scheduleIds ?? [],
+        save:scheduleIds => this.domain.global.set({...state,scheduleIds}),
+      },name,args)
+      this.#publish()
+      return out
+    })
+  }
+
+  propose(agent, { alias, decision, open_question, next_step }) {
+    this.#checkCaller(agent)
+    const { lastTurn, openTurnStartSeq } = this.ctx.agents.turnBoundaryOf(agent.session)
+    const draft = draftSchema.parse({
+      id: randomUUID(), turn: lastTurn, seq: openTurnStartSeq ?? agent.session.seq,
+      alias, decision,
+      ...(open_question ? { openQuestion: open_question } : {}),
+      ...(next_step ? { nextStep: next_step } : {}),
+    })
+    return this.#serializeSettings(async () => {
+      const state = this.domain.global.get()
+      const drafts = state.drafts ?? []
+      if (drafts.some(item => item.alias === draft.alias && item.decision === draft.decision &&
+          item.openQuestion === draft.openQuestion && item.nextStep === draft.nextStep)) return
+      if (drafts.length >= 12) throw Error('Please review existing topic drafts first.')
+      await this.domain.global.set({ ...state, drafts: [draft, ...drafts] })
+      this.#publish()
+    })
+  }
+
+  async #editTopics(request) {
+    const state = this.domain.global.get()
+    const drafts = state.drafts ?? []
+    const draftId = request.action === 'dismiss' ? request.id : request.draftId
+    if (draftId && !drafts.some(item => item.id === draftId)) return { error: 'conflict' }
+    const result = await this.catalog(request.action === 'dismiss' ? { action: 'topics' } : request)
+    if (result.error) return result
+    if (!draftId) return { ...result, drafts }
+    const remaining = drafts.filter(item => item.id !== draftId)
+    await this.domain.global.set({ ...state, drafts: remaining })
+    this.#publish()
+    return { ...result, drafts: remaining }
+  }
+
+  async perform(request) {
+    if (request.action === 'search') {
+      const id = this.domain.global.get().mainSessionId
+      const session = id && this.ctx.sessions.get(id)
+      if (!session) throw new Error('Main session is unavailable')
+      return searchHistory(session, request)
+    }
+    if (['topics', 'save', 'remove', 'dismiss'].includes(request.action)) {
+      return this.#serializeSettings(async () => {
+        const res = await this.#editTopics(request)
+        if (!res?.error && request.action !== 'topics') this.#publish()
+        return res
+      })
+    }
+    if (request.action === 'schedule-toggle' || request.action === 'schedule-delete') {
+      const scheduleApi = this.ctx.get('schedule')
+      const mainId = this.domain.global.get().mainSessionId
+      if (!scheduleApi || !mainId) throw new Error('Schedule service is unavailable')
+      return this.schedule(
+        scheduleApi,
+        'schedule_edit',
+        {
+          id: request.id,
+          expectedUpdatedAt: request.expectedUpdatedAt,
+          action: request.action === 'schedule-delete' ? 'delete' : (request.resume ? 'resume' : 'pause'),
+        },
+        { agent: { id: mainId }, signal: AbortSignal.timeout(10000) },
+      )
+    }
+    const agent = { id: this.domain.global.get().mainSessionId }
+    const row = this.#ownedTask(agent, request.id)
+    if (request.action === 'cancel') return this.cancel(agent, row.id)
+    if (request.action === 'seen' && TERMINAL.has(row.state) && !row.userSeenAt) {
+      await this.tasks.put(row.id, { ...row, userSeenAt: new Date().toISOString() })
+      this.#publish()
+    }
+    return this.#public(row)
+  }
+
+  // Older task rows have no launch anchor. Match only an actual start tool
+  // call by its idempotency key, never a later read or a quoted transcript.
+  async #readOrigins(caller) {
+    const missing = new Map([...this.tasks.entries()].map(([, row]) => row)
+      .filter(row => row.caller === caller && row.originTurn == null)
+      .map(row => [row.requestKey, row]))
+    const origins = new Map()
+    if (!missing.size) return origins
+    const handle = await this.ctx.sessionPersistence.open(caller, 'read')
+    try {
+      let start
+      for (let offset = 0; missing.size && !this.#closing; offset += 512) {
+        const { events } = await handle.read(offset, 512)
+        for (const event of events) {
+          if (event.type === 'turn/start') start = event
+          if (event.type !== 'assistant/message' || !start || event.data.turn !== start.data.turn) continue
+          for (const block of event.data.message.content) {
+            if (block.type !== 'tool-call' || block.name !== 'personal_task') continue
+            let args
+            try { args = JSON.parse(block.arguments) } catch { continue }
+            if (args?.action !== 'start') continue
+            const key = (typeof args.request_key === 'string' && args.request_key.trim()) || block.id
+            const row = missing.get(key)
+            if (!row || typeof args.task !== 'string' || row.prompt !== args.task.trim()) continue
+            origins.set(row.id, { originTurn: start.data.turn, originSeq: start.seq })
+            missing.delete(key)
+          }
+        }
+        if (events.length < 512) break
+      }
+    } finally { await handle.close() }
+    return origins
+  }
+
+  async *watch(signal) {
+    const caller = await this.ensureMain()
+    this.#legacyOrigins ??= this.#readOrigins(caller).catch(error => {
+      this.log.warn('Unable to locate historical tasks: %s', error.message)
+      return new Map()
+    })
+    const origins = await this.#legacyOrigins
+    let sent = -1
+    while (!signal.aborted && !this.#closing) {
+      if (sent !== this.#revision) {
+        sent = this.#revision
+        const tasks = [...this.tasks.entries()].map(([, row]) => row)
+          .filter(row => row.caller === caller)
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+          .map(row => ({
+            id: row.id, label: row.label, state: row.state, updatedAt: row.updatedAt,
+            childSessionId: row.childSessionId, unread: !!row.createdAt && TERMINAL.has(row.state) && !row.userSeenAt,
+            ...(row.result ? { preview: row.result.replace(/```[\s\S]*?```/g, ' ').replace(/[#*`>\s]+/g, ' ').trim().slice(0, 76) } : {}),
+            ...(row.originTurn !== undefined ? { originTurn: row.originTurn, originSeq: row.originSeq } : origins.get(row.id)),
+            ...(row.createdAt ? { createdAt: row.createdAt } : {}),
+          }))
+        const globalState = this.domain.global.get()
+        const drafts = (globalState.drafts ?? []).map(({id, turn, alias}) => ({id, turn, alias}))
+        const scheduleApi = this.ctx.get('schedule')
+        let schedules = []
+        if (scheduleApi && globalState.scheduleIds?.length) {
+          try {
+            schedules = await manageSchedule({
+              api: scheduleApi,
+              sessionId: caller,
+              owned: globalState.scheduleIds,
+              save: async () => {},
+            }, 'schedule_list', {})
+          } catch {
+            schedules = []
+          }
+        }
+        let topicHints = []
+        try {
+          const { topics } = await this.catalog({ action: 'topics' })
+          topicHints = topics
+            .slice()
+            .sort((a, b) => Number(Boolean(b.nextStep || b.openQuestion)) - Number(Boolean(a.nextStep || a.openQuestion)))
+            .slice(0, 3)
+            .map(t => ({
+              id: t.id,
+              alias: t.aliases[0],
+              summary: (t.nextStep || t.openQuestion || t.decision || '').slice(0, 44),
+              kind: t.nextStep ? 'next' : t.openQuestion ? 'question' : 'decision',
+            }))
+        } catch {
+          topicHints = []
+        }
+        const activeTool = this.#toolCalls.values().next().value ?? null
+        const progress = this.#turnProgress ? {
+          ...this.#turnProgress,
+          activeTool,
+          activeToolsCount: this.#toolCalls.size,
+        } : null
+        yield { tasks, drafts, schedules, topicHints, activity: activeTool, progress }
+        continue
+      }
+      await new Promise(resolve => {
+        const wake = () => {
+          this.#listeners.delete(wake)
+          signal.removeEventListener('abort', wake)
+          resolve()
+        }
+        this.#listeners.add(wake)
+        signal.addEventListener('abort', wake, { once: true })
+      })
+    }
   }
 
   #checkCaller(agent) {
@@ -262,6 +547,7 @@ export default class PersonalTasks extends Service {
       childSessionId: task.childSessionId, updatedAt: task.updatedAt,
       ...(task.detail ? { detail: task.detail } : {}),
       ...(includeResult && task.result ? { result: task.result } : {}),
+      ...(includeResult && task.truncated ? { truncated: true } : {}),
     }
   }
 }

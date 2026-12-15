@@ -2,5 +2,9 @@
   "dshSource": "./deepseek-harness",
   "dshHome": "./personal-agent-home",
   "workspace": "./personal-agent-workspace",
-  "web": { "host": "127.0.0.1", "port": 4381 }
+  "runtimeMode": "auto",
+  "web": {
+    "host": "127.0.0.1",
+    "port": 4381
+  }
 }

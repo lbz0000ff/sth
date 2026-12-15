@@ -16,3 +16,8 @@ export function fromHost(name) {
   }
   return import(pathToFileURL(file).href)
 }
+
+export function fromGateway(name) {
+  const gateway = createRequire(base.resolve('@deepseek-ai/dsh-api-gateway'))
+  return import(pathToFileURL(gateway.resolve(name)).href)
+}

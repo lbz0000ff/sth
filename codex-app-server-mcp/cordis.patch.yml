@@ -1,0 +1,24 @@
+- insert:
+    - id: codex-app-server-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: codex_bridge
+        transport: stdio
+        command: !!js "process.env.USERPROFILE + '/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node.exe'"
+        args:
+          - 'E:\something\codex-app-server-mcp\server.mjs'
+        cwd: 'E:\something'
+        toolCallTimeoutMs: 900000
+        startupTimeoutMs: 25000
+        failOnStartupError: true
+        env:
+          USERPROFILE: !!js "process.env.USERPROFILE"
+          HOME: !!js "process.env.HOME ?? process.env.USERPROFILE"
+          CODEX_HOME: !!js "process.env.CODEX_HOME ?? (process.env.USERPROFILE + '/.codex')"
+          APPDATA: !!js "process.env.APPDATA"
+          LOCALAPPDATA: !!js "process.env.LOCALAPPDATA"
+          TEMP: !!js "process.env.TEMP"
+          TMP: !!js "process.env.TMP"
+          SYSTEMROOT: !!js "process.env.SYSTEMROOT ?? 'C:\\\\Windows'"
+          COMSPEC: !!js "process.env.COMSPEC ?? 'C:\\\\Windows\\\\System32\\\\cmd.exe'"
+          PATH: !!js "process.env.PATH ?? ''"

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex App Server bridge",
+    "description": "Connects DeepSeek Harness to the local Codex app-server over stdio so the agent can create persistent project threads, dispatch coding tasks, resume conversations for review feedback, and inspect outcomes."
+  }
+}
