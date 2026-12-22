@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { loadDeployment, dshCliArgs, deploymentEnv } from '../../personal-agent-config.mjs'
 
-const { dshSource, dshHome:ownerHome } = await loadDeployment()
+const { dshSource, dshHome:ownerHome, cliArgs } = await loadDeployment()
 const live = process.argv.includes('--live-deepseek')
 const root = await mkdtemp(join(tmpdir(),'personal-check-'))
 const dshHome = join(root,'home')
@@ -40,6 +40,14 @@ for(const file of await readdir(source)) {
 }
 for(const file of ['zh.json','en.json']) await copyFile(join(source,'locale',file),join(bundle,'locale',file))
 if (!live) {
+  if(process.argv.includes('compaction')) {
+    const patch=join(bundle,'cordis.patch.yml')
+    await writeFile(patch,(await readFile(patch,'utf8')).replaceAll(
+      "name: '@deepseek-ai/dsh-compaction-basic'",
+      "name: '@deepseek-ai/dsh-compaction-basic'\n                config: { thresholdRatio: 0.06, retainTokens: 128, headroomTokens: 4096 }"))
+    await writeFile(join(workspace,'pressure.txt'),'HEAD_CHECK\n'+'模型上下文压力测试数据。'.repeat(5).concat('\n').repeat(480)+'TAIL_CHECK')
+    await writeFile(join(workspace,'recent.txt'),'RECENT_TOOL_RESULT'.repeat(80))
+  }
   await copyFile(join(source,'tests/fixture.mjs'),join(bundle,'fixture.mjs'))
   const host=join(bundle,'host.mjs')
   await writeFile(host,"import {fixture,installModel} from './fixture.mjs'\n"+(await readFile(host,'utf8'))
@@ -53,7 +61,8 @@ console.log('Isolated previews:',preview)
 let server
 async function launch(phase) {
   const fd=await open(log,'w')
-  server=spawn(process.execPath,[...dshCliArgs,'web','--no-open','--host',web.host,'--port',String(web.port)],{
+  const entry=phase==='compaction'?cliArgs:dshCliArgs
+  server=spawn(process.execPath,[...entry,'web','--no-open','--host',web.host,'--port',String(web.port)],{
     env:{...env,PERSONAL_TEST_PHASE:phase},cwd:dshSource,windowsHide:true,stdio:['ignore',fd.fd,'pipe']})
   await fd.close()
   server.stderr.on('data',d=>console.error(d.toString().replace(/https?:\/\/\S+/g,'[url]').slice(0,450)))
@@ -102,7 +111,10 @@ async function checkRestart() {
   console.log('PASS two restarts, interrupted worker, preserved main, read receipt, confirmed note and unapproved draft')
 }
 try {
-  if (!live && process.argv.includes('timers')) {
+  if (!live && process.argv.includes('compaction')) {
+    await launch('compaction')
+    console.log('PASS main tool result pruning and worker checkpoint replay')
+  } else if (!live && process.argv.includes('timers')) {
     await launch('timers')
     await stop()
     await launch('timers-restart')

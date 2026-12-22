@@ -66,9 +66,17 @@
             name: '@local/dsh-personal-agent/tools'
           - id: compaction
             name: cordis:group
+            group: true
             isolate:
               compaction: true
+              toolResultPruner: true
             config:
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
               - id: command-compact
@@ -80,6 +88,14 @@
         name: Personal worker
         description: Focused worker for self-contained tasks with read-only file access.
         plugins:
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:

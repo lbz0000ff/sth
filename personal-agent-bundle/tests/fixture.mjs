@@ -6,10 +6,40 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 const { createUserMessage, LlmAdapter } = await fromHost('@deepseek-ai/dsh-llm')
 
+const pressure=process.env.PERSONAL_TEST_PHASE==='compaction'
+const observed=new Set()
 class LocalModel extends LlmAdapter {
-  async resolveModel(provider,model) { return {provider,id:model,name:model} }
+  async resolveModel(provider,model) {
+    return {provider,id:model,name:model,...(pressure?{context:{contextWindow:100000}}:{})}
+  }
   async *stream({signal,tools=[],messages}) {
     const names=tools.map(tool=>tool.name)
+    if(pressure) {
+      const main=names.includes('personal_task')
+      const body=JSON.stringify(messages)
+      const summary=body.includes('CONTEXT CHECKPOINT COMPACTION')
+      if(!summary && !messages.some(m=>m.role==='tool')) {
+        const args=JSON.stringify({file_path:main?'pressure.txt':'recent.txt'})
+        const call={id:'read-pressure',name:'read'}
+        yield {type:'block-start',index:0,blockType:'tool-call'}
+        yield {type:'tool-call-delta',index:0,...call,argumentsDelta:args}
+        yield {type:'block-end',index:0,block:{type:'tool-call',...call,arguments:args}}
+        yield {type:'finish',reason:{kind:'tool-calls'}}
+        return
+      }
+      if(main && !summary) {
+        const result=messages.findLast(m=>m.role==='tool')?.content[0]?.text
+        if(result?.includes('HEAD_CHECK') && result.includes('tool result middle pruned') && result.length===5159) observed.add('pruned')
+      }
+      if(summary && body.includes('WORKER_HISTORY')) observed.add('summary')
+      if(!main && !summary && body.includes('<compacted-summary>') && body.includes('SHORT_CHECKPOINT') && body.includes('RECENT_TOOL_RESULT') && !body.includes('WORKER_HISTORY')) observed.add('replay')
+      const text=summary?'SHORT_CHECKPOINT':'OK'
+      yield {type:'block-start',index:0,blockType:'text'}
+      yield {type:'text-delta',index:0,text}
+      yield {type:'block-end',index:0,block:{type:'text',text}}
+      yield {type:'finish',reason:{kind:'stop'}}
+      return
+    }
     if (names.includes('personal_task')) {
       for(const key of ['read','read_image','glob','grep','web_fetch','schedule_create','schedule_list','schedule_view','schedule_edit','propose_topic']) assert(names.includes(key),key)
     } else if (names.includes('read')) {
@@ -77,6 +107,28 @@ export async function fixture(service, id) {
   const { agent, error } = await service.ctx.sessionController.resolveAgent(id)
   if(error) throw error
   const session = agent.session
+  if(pressure) {
+    agent.model.select({provider:'personal-fixture',model:'fixture'})
+    const idle=new Promise(resolve=>{
+      const off=service.ctx.on('agent/status',({agent:a,status})=>{
+        if(a===agent && status==='idle'){off();resolve()}
+      })
+    })
+    agent.followup(createUserMessage({source:{kind:'user'},content:[{type:'text',text:'read pressure'}]}))
+    await idle
+    assert(observed.has('pruned'),'main result not pruned')
+    const job=await service.start(agent,{task:'WORKER_HISTORY'+'测试数据'.repeat(5000),label:'压力测试',requestKey:'pressure',callId:'pressure'})
+    for(let i=0;i<300;i++){
+      const row=service.tasks.get(job.id)
+      if(row.state==='completed') break
+      assert(['starting','running'].includes(row.state),row.detail)
+      await delay(100)
+    }
+    assert.equal(service.tasks.get(job.id).state,'completed')
+    assert.deepEqual([...observed],['pruned','summary','replay'])
+    console.log('PERSONAL_FIXTURE_READY')
+    return
+  }
   if (process.env.PERSONAL_TEST_PHASE.startsWith('timers')) {
     const api=service.ctx.schedule
     const run=(name,args={})=>service.schedule(api,'schedule_'+name,args,{agent,signal:new AbortController().signal})
