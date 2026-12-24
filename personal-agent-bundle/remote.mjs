@@ -12,7 +12,9 @@ export function personalRemote(z) {
     source: z.string().trim().min(1).max(240),
   })
   const action = z.discriminatedUnion('action', [
-    ...['seen', 'cancel', 'detail'].map(action => z.strictObject({ action: z.literal(action), id: z.string().uuid() })),
+    ...['cancel', 'detail'].map(action => z.strictObject({ action: z.literal(action), id: z.string().uuid() })),
+    z.strictObject({action:z.literal('seen'),id:z.string().uuid(),attempt:z.number().int().positive().optional()}),
+    z.strictObject({action:z.literal('followup'),id:z.string().uuid(),text:z.string().trim().min(1).max(12000),key:z.string().uuid()}),
     z.strictObject({ action: z.literal('search'), query:z.string().trim().min(1).max(100), before:z.number().int().positive().optional() }),
     z.strictObject({ action: z.literal('topics') }),
     z.strictObject({ action: z.literal('dismiss'), id: z.string().uuid() }),

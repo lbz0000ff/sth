@@ -8,12 +8,50 @@ const { createUserMessage, LlmAdapter } = await fromHost('@deepseek-ai/dsh-llm')
 
 const pressure=process.env.PERSONAL_TEST_PHASE==='compaction'
 const observed=new Set()
+const continuity=process.env.PERSONAL_TEST_PHASE?.startsWith('continuity')
+const workerStarted=Promise.withResolvers()
+const releaseWorker=Promise.withResolvers()
+const chatStarted=Promise.withResolvers()
+const releaseChat=Promise.withResolvers()
+let mainCalls=0
+let continuationTarget
 class LocalModel extends LlmAdapter {
   async resolveModel(provider,model) {
     return {provider,id:model,name:model,...(pressure?{context:{contextWindow:100000}}:{})}
   }
   async *stream({signal,tools=[],messages}) {
     const names=tools.map(tool=>tool.name)
+    if(continuity) {
+      const body=JSON.stringify(messages)
+      if(names.includes('personal_task')){
+        mainCalls++
+        assert(body.includes('CHAT_C') && !body.includes('MORE_42'))
+        if(continuationTarget && mainCalls===1){
+          const args=JSON.stringify({action:'followup',task_id:continuationTarget,task:'AFTER_99'})
+          const call={id:'continue-job',name:'personal_task'}
+          yield {type:'block-start',index:0,blockType:'tool-call'}
+          yield {type:'tool-call-delta',index:0,...call,argumentsDelta:args}
+          yield {type:'block-end',index:0,block:{type:'tool-call',...call,arguments:args}}
+          yield {type:'finish',reason:{kind:'tool-calls'}}
+          return
+        }
+        if(!continuationTarget){
+          chatStarted.resolve()
+          await releaseChat.promise
+        }
+      }
+      if(body.includes('CANCEL_THIS'))while(!signal.aborted)await delay(25)
+      if(body.includes('BASE_17') && !body.includes('ADD_23')){
+        workerStarted.resolve()
+        await releaseWorker.promise
+      }
+      const text=['BASE_17','ADD_23','MORE_42','AFTER_99'].filter(k=>body.includes(k)).join('+')||'unexpected'
+      yield {type:'block-start',index:0,blockType:'text'}
+      yield {type:'text-delta',index:0,text}
+      yield {type:'block-end',index:0,block:{type:'text',text}}
+      yield {type:'finish',reason:{kind:'stop'}}
+      return
+    }
     if(pressure) {
       const main=names.includes('personal_task')
       const body=JSON.stringify(messages)
@@ -89,7 +127,8 @@ class LocalModel extends LlmAdapter {
       }
     }
     if (command==='慢速回复') await delay(2500)
-    const text=command==='再聊别的'?'换个话题继续。':command==='第三个话题'?'好的，继续。':command==='帮我在后台整理一下存储方案。'?'好，我会把结果放在后台任务里。':
+    const text=worker && ['追加磁盘容量','补充兼容性'].every(t=>JSON.stringify(messages).includes(t))?'已包含磁盘容量和兼容性':
+      command==='再聊别的'?'换个话题继续。':command==='第三个话题'?'好的，继续。':command==='帮我在后台整理一下存储方案。'?'好，我会把结果放在后台任务里。':
       command==='那下一步先做什么？'?'先把主对话和任务记录放在同一台主机上。这样换一台设备，也能看到之前的进度。':
       command==='以后手机也能接着聊吗？'?'可以。电脑和手机共用一条主对话，你在任意一端看过的任务结果都会同步。':
       command?.startsWith('这是第 ')?'这是一段用于检查长记录滚动与换行的示例。':
@@ -107,6 +146,66 @@ export async function fixture(service, id) {
   const { agent, error } = await service.ctx.sessionController.resolveAgent(id)
   if(error) throw error
   const session = agent.session
+  if(continuity){
+    agent.model.select({provider:'personal-fixture',model:'fixture'})
+    const wait=async job=>{
+      for(let n=0;n<200;n++){
+        const row=service.list(agent,job.id)
+        if(row.state!=='running'&&row.state!=='starting'){
+          assert.equal(row.state,'completed',row.detail)
+          assert.equal(row.childSessionId,job.childSessionId)
+          return row
+        }
+        await delay(50)
+      }
+      throw Error('Worker did not settle')
+    }
+    const send=(job,text,key=text)=>service.followup(agent,job.id,text,key,AbortSignal.timeout(10000))
+    if(process.env.PERSONAL_TEST_PHASE==='continuity'){
+      const job=await service.start(agent,{task:'BASE_17',label:'continuity',requestKey:'first',callId:'first'})
+      await workerStarted.promise
+      try { await Promise.all([send(job,'ADD_23'),send(job,'ADD_23')]) } finally {releaseWorker.resolve()}
+      const first=await wait(job)
+      assert.equal(first.result,'BASE_17+ADD_23')
+      assert.equal(first.followupCount,1)
+      await assert.rejects(send(job,'bad','ADD_23'),/different/)
+      agent.followup(createUserMessage({source:{kind:'user'},content:[{type:'text',text:'CHAT_C'}]}))
+      await chatStarted.promise
+      let second
+      try {
+        await send(job,'MORE_42')
+        second=await wait(job)
+      } finally { releaseChat.resolve() }
+      assert.equal(second.attempt,2)
+      assert.equal(second.result,'BASE_17+ADD_23+MORE_42')
+    } else {
+      const [job]=service.list(agent)
+      assert.equal(job.attempt,2)
+      await send(job,'MORE_42')
+      continuationTarget=job.id
+      const idle=new Promise(resolve=>{
+        const off=service.ctx.on('agent/status',({agent:a,status})=>{
+          if(a===agent && status==='idle'){off();resolve()}
+        })
+      })
+      agent.followup(createUserMessage({source:{kind:'user'},content:[{type:'text',text:'CHAT_C continue'}]}))
+      await idle
+      const third=await wait(job)
+      assert.equal(third.attempt,3)
+      assert.equal(third.result,'BASE_17+ADD_23+MORE_42+AFTER_99')
+      assert.equal(third.followupCount,3)
+      await service.perform({action:'seen',id:job.id,attempt:2})
+      assert(!service.tasks.get(job.id).userSeenAt)
+      await service.perform({action:'followup',id:job.id,text:'CANCEL_THIS',key:crypto.randomUUID()})
+      assert.equal((await service.cancel(agent,job.id)).state,'cancelled')
+      await assert.rejects(send(job,'UNEXPECTED'),/cannot currently/)
+    }
+    await delay(300)
+    assert.equal(mainCalls,process.env.PERSONAL_TEST_PHASE==='continuity'?1:2)
+    await service.ctx.sessions.flush(session)
+    console.log('PERSONAL_FIXTURE_READY')
+    return
+  }
   if(pressure) {
     agent.model.select({provider:'personal-fixture',model:'fixture'})
     const idle=new Promise(resolve=>{

@@ -35,6 +35,11 @@
                 silent unless relevant to this request. User-visible alerts are automatic. When the user
                 refers to a background job or asks to use its outcome, call personal_task (list or get)
                 to read the saved result, because jobs already viewed in the UI omit automatic notices.
+                For additions or continued work on a clearly identified task, use personal_task
+                action=followup with its task_id and only the new instructions in task. Look up
+                IDs with list/get. Ask if multiple tasks fit. Do not forward casual conversation,
+                status questions or unrelated messages. Never restart stopped work implicitly.
+                A followup receipt confirms submission only, not completion.
                 For explicit future work use schedule_create, not a waiting worker. Resolve relative
                 times with after_seconds. Confirm the actual next time in the user's zone and say
                 delivery is in this chat while the host runs. Never promise a phone push. Only manage

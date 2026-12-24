@@ -19,7 +19,9 @@ const { personalRemote } = (() => {
             source: z.string().trim().min(1).max(240),
         });
         const action = z.discriminatedUnion('action', [
-            ...['seen', 'cancel', 'detail'].map(action => z.strictObject({ action: z.literal(action), id: z.string().uuid() })),
+            ...['cancel', 'detail'].map(action => z.strictObject({ action: z.literal(action), id: z.string().uuid() })),
+            z.strictObject({ action: z.literal('seen'), id: z.string().uuid(), attempt: z.number().int().positive().optional() }),
+            z.strictObject({ action: z.literal('followup'), id: z.string().uuid(), text: z.string().trim().min(1).max(12000), key: z.string().uuid() }),
             z.strictObject({ action: z.literal('search'), query: z.string().trim().min(1).max(100), before: z.number().int().positive().optional() }),
             z.strictObject({ action: z.literal('topics') }),
             z.strictObject({ action: z.literal('dismiss'), id: z.string().uuid() }),
@@ -714,7 +716,7 @@ function Panel(props) {
                             React.createElement(Icon, { name: "devices" }),
                             "\u591A\u7AEF\u626B\u7801\u4E0E\u8BBE\u5907\u914D\u5BF9"),
                         React.createElement(Icon, { name: "next" })),
-                    React.createElement("p", { className: "pa-subtitle" }, "\u6253\u5F00\u767B\u5F55\u94FE\u63A5\u3001\u624B\u673A\u626B\u7801\u4E0E\u65B0\u8BBE\u5907\u914D\u5BF9\u5BA1\u6279\uFF0C\u8BA9\u624B\u673A\u3001\u5E73\u677F\u4E0E\u7535\u8111\u5171\u4EAB\u540C\u4E00\u6761\u4E3B\u5BF9\u8BDD\u3002")))) : view.kind === 'search' ? (React.createElement(History, { ...props })) : topics ? (React.createElement(Topics, { ...props })) : detail ? (React.createElement(Detail, { ...props, task: tasks.find(t => t.id === view.id) })) : (React.createElement(TaskList, { ...props }))))));
+                    React.createElement("p", { className: "pa-subtitle" }, "\u6253\u5F00\u767B\u5F55\u94FE\u63A5\u3001\u624B\u673A\u626B\u7801\u4E0E\u65B0\u8BBE\u5907\u914D\u5BF9\u5BA1\u6279\uFF0C\u8BA9\u624B\u673A\u3001\u5E73\u677F\u4E0E\u7535\u8111\u5171\u4EAB\u540C\u4E00\u6761\u4E3B\u5BF9\u8BDD\u3002")))) : view.kind === 'search' ? (React.createElement(History, { ...props })) : topics ? (React.createElement(Topics, { ...props })) : detail ? (React.createElement(Detail, { key: view.id, ...props, task: tasks.find(t => t.id === view.id) })) : (React.createElement(TaskList, { ...props }))))));
 }
 function AlertSetting({ alerts }) {
     const [value, setValue] = useState(() => alerts.status());
@@ -800,22 +802,26 @@ function History({ request, jump }) {
             React.createElement("button", { disabled: busy, onClick: () => search(true) }, "\u7EE7\u7EED\u67E5\u627E\u66F4\u65E9\u7684\u8BB0\u5F55"))));
 }
 function Duration({ task }) {
+    const start = task.resumedAt ?? task.createdAt;
     const [now, setNow] = useState(Date.now);
     const live = active(task);
     useEffect(() => {
-        if (!live || !task.createdAt)
+        if (!live || !start)
             return;
         const timer = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(timer);
-    }, [live, task.createdAt]);
-    if (!task.createdAt)
+    }, [live, start]);
+    if (!start)
         return null;
-    const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(task.createdAt)) / 1000));
+    const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(start)) / 1000));
     return React.createElement(React.Fragment, null,
         " \u00B7 ",
         !live && !seconds ? '不到 1 秒' : seconds < 60 ? seconds + ' 秒' : Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒');
 }
 function Detail({ task, request, jump, worker, dialog }) {
+    const [extra, setExtra] = useState('');
+    const [delivery, setDelivery] = useState('');
+    const submission = useRef(null);
     const [copied, setCopied] = useState('');
     const [info, setInfo] = useState(null);
     const [message, setMessage] = useState('');
@@ -832,27 +838,28 @@ function Detail({ task, request, jump, worker, dialog }) {
             }).catch(() => live && setMessage('无法加载结果'));
         }
         return () => { live = false; };
-    }, [task?.id, task?.state, retry]);
+    }, [task?.id, task?.state, task?.attempt, retry]);
     useEffect(() => {
-        if (!info || active(info) || !task?.unread)
+        if (!info || active(info) || !task?.unread || task.attempt !== info.attempt)
             return;
         let sent = false;
         const mark = () => {
             if (sent || document.visibilityState !== 'visible')
                 return;
             sent = true;
-            request({ action: 'seen', id: info.id }).catch(() => setMessage('未能同步已读状态'));
+            request({ action: 'seen', id: info.id, attempt: info.attempt }).catch(() => setMessage('未能同步已读状态'));
         };
         mark();
         document.addEventListener('visibilitychange', mark);
         return () => document.removeEventListener('visibilitychange', mark);
-    }, [info, task?.unread]);
+    }, [info, task?.unread, task?.attempt]);
     if (!task)
         return React.createElement("p", null, "\u6682\u65F6\u627E\u4E0D\u5230\u8FD9\u6761\u4EFB\u52A1\u3002");
     return (React.createElement(React.Fragment, null,
         React.createElement("h3", null, task.label),
         React.createElement("small", null,
             states[task.state],
+            task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行',
             React.createElement(Duration, { task: task }),
             " \u00B7 ",
             new Date(task.updatedAt).toLocaleString('zh-CN')),
@@ -876,6 +883,37 @@ function Detail({ task, request, jump, worker, dialog }) {
         task.state === 'failed' && info?.detail && React.createElement("details", null,
             React.createElement("summary", null, "\u9519\u8BEF\u8BE6\u60C5"),
             React.createElement("p", null, info.detail)),
+        info?.previousResult && React.createElement("details", null,
+            React.createElement("summary", null, "\u4E0A\u4E00\u6B21\u7ED3\u679C"),
+            React.createElement("p", null, info.previousResult)),
+        ['running', 'completed', 'interrupted', 'failed'].includes(task.state) && (React.createElement("form", { onSubmit: async (e) => {
+                e.preventDefault();
+                const text = extra.trim();
+                if (!text || busy)
+                    return;
+                if (submission.current?.text !== text)
+                    submission.current = { text, key: crypto.randomUUID() };
+                setBusy(true);
+                try {
+                    await request({ action: 'followup', id: task.id, ...submission.current });
+                    submission.current = null;
+                    setExtra('');
+                    setDelivery('已发给原 Worker');
+                }
+                catch {
+                    setDelivery('未确认送达，请保留原文重试或查看执行过程。');
+                }
+                finally {
+                    setBusy(false);
+                }
+            } },
+            React.createElement("label", null,
+                "\u8865\u5145\u8981\u6C42",
+                task.followupCount > 0 && ' · 已追加 ' + task.followupCount + ' 次',
+                React.createElement("textarea", { rows: 2, maxLength: 12000, value: extra, disabled: busy, onChange: e => { setExtra(e.target.value); setDelivery(''); }, placeholder: "\u6CBF\u7528\u8FD9\u9879\u4EFB\u52A1\u7684\u4E0A\u4E0B\u6587\u2026" })),
+            React.createElement("div", { className: "pa-actions" },
+                React.createElement("button", { type: "submit", className: "pa-solid", disabled: !extra.trim() || busy }, active(task) ? '追加要求' : '继续任务'),
+                React.createElement("small", { role: "status" }, delivery)))),
         React.createElement("div", { className: "pa-actions" },
             task.originTurn != null && React.createElement("button", { onClick: async () => { if (!await jump(task))
                     setMessage('暂时未找到对应的历史消息'); } }, "\u56DE\u5230\u53D1\u8D77\u5904"),

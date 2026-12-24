@@ -12,14 +12,14 @@ export const inject = ['tools', 'personalTasks', 'agents']
 export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'personal_task',
-    description: 'Start, list, inspect or cancel a background task. Starting returns immediately.',
+    description: 'Start, list, inspect, follow up or cancel background work. followup sends incremental instructions to the same running or finished worker. Both start and followup return on admission.',
     environment: 'independent',
     parameters: {
-      action: { type: 'string', required: true, enum: ['start', 'list', 'get', 'cancel'] },
-      task: { type: 'string', description: 'Self-contained instructions for start.' },
+      action: { type: 'string', required: true, enum: ['start', 'list', 'get', 'followup', 'cancel'] },
+      task: { type: 'string', description: 'Self-contained initial task or incremental followup instructions.' },
       label: { type: 'string', description: 'Short title for start.' },
-      request_key: { type: 'string', description: 'Stable key for an explicitly requested retry of the same start submission.' },
-      task_id: { type: 'string', description: 'Task ID for get or cancel.' },
+      request_key: { type: 'string', description: 'Reuse a stable key only for retries of the same submission.' },
+      task_id: { type: 'string', description: 'Task ID for get, followup or cancel.' },
     },
     output: {
       schema: { type: 'string' },
@@ -38,7 +38,10 @@ export function apply(ctx) {
         return JSON.stringify(await ctx.personalTasks.start(agent, { task, label, requestKey, callId }))
       }
       if (args.action === 'list') return JSON.stringify(ctx.personalTasks.list(agent))
-      if (!args.task_id) throw new Error('Get and cancel require task_id')
+      if (!args.task_id) throw new Error('Get, followup and cancel require task_id')
+      if (args.action==='followup') return JSON.stringify(await ctx.personalTasks.followup(
+        agent,args.task_id,args.task?.trim(),args.request_key?.trim()||callId,exec.signal))
+      if (!['get','cancel'].includes(args.action)) throw Error('Invalid task action')
       return JSON.stringify(args.action === 'get'
         ? ctx.personalTasks.list(agent, args.task_id)
         : await ctx.personalTasks.cancel(agent, args.task_id))
@@ -81,8 +84,15 @@ export function apply(ctx) {
     }
   })
 
-  ctx.on('agent/pre-step', async ({ agent, step, signal }, next) => {
-    const decision = await next()
+  ctx.on('agent/pre-step', async ({ agent, messages, step, signal }, next) => {
+    // A cold continuation wakes its parent even when the ledger owns delivery.
+    // Never reject a mixed batch or interrupt a turn already in progress.
+    const keep=m=>!ctx.personalTasks.isTaskSettlement(agent,m)
+    if(step===1 && messages.length && !messages.some(keep))return {kind:'reject'}
+    let decision = await next()
+    if(decision.kind!=='reject' && decision.messages.some(m=>!keep(m))) {
+      decision={...decision,messages:decision.messages.filter(keep)}
+    }
     if (decision.kind === 'reject' || step !== 1 || signal.aborted) return decision
     const notices = ctx.personalTasks.pendingNotices(agent)
     const topics = await ctx.personalTasks.recallTopic(agent, decision.messages, signal)

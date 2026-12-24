@@ -37,6 +37,27 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await capture('chat')
   console.log('Page', await page.evaluate(()=>({dark:document.body.hasAttribute('data-ds-dark-theme'),inline:document.querySelectorAll('.pa-inline').length})))
+  if(process.argv.includes('worker-ui') && dshHome.includes('personal-check-')) {
+    await navigate('后台任务')
+    await page.locator('.pa-item').filter({hasText:'存储方案调研'}).click()
+    const field=page.locator('.pa-dialog textarea')
+    await field.fill('追加磁盘容量')
+    await button('追加要求').click()
+    await page.getByText('已发给原 Worker').waitFor().catch(async e=>{
+      console.log(errors,await field.isDisabled(),await field.inputValue(),await page.locator('.pa-dialog').innerText())
+      throw e
+    })
+    await writeFile(join(dshHome,'finish'),'done')
+    await button('继续任务').waitFor({timeout:15000})
+    await field.fill('补充兼容性')
+    await button('继续任务').click()
+    await page.locator('.pa-result').filter({hasText:'已包含磁盘容量和兼容性'}).waitFor({timeout:15000})
+    await capture('continued')
+    assert.deepEqual(errors,[])
+    console.log('PASS running and completed worker from task detail')
+    await browser.close()
+    process.exit(0)
+  }
   const scroll=page.locator('[data-conversation-scroll]').first()
   const top=()=>scroll.evaluate(el=>el.scrollTop)
   await scroll.evaluate(el=>el.scrollTop=(el.scrollHeight-el.clientHeight)*.38)
@@ -60,7 +81,7 @@ try {
     const edge=s.getBoundingClientRect().top
     const row=[...s.querySelectorAll('[data-chat-flow-kind="user"],[data-chat-group-part="response"]')]
       .find(el=>el.offsetHeight && el.getBoundingClientRect().bottom>edge)
-    return row && [row.dataset.chatAnchorKey,row.getBoundingClientRect().top-edge]
+    return row && [row.dataset.chatAnchorKey,row.getBoundingClientRect().top-edge,row.dataset.chatTurn,s.scrollTop,s.scrollHeight]
   })
   const reading=await visibleAnchor()
   const location=await anchor()
@@ -70,6 +91,7 @@ try {
   await button('个人对话').click()
   await page.waitForTimeout(600)
   const sameRow=await visibleAnchor()
+  console.log('Response anchor before/after workbench',reading,sameRow)
   assert(reading?.[0] && reading[0]===sameRow?.[0] && Math.abs(reading[1]-sameRow[1])<3,'Visible response moved')
   const returned=await anchor()
   console.log('Reading position',location,returned)

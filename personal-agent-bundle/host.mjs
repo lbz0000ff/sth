@@ -24,6 +24,7 @@ const taskSchema = z.object({
   prompt: z.string(),
   state: z.enum(['starting', 'running', 'cancelling', 'completed', 'failed', 'cancelled', 'interrupted']),
   attempt: z.number().int().positive(),
+  resumedAt: z.string().optional(),
   childSessionId: z.string().uuid(),
   noticeId: z.string().uuid(),
   result: z.string().optional(),
@@ -35,6 +36,8 @@ const taskSchema = z.object({
   originSeq: z.number().int().optional(),
   toolCallId: z.string().optional(),
   userSeenAt: z.string().optional(),
+  additions: z.array(z.object({key:z.string(), text:z.string(), messageId:z.string(), at:z.string()})).optional(),
+  previousResult: z.string().optional(),
 })
 const draftSchema = z.strictObject({
   id: z.string().uuid(), turn: z.number().int(), seq: z.number().int(),
@@ -60,6 +63,7 @@ export default class PersonalTasks extends Service {
   ]
 
   #active = new Map()
+  #updates = new Map()
   #pending = new Map()
   #closing = false
   #main
@@ -93,6 +97,8 @@ export default class PersonalTasks extends Service {
     this.watch = this.watch.bind(this)
     this.list = this.list.bind(this)
     this.start = this.start.bind(this)
+    this.followup = this.followup.bind(this)
+    this.isTaskSettlement = this.isTaskSettlement.bind(this)
     this.cancel = this.cancel.bind(this)
     this.pendingNotices = this.pendingNotices.bind(this)
     this.recallTopic = this.recallTopic.bind(this)
@@ -143,6 +149,7 @@ export default class PersonalTasks extends Service {
       clearTimeout(startup)
       for (const entry of this.#active.values()) entry.controller.abort()
       await Promise.allSettled([...this.#pending.values()].map(item => item.operation))
+      await Promise.allSettled(this.#updates.values())
       await Promise.allSettled([...this.#active.values()].map(entry => entry.done))
       if (this.#main) await Promise.allSettled([this.#main])
       await this.#settingsQueue
@@ -215,6 +222,12 @@ export default class PersonalTasks extends Service {
     return agent?.id === this.domain.global.get().mainSessionId
   }
 
+  isTaskSettlement(agent,message) {
+    const source=message.source
+    if(source?.kind!=='subagent-settled' || !this.isMain(agent))return false
+    return [...this.tasks.entries()].some(([,row])=>row.caller===agent.id && row.childSessionId===source.senderSessionId)
+  }
+
   list(agent, id) {
     this.#checkCaller(agent)
     if (id) return this.#public(this.#ownedTask(agent, id))
@@ -256,7 +269,7 @@ export default class PersonalTasks extends Service {
     this.#active.set(task.id, entry)
     entry.done = this.#runWorker(agent, task, entry).catch(error => {
       this.log.error('Task %s could not record its outcome: %s', task.id, error.message)
-    }).finally(() => this.#active.delete(task.id))
+    }).finally(() => { if(this.#active.get(task.id)===entry) this.#active.delete(task.id) })
     return this.#public(this.tasks.get(task.id))
   }
 
@@ -274,24 +287,88 @@ export default class PersonalTasks extends Service {
       if (entry.controller.signal.aborted) await activation.dispose()
       else await this.#write({ ...task, state: 'running' })
       const result = await activation.result
-      const text = result.output.filter(item => item.type === 'text').map(item => item.text).join('\n').trim()
-      const state = this.#closing ? 'interrupted'
-        : entry.controller.signal.aborted ? 'cancelled'
-        : result.stopReason === 'completed' && text ? 'completed' : 'failed'
-      await this.#write({
-        ...task, state,
-        ...(text && state === 'completed' ? { result: text.slice(0, 6000), truncated: text.length > 6000 } : {}),
-        ...(state === 'completed' ? {} : { detail: result.diagnostic ?? result.stopReason }),
-      })
+      await this.#settle(task.id,entry,result)
     } catch (error) {
       if (activation) await activation.dispose().catch(() => undefined)
-      const state = this.#closing ? 'interrupted' : entry.controller.signal.aborted ? 'cancelled' : 'failed'
-      await this.#write({ ...task, state, detail: error.message })
+      await this.#settle(task.id,entry,{stopReason:'error',diagnostic:error.message})
     }
+  }
+
+  // Serialize admission and settlement, never the long-running model turn.
+  #update(id,fn) {
+    const op=(this.#updates.get(id)??Promise.resolve()).catch(()=>{}).then(fn)
+    this.#updates.set(id,op)
+    const clear=()=>{if(this.#updates.get(id)===op)this.#updates.delete(id)}
+    op.then(clear,clear)
+    return op
+  }
+
+  #settle(id,entry,result) {
+    return this.#update(id,async()=>{
+      if(this.#active.get(id)!==entry)return
+      const text=(result.output??[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()
+      const state=this.#closing?'interrupted':entry.controller.signal.aborted?'cancelled':
+        result.stopReason==='completed' && text?'completed':'failed'
+      await this.#write({...this.tasks.get(id),state,
+        ...(state==='completed'?{result:text.slice(0,6000),truncated:text.length>6000}:
+          {detail:result.diagnostic??result.stopReason})})
+    })
+  }
+
+  followup(agent,id,text,key,signal) {
+    this.#checkCaller(agent)
+    if(!text?.trim() || text.length>12000 || !key?.trim() || key.length>200) throw Error('Invalid follow-up or request key')
+    return this.#update(id,async()=>{
+      const row=this.#ownedTask(agent,id)
+      const prior=row.additions?.find(a=>a.key===key)
+      if(prior){
+        if(prior.text!==text)throw Error('Follow-up key already used with different instructions')
+        return this.#public(row)
+      }
+      const old=this.#active.get(id)
+      if(this.#closing || !['running','completed','interrupted','failed'].includes(row.state) ||
+        (row.state==='running' && (!old || old.controller.signal.aborted))) throw Error('Task cannot currently accept follow-ups')
+      const child=row.childSessionId
+      const controller=new AbortController()
+      const entry={controller}
+      const end=Promise.withResolvers()
+      // sendMessage may cross a finishing activation and publish a new run.
+      const started=this.ctx.on('subagent/start',info=>{
+        if(info.id===child && info.parentSessionId===agent.id)entry.runId=info.runId
+      })
+      const ended=this.ctx.on('subagent/end',info=>{
+        if(info.id===child && info.runId===entry.runId)end.resolve(info)
+      })
+      let messageId
+      try {
+        messageId=await this.ctx.subagents.sendMessage(agent,child,[{type:'text',text}],{signal})
+      } catch(error) { ended(); throw error }
+      finally { started() }
+      const additions=[...row.additions??[],{key,text,messageId,at:new Date().toISOString()}]
+      if(entry.runId){
+        this.#active.set(id,entry)
+        // interrupt() parks unclaimed inputs. Explicit task cancellation must
+        // discard them too, otherwise the resumed activation never settles.
+        const target=this.ctx.agents.get(child)
+        controller.signal.addEventListener('abort',()=>{
+          if(target && this.ctx.agents.get(child)===target) target.cancel({kind:'parent'},{keepInbox:false})
+        },{once:true})
+        entry.done=end.promise.then(info=>this.#settle(id,entry,{stopReason:info.stopReason,output:info.lastAssistantMessage}))
+          .catch(error=>this.log.error('Worker continuation failed: %s',error.message))
+          .finally(()=>{ended();if(this.#active.get(id)===entry)this.#active.delete(id)})
+        if(this.#closing)controller.abort()
+      } else ended()
+      await this.#write({...row,additions,...(entry.runId?{
+        state:'running',attempt:row.attempt+1,resumedAt:additions.at(-1).at,noticeId:randomUUID(),userSeenAt:undefined,
+        previousResult:row.result??row.previousResult,result:undefined,truncated:undefined,detail:undefined
+      }:{})})
+      return this.#public(this.tasks.get(id))
+    })
   }
 
   async cancel(agent, id) {
     this.#checkCaller(agent)
+    await this.#updates.get(id)?.catch(()=>{})
     const task = this.#ownedTask(agent, id)
     if (TERMINAL.has(task.state)) return this.#public(task)
     const entry = this.#active.get(id)
@@ -416,10 +493,19 @@ export default class PersonalTasks extends Service {
     const agent = { id: this.domain.global.get().mainSessionId }
     const row = this.#ownedTask(agent, request.id)
     if (request.action === 'cancel') return this.cancel(agent, row.id)
-    if (request.action === 'seen' && TERMINAL.has(row.state) && !row.userSeenAt) {
-      await this.tasks.put(row.id, { ...row, userSeenAt: new Date().toISOString() })
-      this.#publish()
+    if (request.action === 'followup') {
+      const resolved=await this.ctx.sessionController.resolveAgent(agent.id)
+      if(resolved.error) throw resolved.error
+      return this.followup(resolved.agent,row.id,request.text,'ui:'+request.key,AbortSignal.timeout(15000))
     }
+    if (request.action === 'seen') return this.#update(row.id,async()=>{
+      const current=this.#ownedTask(agent,row.id)
+      if ((request.attempt??1)===current.attempt && TERMINAL.has(current.state) && !current.userSeenAt) {
+        await this.tasks.put(row.id, { ...current, userSeenAt: new Date().toISOString() })
+        this.#publish()
+      }
+      return this.#public(current)
+    })
     return this.#public(row)
   }
 
@@ -473,6 +559,8 @@ export default class PersonalTasks extends Service {
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
           .map(row => ({
             id: row.id, label: row.label, state: row.state, updatedAt: row.updatedAt,
+            attempt:row.attempt, followupCount:row.additions?.length??0,
+            ...(row.resumedAt?{resumedAt:row.resumedAt}:{}),
             childSessionId: row.childSessionId, unread: !!row.createdAt && TERMINAL.has(row.state) && !row.userSeenAt,
             ...(row.result ? { preview: row.result.replace(/```[\s\S]*?```/g, ' ').replace(/[#*`>\s]+/g, ' ').trim().slice(0, 76) } : {}),
             ...(row.originTurn !== undefined ? { originTurn: row.originTurn, originSeq: row.originSeq } : origins.get(row.id)),
@@ -545,6 +633,8 @@ export default class PersonalTasks extends Service {
     return {
       id: task.id, label: task.label, state: task.state, attempt: task.attempt,
       childSessionId: task.childSessionId, updatedAt: task.updatedAt,
+      followupCount: task.additions?.length??0,
+      ...(includeResult && task.previousResult && !task.result?{previousResult:task.previousResult}:{}),
       ...(task.detail ? { detail: task.detail } : {}),
       ...(includeResult && task.result ? { result: task.result } : {}),
       ...(includeResult && task.truncated ? { truncated: true } : {}),

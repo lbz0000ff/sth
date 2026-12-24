@@ -61,7 +61,7 @@ console.log('Isolated previews:',preview)
 let server
 async function launch(phase) {
   const fd=await open(log,'w')
-  const entry=phase==='compaction'?cliArgs:dshCliArgs
+  const entry=phase==='compaction'||phase.startsWith('continuity')||process.argv.includes('worker-ui')?cliArgs:dshCliArgs
   server=spawn(process.execPath,[...entry,'web','--no-open','--host',web.host,'--port',String(web.port)],{
     env:{...env,PERSONAL_TEST_PHASE:phase},cwd:dshSource,windowsHide:true,stdio:['ignore',fd.fd,'pipe']})
   await fd.close()
@@ -111,7 +111,12 @@ async function checkRestart() {
   console.log('PASS two restarts, interrupted worker, preserved main, read receipt, confirmed note and unapproved draft')
 }
 try {
-  if (!live && process.argv.includes('compaction')) {
+  if (!live && process.argv.includes('continuity')) {
+    await launch('continuity')
+    await stop()
+    await launch('continuity-restart')
+    console.log('PASS running followup, cold reuse, deduplication and restart')
+  } else if (!live && process.argv.includes('compaction')) {
     await launch('compaction')
     console.log('PASS main tool result pruning and worker checkpoint replay')
   } else if (!live && process.argv.includes('timers')) {

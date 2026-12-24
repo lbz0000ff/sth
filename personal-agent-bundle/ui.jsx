@@ -642,7 +642,7 @@ function Panel(props) {
           ) : topics ? (
             <Topics {...props} />
           ) : detail ? (
-            <Detail {...props} task={tasks.find(t => t.id === view.id)} />
+            <Detail key={view.id} {...props} task={tasks.find(t => t.id === view.id)} />
           ) : (
             <TaskList {...props} />
           )}
@@ -736,19 +736,23 @@ function History({ request, jump }) {
 }
 
 function Duration({ task }) {
+  const start=task.resumedAt??task.createdAt
   const [now, setNow] = useState(Date.now)
   const live = active(task)
   useEffect(() => {
-    if (!live || !task.createdAt) return
+    if (!live || !start) return
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
-  }, [live, task.createdAt])
-  if (!task.createdAt) return null
-  const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(task.createdAt)) / 1000))
+  }, [live, start])
+  if (!start) return null
+  const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(start)) / 1000))
   return <> · {!live && !seconds ? '不到 1 秒' : seconds < 60 ? seconds + ' 秒' : Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒'}</>
 }
 
 function Detail({ task, request, jump, worker, dialog }) {
+  const [extra,setExtra]=useState('')
+  const [delivery,setDelivery]=useState('')
+  const submission=useRef(null)
   const [copied, setCopied] = useState('')
   const [info, setInfo] = useState(null)
   const [message, setMessage] = useState('')
@@ -764,24 +768,24 @@ function Detail({ task, request, jump, worker, dialog }) {
       }).catch(() => live && setMessage('无法加载结果'))
     }
     return () => { live = false }
-  }, [task?.id, task?.state, retry])
+  }, [task?.id, task?.state, task?.attempt, retry])
   useEffect(() => {
-    if (!info || active(info) || !task?.unread) return
+    if (!info || active(info) || !task?.unread || task.attempt!==info.attempt) return
     let sent = false
     const mark = () => {
       if (sent || document.visibilityState !== 'visible') return
       sent = true
-      request({ action: 'seen', id: info.id }).catch(() => setMessage('未能同步已读状态'))
+      request({ action: 'seen', id: info.id, attempt:info.attempt }).catch(() => setMessage('未能同步已读状态'))
     }
     mark()
     document.addEventListener('visibilitychange', mark)
     return () => document.removeEventListener('visibilitychange', mark)
-  }, [info, task?.unread])
+  }, [info, task?.unread, task?.attempt])
   if (!task) return <p>暂时找不到这条任务。</p>
   return (
     <>
       <h3>{task.label}</h3>
-      <small>{states[task.state]}<Duration task={task} /> · {new Date(task.updatedAt).toLocaleString('zh-CN')}</small>
+      <small>{states[task.state]}{task.attempt>1 && ' · 第 '+task.attempt+' 次执行'}<Duration task={task} /> · {new Date(task.updatedAt).toLocaleString('zh-CN')}</small>
       {info?.result && (
         <div className="pa-actions pa-result-tools">
           <button onClick={async () => {
@@ -800,6 +804,31 @@ function Detail({ task, request, jump, worker, dialog }) {
       </p>
       {info?.truncated && <small>这里只显示前 6,000 字，完整内容见执行过程。</small>}
       {task.state === 'failed' && info?.detail && <details><summary>错误详情</summary><p>{info.detail}</p></details>}
+      {info?.previousResult && <details><summary>上一次结果</summary><p>{info.previousResult}</p></details>}
+      {['running','completed','interrupted','failed'].includes(task.state) && (
+        <form onSubmit={async e=>{
+          e.preventDefault()
+          const text=extra.trim()
+          if(!text || busy)return
+          if(submission.current?.text!==text)submission.current={text,key:crypto.randomUUID()}
+          setBusy(true)
+          try {
+            await request({action:'followup',id:task.id,...submission.current})
+            submission.current=null
+            setExtra('')
+            setDelivery('已发给原 Worker')
+          } catch {setDelivery('未确认送达，请保留原文重试或查看执行过程。')}
+          finally {setBusy(false)}
+        }}>
+          <label>补充要求{task.followupCount>0 && ' · 已追加 '+task.followupCount+' 次'}
+            <textarea rows={2} maxLength={12000} value={extra} disabled={busy}
+              onChange={e=>{setExtra(e.target.value);setDelivery('')}} placeholder="沿用这项任务的上下文…" />
+          </label>
+          <div className="pa-actions"><button type="submit" className="pa-solid" disabled={!extra.trim()||busy}>
+            {active(task)?'追加要求':'继续任务'}
+          </button><small role="status">{delivery}</small></div>
+        </form>
+      )}
       <div className="pa-actions">
         {task.originTurn != null && <button onClick={async () => { if (!await jump(task)) setMessage('暂时未找到对应的历史消息') }}>回到发起处</button>}
         <button onClick={() => worker(task)}>查看执行过程</button>
