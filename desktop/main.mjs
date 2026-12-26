@@ -18,7 +18,7 @@ app.setAppUserModelId(id)
 if(!app.requestSingleInstanceLock()) app.exit()
 else {
   let win,tray,quitting=false,current,loaded,status='正在连接',lastNotice=0
-  let pi=true,full=false,tunnel,latency
+  let pi=true,full=false,tunnel,latency,route
   const choice=join(app.getPath('userData'),'host.json')
   async function switchHost(next){
     if(next===(full?'full':pi?'pi':'local'))return menu()
@@ -152,6 +152,7 @@ else {
       let verified=false,unread,backend
       const connectCore=()=>coreLink((type,value)=>{
         if(quitting||wc.isDestroyed())return
+        if(type==='route'){route=value;return}
         if(type==='backend'){backend=value;return}
         wc.send('core:event',type,value)
         if(type==='tasks'){
@@ -166,7 +167,7 @@ else {
         if(type==='offline'){latency=undefined;state('Core 连接中断，正在重试')}
         if(type==='online'){
           latency=value
-          state('Core 已连接')
+          state(route?route+' · 已连接':'Core 已连接')
           menu()
           if(verifyPi&&!verified){
             verified=true
@@ -199,7 +200,7 @@ else {
           await wait(450)
           await writeFile(join(smoke,'ui.png'),(await wc.capturePage()).resize({width:850}).toPNG())
         }
-        await writeFile(join(smoke,'pi-check.json'),JSON.stringify({ready:true,backend,localUI:true,latency,test}))
+        await writeFile(join(smoke,'pi-check.json'),JSON.stringify({ready:true,backend,route,localUI:true,latency,test}))
         tunnel.close()
         app.exit(0)
       }
@@ -214,7 +215,7 @@ else {
       if(quitting)return
       try{
         const service=await poll(!loaded)
-        if(full)latency=service.latency
+        if(full){latency=service.latency;route=service.route}
         if(quitting)return
         if(!service)state('等待本地服务')
         else {
@@ -225,7 +226,8 @@ else {
             if(prefs?.zoom>=.7 && prefs.zoom<=1.6)wc.setZoomFactor(prefs.zoom)
             loaded=service.pid
           }
-          state('已连接')
+          state(full?route+' · 已连接':'已连接')
+          wait=350
           if(smoke && await wc.executeJavaScript("!document.querySelector('[data-dsh-boot]') && !!document.querySelector('.pa-presence[data-ready=true]') && !!document.querySelector('[data-chat-flow]')")){
             const readyMs=Math.round(performance.now()-started)
             await wc.capturePage()
@@ -237,13 +239,13 @@ else {
             await new Promise(resolve=>setTimeout(resolve,400))
             const snapshot=await wc.capturePage()
             await writeFile(join(smoke,'design-preview/desktop.png'),snapshot.resize({width:1100}).toPNG())
-            await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,throttled:wc.getBackgroundThrottling()}))
+            await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,route,latency,throttled:wc.getBackgroundThrottling()}))
             win.close()
             if(!win.isDestroyed() && !win.isVisible())return app.exit(0)
           }
         }
-      }catch{latency=undefined;tray?.setToolTip("Telemono · 连接失败");state(pi?'树莓派连接失败，正在重试':'连接失败，请检查服务和端口')}
-      if(!quitting)setTimeout(tick,smoke?250:loaded?5000:wait)
+      }catch{latency=undefined;tray?.setToolTip("Telemono · 连接失败");state(pi?'树莓派连接失败，正在重试。请确认 Core 已启用 --ui':'连接失败，请检查服务和端口')}
+      if(!quitting)setTimeout(tick,smoke?250:loaded&&(!full||latency!=null)?5000:wait)
       wait=Math.min(5000,wait*1.6)
     }
     await tick()
