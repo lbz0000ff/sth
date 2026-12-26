@@ -1,0 +1,132 @@
+import {createServer,createConnection} from 'node:net'
+import {createHash,randomBytes,randomUUID} from 'node:crypto'
+import {mkdir,readFile,writeFile,realpath} from 'node:fs/promises'
+import {join,resolve} from 'node:path'
+import {existsSync} from 'node:fs'
+import {homedir} from 'node:os'
+import {once} from 'node:events'
+import {createInterface} from 'node:readline'
+import {setTimeout as sleep} from 'node:timers/promises'
+import {launch} from './boot.mjs'
+import {connect} from './client.mjs'
+
+function address(root){
+  const hash=createHash('sha256').update(root).digest('hex').slice(0,32)
+  if(process.platform==='win32')return '\\\\.\\pipe\\project8443-'+hash
+  if(process.platform==='linux')return '\0project8443-'+hash
+  return join(root,'local.sock')
+}
+export async function serve(root,source,fixture=false){
+  await mkdir(root,{recursive:true,mode:0o700})
+  root=await realpath(root)
+  const key=randomBytes(32).toString('hex')
+  let api,closing=false
+  const clients=new Set()
+  const server=createServer(socket=>{
+    clients.add(socket)
+    socket.once('close',()=>clients.delete(socket))
+    socket.on('error',()=>{})
+    socket.setTimeout(45000,()=>socket.destroy())
+    let buf=''
+    socket.setEncoding('utf8')
+    socket.on('data',async chunk=>{
+      buf+=chunk
+      if(buf.length>262144)return socket.destroy()
+      if(!buf.includes('\n'))return
+      socket.pause()
+      try{
+        const req=JSON.parse(buf)
+        if(!api||req.key!==key)return socket.destroy()
+        const result=await api.call(req.method,req.params)
+        socket.end(JSON.stringify({result}))
+      }catch{socket.end(JSON.stringify({error:'Core request failed'}))}
+    })
+  })
+  server.listen(address(root))
+  await once(server,'listening')
+  let child
+  async function close(){
+    if(closing)return
+    closing=true
+    for(const c of clients)c.destroy()
+    server.close()
+    await api?.close()
+  }
+  try{
+    child=await launch(root,source,fixture)
+    api=connect(child)
+    child.once('exit',()=>{if(!closing){process.exitCode=1;void close()}})
+    const timeout=setTimeout(()=>child.kill(),60000)
+    try{await api.ready}finally{clearTimeout(timeout)}
+    await writeFile(join(root,'local.key'),key,{mode:0o600})
+    return {close}
+  }catch(e){await close();throw e}
+}
+export async function request(root,method,params){
+  root=await realpath(root)
+  const key=await readFile(join(root,'local.key'),'utf8')
+  const socket=createConnection(address(root))
+  socket.setTimeout(45000,()=>socket.destroy(Error('Core timeout')))
+  try{
+    await once(socket,'connect')
+    socket.write(JSON.stringify({key,method,params})+'\n')
+    let data=''
+    socket.setEncoding('utf8')
+    for await(const part of socket)data+=part
+    const result=JSON.parse(data)
+    if(result.error)throw Error(result.error)
+    return result.result
+  }finally{socket.destroy()}
+}
+export function dataRoot(env=process.env,home=homedir()){
+  const legacy=join(home,'.project8443')
+  return resolve(env.TELEMONO_HOME||env.PROJECT8443_HOME||(existsSync(legacy)?legacy:join(home,'.telemono')))
+}
+export async function cli([command,...args]){
+  if(command==='inspect'){
+    if(!args[0])throw Error('telemono inspect PATH_TO_PACKAGE_JSON [host] [device]')
+    const {inspect}=await import('../plugins/inspect.mjs')
+    console.log(JSON.stringify(await inspect(...args),null,2))
+    return
+  }
+  const root=dataRoot()
+  const call=(method,params)=>request(root,method,params)
+  if(command==='serve'){
+    const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||join(import.meta.dirname,'../deepseek-harness'))
+    const service=await serve(root,source)
+    for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void service.close())
+    console.log('Telemono Core ready')
+    return
+  }
+  if(command==='chat'){
+    const input=createInterface({input:process.stdin,output:process.stdout})
+    try{
+      for await(const text of input){
+        if(text==='/exit')break
+        if(!text.trim())continue
+        let {seq}=await call('status')
+        const requestId=randomUUID()
+        await call('prompt',{text,requestId})
+        let matched=false,done=false
+        const limit=Date.now()+180000
+        while(!done && Date.now()<limit){
+          const result=await call('history',{after:seq})
+          for(const row of [...result.items,...result.turns].sort((a,b)=>a.seq-b.seq)){
+            if(row.requestId===requestId)matched=true
+            if(!matched)continue
+            if(row.role==='assistant')console.log(row.text)
+            if(row.reason){done=true;if(row.reason==='error')console.error('模型调用失败，请检查模型和凭据。');break}
+          }
+          seq=result.seq
+          if(!done&&!result.more)await sleep(250)
+        }
+        if(!done)console.error('等待超时，请查看 history，未自动重发。')
+      }
+    }finally{input.close()}
+    return
+  }
+  const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
+    model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
+  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  console.log(JSON.stringify(await call(command,methods[command]),null,2))
+}

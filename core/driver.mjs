@@ -1,0 +1,74 @@
+import {createInterface} from 'node:readline'
+import {randomUUID} from 'node:crypto'
+
+export const inject=['llm','typert']
+export async function apply(ctx){
+  if(process.env.TELEMONO_FIXTURE==='1')(await import('./fixture.mjs')).installModel(ctx)
+  ctx.provide('fileUploads',{
+    registerAgentResolver:()=>()=>{}, resolve:()=>undefined,retirePrompt(){},
+    bindPrompt(agent,ids){
+      if(ids.length)throw Error('Text only')
+      return {commit(){},[Symbol.dispose](){}}
+    }
+  })
+  ctx.inject(['personalTasks','sessionController','schedule','sessions'],async c=>{
+    const id=await c.personalTasks.ensureMain()
+    const {agent,error}=await c.sessionController.resolveAgent(id)
+    if(error)throw error
+    const session=agent.session
+    const reply=value=>process.stdout.write(JSON.stringify(value)+'\n')
+    const input=createInterface({input:process.stdin})
+    async function call(method,params={}){
+      if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webserver'),model:agent.model.current()}
+      if(method==='model'){
+        const {provider,model}=params
+        if(![provider,model].every(v=>typeof v==='string'&&v.trim()&&v.length<=200))throw Error()
+        return c.sessionController.selectModel({sessionId:id,provider,model})
+      }
+      if(method==='search'&&typeof params.query==='string'&&params.query.trim()&&params.query.length<=100)
+        return c.personalTasks.perform({action:'search',query:params.query})
+      if(method==='history'){
+        const start=params.after??Math.max(0,session.seq-512)
+        if(!Number.isSafeInteger(start)||start<0||start>session.seq)throw Error('Invalid cursor')
+        const end=Math.min(start+512,session.seq)
+        const rows=await session.readEvents(start,end)
+        const items=[]
+        const turns=[]
+        for(const {type,data,seq} of rows){
+          if(type==='turn/end')turns.push({seq,reason:data.reason?.kind})
+          const user=type==='user/message'&&data.source?.kind==='user'
+          if(!user&&type!=='assistant/message')continue
+          const text=(user?data.content:data.message.content).filter(p=>p.type==='text').map(p=>p.text).join('')
+          if(text)items.push({seq,role:user?'user':'assistant',text,requestId:user?data.source.rpcId:undefined})
+        }
+        return {items,seq:end,start,turns,more:session.seq>end}
+      }
+      if(method==='tasks'){
+        const signal=new AbortController()
+        try{for await(const f of c.personalTasks.watch(signal.signal))return {tasks:f.tasks,schedules:f.schedules}}
+        finally{signal.abort()}
+      }
+      if(method==='prompt'){
+        if(typeof params.text!=='string'||!params.text.trim()||params.text.length>32000)throw Error('Invalid text')
+        const requestId=params.requestId??randomUUID()
+        if(typeof requestId!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId))throw Error('Invalid requestId')
+        const receipt=await c.sessionController.prompt({sessionId:id,mode:'queue',requestId,content:[{type:'text',text:params.text}]},AbortSignal.timeout(30000))
+        return {requestId,accepted:receipt.accepted}
+      }
+      throw Error('Unknown method')
+    }
+    reply({jsonrpc:'2.0',method:'ready'})
+    input.on('line',async line=>{
+      let req
+      try{
+        req=JSON.parse(line)
+        const result=await call(req.method,req.params)
+        reply({jsonrpc:'2.0',id:req.id,result})
+      }catch{reply({jsonrpc:'2.0',id:req?.id??null,error:{code:-32000,message:'Request failed'}})}
+    })
+    input.on('close',async()=>{await c.sessions.flush(session);process.exit(0)})
+    return ()=>input.close()
+  })
+}
+
+

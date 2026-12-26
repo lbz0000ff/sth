@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 const { createUserMessage, LlmAdapter } = await fromHost('@deepseek-ai/dsh-llm')
 
 const pressure=process.env.PERSONAL_TEST_PHASE==='compaction'
+const rolling=process.env.PERSONAL_TEST_PHASE==='rolling'
 const observed=new Set()
 const continuity=process.env.PERSONAL_TEST_PHASE?.startsWith('continuity')
 const workerStarted=Promise.withResolvers()
@@ -17,10 +18,29 @@ let mainCalls=0
 let continuationTarget
 class LocalModel extends LlmAdapter {
   async resolveModel(provider,model) {
-    return {provider,id:model,name:model,...(pressure?{context:{contextWindow:100000}}:{})}
+    return {provider,id:model,name:model,...(pressure||rolling?{context:{contextWindow:rolling?1000000:100000}}:{})}
   }
   async *stream({signal,tools=[],messages}) {
     const names=tools.map(tool=>tool.name)
+    if(rolling){
+      const body=JSON.stringify(messages)
+      if(body.includes('HOLD_WORKER')){
+        workerStarted.resolve()
+        while(!signal.aborted) await delay(30)
+        return
+      }
+      const summary=body.includes('CONTEXT CHECKPOINT COMPACTION')
+      if(summary && body.includes('ROLL_2'))observed.add('crossed active task')
+      if(summary && body.includes('ROLL_0'))observed.add('summarized')
+      if(!summary && body.includes('ROLL_CHECKPOINT') && !body.includes('ROLL_0') &&
+          [2,3,4,5,6,7,8].every(i=>body.includes('ROLL_'+i)))observed.add('replayed')
+      const text=summary?'ROLL_CHECKPOINT':'OK'
+      yield {type:'block-start',index:0,blockType:'text'}
+      yield {type:'text-delta',index:0,text}
+      yield {type:'block-end',index:0,block:{type:'text',text}}
+      yield {type:'finish',reason:{kind:'stop'}}
+      return
+    }
     if(continuity) {
       const body=JSON.stringify(messages)
       if(names.includes('personal_task')){
@@ -146,6 +166,30 @@ export async function fixture(service, id) {
   const { agent, error } = await service.ctx.sessionController.resolveAgent(id)
   if(error) throw error
   const session = agent.session
+  if(rolling){
+    agent.model.select({provider:'personal-fixture',model:'fixture'})
+    let job
+    for(let i=0;i<9;i++){
+      if(i===2){
+        job=await service.start(agent,{task:'HOLD_WORKER',label:'anchor',requestKey:'anchor',callId:'anchor'})
+        await workerStarted.promise
+      }
+      const idle=new Promise(resolve=>{
+        const off=service.ctx.on('agent/status',({agent:a,status})=>{
+          if(a===agent && status==='idle'){off();resolve()}
+        })
+      })
+      agent.followup(createUserMessage({source:{kind:'user'},content:[{type:'text',text:'ROLL_'+i+'历史消息'.repeat(6000)}]}))
+      await idle
+    }
+    await service.cancel(agent,job.id)
+    const events=await session.readEvents(0,session.seq)
+    assert.equal(events.filter(e=>e.type==='compaction/summary').length,1)
+    assert(events.some(e=>e.type==='user/message' && e.data.content[0]?.text?.startsWith('ROLL_0')))
+    assert.deepEqual([...observed],['summarized','replayed'])
+    console.log('PERSONAL_FIXTURE_READY')
+    return
+  }
   if(continuity){
     agent.model.select({provider:'personal-fixture',model:'fixture'})
     const wait=async job=>{

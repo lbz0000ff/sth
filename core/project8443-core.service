@@ -1,0 +1,23 @@
+[Unit]
+Description=project8443-core (local IPC only)
+StartLimitIntervalSec=180
+StartLimitBurst=4
+
+[Service]
+Type=simple
+WorkingDirectory=%h/pa/.runtime/project8443-core
+Environment=PROJECT8443_DSH=%h/pa/deepseek-harness
+Environment=PROJECT8443_HOME=%h/.project8443
+Environment=PATH=%h/pa/.runtime/node/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/pa/.runtime/node/bin/node core/index.mjs serve
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=default.target

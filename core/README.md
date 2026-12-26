@@ -1,0 +1,47 @@
+# Telemono Core 0.6.0
+
+## 运行边界
+
+这是独立于 Web 的个人助手进程。它通过 DSH CLI 的自定义 telemono profile（升级时沿用已有 project8443 profile） 启动，不挂载 dsh-web-app、网页静态资源、浏览器连接插件或 HTTP 服务。依赖已经构建的 DSH 0.2.3-alpha.4 checkout、Node 24.22.3 和该 checkout 的工作区依赖。发布包不是内含整个 DSH 的单文件可执行程序。
+
+当前树莓派路径为 ~/pa/.runtime/project8443-core，数据在 ~/.project8443，用户单元为 project8443-core.service。原有 project8443 status / mobile / desktop 管理的是旧 Web 服务。现役独立主机仍用 project8443-core 命令。下列命令供新版安装，脚本 core/telemono 需赋予执行权限并放入 ~/.local/bin。新部署解压到 ~/pa/.runtime/telemono-core，安装 core/telemono.service 前先阅读迁移说明。绝对不要让两个进程共同写入一个 DSH_HOME。
+
+    ~/.local/bin/telemono status
+    ~/.local/bin/telemono chat
+    ~/.local/bin/telemono history
+    ~/.local/bin/telemono tasks
+    ~/.local/bin/telemono search 关键词
+    ~/.local/bin/telemono model PROVIDER MODEL
+    systemctl --user status telemono.service
+
+chat 每行一条，/exit 退出客户端；prompt TEXT 只等接收回执。敏感内容优先通过 chat 输入，避免 shell 历史。Core 没有内置密钥，使用 DSH 的独立数据根下的 home 目录 或其支持的服务环境。模型选择不会自动授权。模型请求可能向外部服务发送上下文。未配置模型时只使用 status、history、tasks 等本地操作。
+
+## 开发与测试
+
+在仓库根目录运行 node core/index.mjs serve，在第二个终端运行 node core/index.mjs status。可用 TELEMONO_DSH 指定已构建的 checkout，用 TELEMONO_HOME 指定独立私有目录。旧 PROJECT8443_DSH 和 PROJECT8443_HOME 仍可用，优先新变量。默认沿用已有 ~/.project8443，否则使用 ~/.telemono。telemono inspect PATH [host] [device] 在不启动服务的情况下检查插件清单。运行 node core/test.mjs 测试两次启动、去重、游标、查询、CLI 聊天、三个并行 worker 和重复启动拒绝。测试使用临时目录与本地模型适配器。执行 ./core/build.ps1 生成白名单压缩包。包内 tests/fixture.mjs 仅供隔离测试使用。Linux 用户服务模板及启动脚本按当前树莓派目录布局编写。
+
+## 复用决策
+
+| DSH 入口 | 适用范围 | 本次处理 |
+| --- | --- | --- |
+| apps/cli、dsh-base | profile 装配、Agent、存储、Typert Gateway、子任务 | 直接复用 |
+| dsh-headless | 单任务运行后退出 | 不作为常驻宿主 |
+| dsh-acp-app | IDE 或其他代理通过 ACP 接入 | 保留既有 personal-agent-acp.mjs，不占用本 Core 会话 |
+| dsh-sdk-app | SDK 自有 JSON-RPC 服务和会话生命周期 | 未同时挂载第二个会话入口 |
+| dsh-api-session-controller | 创建、恢复、模型选择、消息入队、请求回执 | 直接调用原生方法，使用 requestId 去重 |
+| dsh-workspace、dsh-schedule | 工作区、定时器 | 只加载服务端包 |
+| personal-agent-bundle | 固定主会话、预设、任务、历史、工具 | 启动时仅装配后端白名单，过滤前端导出 |
+
+dsh-base 默认包含进程级工具。boot.mjs 禁用全局工具，交给 personal 和 personal-worker 预设选择。driver.mjs 提供仅支持空附件集合的 fileUploads 接口，拒绝附件收据，文本内容仍经过 DSH 原生准入。不能处理文件上传、需要图形界面的授权和移动推送。滚动实验默认不开启。
+
+## 协议
+
+本机命令使用 local.mjs 的 request(root, method, params)。Linux 抽象 Unix socket、Windows 命名管道，按数据目录隔离，每次启动生成本机访问密钥。不要把 local.key 或套接字暴露给远程客户端。内部 client.mjs 与 driver.mjs 使用自定义 JSON-RPC 2.0 风格的逐行请求和响应，不是 ACP 或完整 DSH SDK 协议。只向主会话开放有限方法，不提供任意工具调用接口。
+
+- status 返回主会话 ID、事件游标、模型和 Web 状态。
+- prompt 接受 text 和可选 UUID requestId。重试相同请求要沿用 ID，不得把同一 ID 用于不同文本。接收回执不表示模型已完成，不能保证外部工具副作用只发生一次。
+- history 的 after 是下一次读取的事件偏移，返回 seq 供下次传回。默认最近 512 个事件，有 more 时继续翻页。只投影用户及助手文本与结束状态。
+- tasks 返回任务摘要和提醒。search 仅检索普通消息。model 调用 DSH selectModel。
+- chat 使用原生请求 ID 匹配用户事件，按回合读取已提交文本。没有 token 级流式渲染。超时不自动重发。
+
+桌面 0.6 通过[客户端协议 v1](../protocol/README.md)和 SSH 标准流接入。构建包内 protocol/ 与 core/ 同级，需一并解压。移动网关仍指向旧主机。

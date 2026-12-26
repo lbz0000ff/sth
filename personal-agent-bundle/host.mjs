@@ -99,6 +99,7 @@ export default class PersonalTasks extends Service {
     this.start = this.start.bind(this)
     this.followup = this.followup.bind(this)
     this.isTaskSettlement = this.isTaskSettlement.bind(this)
+    this.activeOrigins = this.activeOrigins.bind(this)
     this.cancel = this.cancel.bind(this)
     this.pendingNotices = this.pendingNotices.bind(this)
     this.recallTopic = this.recallTopic.bind(this)
@@ -220,6 +221,13 @@ export default class PersonalTasks extends Service {
 
   isMain(agent) {
     return agent?.id === this.domain.global.get().mainSessionId
+  }
+
+  activeOrigins(agent) {
+    this.#checkCaller(agent)
+    return [...this.tasks.entries()].map(([,row])=>row)
+      .filter(row=>row.caller===agent.id && !TERMINAL.has(row.state))
+      .map(row=>row.originSeq)
   }
 
   isTaskSettlement(agent,message) {

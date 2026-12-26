@@ -1,0 +1,11 @@
+html[data-personal-view=chat] #root,html[data-personal-view=chat] .pa-home-nav,html[data-personal-view=chat] .pa-library{transition:none!important}
+html[data-personal-view=chat] :is(.pa-library,.pa-dialog,.pa-assistant,[data-conversation-scroll]){overscroll-behavior-y:contain}
+@media(pointer:coarse){
+  html[data-personal-view=chat] :is(button,a){touch-action:manipulation}
+  html[data-personal-view=chat] :is(input,textarea,[data-composer-input]){font-size:16px!important}
+  html[data-personal-view=chat] .pa-library button{min-height:46px}
+  html[data-personal-view=chat] .pa-dialog{backdrop-filter:none;background:var(--pa-panel)}
+  html[data-personal-view=chat] .pa-side{animation-duration:160ms}
+}
+#ls-offline{position:fixed;z-index:9999;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);border-radius:24px;background:#493729;color:#fff;padding:10px 18px;font:14px system-ui;white-space:nowrap;pointer-events:none}
+@media(prefers-reduced-motion:reduce){:is(.pa-side,.pa-dialog,.pa-home-nav,.pa-toast),:is(.pa-side,.pa-dialog,.pa-home-nav) *{transition:none!important;animation:none!important}}

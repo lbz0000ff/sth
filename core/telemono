@@ -1,0 +1,3 @@
+#!/bin/sh
+export TELEMONO_DSH="$HOME/pa/deepseek-harness"
+exec "$HOME/pa/.runtime/node/bin/node" "$HOME/pa/.runtime/telemono-core/core/index.mjs" "$@"

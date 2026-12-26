@@ -8,12 +8,13 @@
     ".": "./host.mjs",
     "./client": "./client.js",
     "./tools": "./tools.mjs",
+    "./rolling": "./rolling.mjs",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "scripts": {
     "build": "node build-client.mjs",
-    "test": "node --test --test-isolation=none tests/schedules.test.mjs tests/notifications.test.mjs tests/history.test.mjs tests/topics.test.mjs tests/benchmark.test.mjs tests/config.test.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
     "test:ui": "npm run build && node tests/isolated.mjs"
   },
   "files": ["*.mjs", "*.jsx", "client.js", "personal.css", "cordis.patch.yml", "locale", "icon.svg", "README.md"],

@@ -1,0 +1,11 @@
+Add-Type -AssemblyName System.Drawing
+$b=[Drawing.Bitmap]::new(64,64)
+$g=[Drawing.Graphics]::FromImage($b)
+$g.Clear([Drawing.Color]::FromArgb(246,224,185))
+$g.FillRectangle([Drawing.Brushes]::DarkSlateGray,6,8,52,40)
+$g.DrawLines([Drawing.Pen]::new([Drawing.Color]::PaleGreen,4),[Drawing.Point[]]@((New-Object Drawing.Point 15,19),(New-Object Drawing.Point 24,28),(New-Object Drawing.Point 15,37)))
+$g.FillRectangle([Drawing.Brushes]::PaleGreen,30,34,15,4)
+$g.FillRectangle([Drawing.Brushes]::Sienna,36,53,19,4)
+$b.Save("$PSScriptRoot/icon.png",[Drawing.Imaging.ImageFormat]::Png)
+$g.Dispose()
+$b.Dispose()

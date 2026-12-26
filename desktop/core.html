@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'">
+<link rel="stylesheet" href="core.css"><title>Telemono</title></head>
+<body>
+<nav aria-label="我的空间"><button id="chat" title="主对话" aria-label="主对话" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 17a9 8 0 1 1 4 2l-5 2z"/></svg></button><button id="search" title="搜索对话 Ctrl+Shift+F" aria-label="搜索对话"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="tasks" title="任务与提醒" aria-label="任务与提醒"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-4m2 3h10M3 13l2 2 4-4m2 3h10M4 20h17"/></svg></button></nav>
+<aside hidden><header><strong></strong><button id="close" aria-label="收起">×</button></header><input hidden type="search" placeholder="搜索对话" maxlength="100"><section></section></aside>
+<main>
+<header><img src="icon.png" alt=""><span id="link" role="status">正在连接树莓派…</span></header>
+<div id="scroll"><article><button hidden id="older">查看更早的消息</button><div id="feed" role="log"></div></article></div>
+<div id="empty"><img src="icon.png" alt=""><h1>今天想聊点什么？</h1></div>
+<footer><div id="hint" role="status"></div><form><textarea rows="1" maxlength="32000" aria-label="消息" placeholder="想说什么，慢慢来…"></textarea><button id="send" disabled aria-label="发送消息" title="发送 Enter · 换行 Shift+Enter">↑</button></form></footer>
+</main><script src="core-ui.js"></script></body></html>

@@ -2,7 +2,7 @@
 window.__ModuleLoader__.load({ id: '@local/dsh-personal-agent', factory: require => {
 const React = require('react')
 const { z } = require('zod')
-const stylesheet = "html[data-personal-view] {\n  --pa-width: 740px;\n  --pa-top: 56px;\n}\nhtml[data-personal-view=\"workbench\"] { --pa-top: 42px }\n\n/* Warm Paper */\nhtml[data-personal-view] body {\n  --pa-paper: #faf7f2;\n  --pa-panel: #ffffff;\n  --pa-ink: #1f1e1b;\n  --pa-quiet: #666056;\n  --pa-edge: #e4ddd1;\n  --pa-soft: #f1ebe1;\n  --pa-bubble: #eee6d8;\n  --pa-bubble-end: #e5dccb;\n  --pa-bubble-border: #dcd1be;\n  --pa-accent: #1d5c78;\n  --pa-solid: #216685;\n  --pa-topic: #5b4699;\n  --pa-lilac: #efeafb;\n  --pa-amber-bg: #fbf3e4;\n  --pa-amber-ink: #8c5319;\n  --pa-sky: #f5f0e6;\n  --pa-horizon: #efe9de;\n  --pa-online: #17876d;\n  --pa-code-bg: #f3eee5;\n  --pa-code-banner: #eae3d6;\n  --pa-inline-code: #ede7db;\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #47a3c4, #1e6280 62%, #29465e);\n  --pa-shadow: 0 8px 28px rgba(38, 32, 22, 0.065), 0 1px 3px rgba(38, 32, 22, 0.045);\n}\n\nhtml[data-personal-view] body[data-ds-dark-theme] {\n  --pa-paper: #161615;\n  --pa-panel: #21201e;\n  --pa-ink: #eeeae3;\n  --pa-quiet: #a59f95;\n  --pa-edge: #36332e;\n  --pa-soft: #2b2926;\n  --pa-bubble: #252d35;\n  --pa-bubble-end: #20272f;\n  --pa-bubble-border: #34404c;\n  --pa-accent: #7ec4e2;\n  --pa-solid: #256e8f;\n  --pa-topic: #cbbfff;\n  --pa-lilac: #312c42;\n  --pa-amber-bg: #332a1e;\n  --pa-amber-ink: #f0c184;\n  --pa-sky: #1b1a18;\n  --pa-horizon: #1f1e1c;\n  --pa-online: #45cca8;\n  --pa-code-bg: #1d1c1a;\n  --pa-code-banner: #262421;\n  --pa-inline-code: #2c2a27;\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #4caad0, #236886 62%, #2d4963);\n  --pa-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);\n}\n\n/* Clear Sky */\nhtml[data-personal-view][data-personal-palette=\"sky\"] body {\n  --pa-paper: #f5f9ff;\n  --pa-panel: #ffffff;\n  --pa-ink: #152d4e;\n  --pa-quiet: #496384;\n  --pa-edge: #cfdef3;\n  --pa-soft: #e6f0ff;\n  --pa-bubble: #d6ecff;\n  --pa-bubble-end: #dfe9ff;\n  --pa-bubble-border: #c2d9f7;\n  --pa-accent: #185ac3;\n  --pa-solid: #2264e5;\n  --pa-topic: #5943af;\n  --pa-lilac: #ece9ff;\n  --pa-amber-bg: #fff4df;\n  --pa-amber-ink: #8f5314;\n  --pa-sky: #dceeff;\n  --pa-horizon: #e6ecff;\n  --pa-online: #009c91;\n  --pa-code-bg: #eaf1fb;\n  --pa-code-banner: #dfe9f8;\n  --pa-inline-code: #e4eefc;\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #54ccff, #2474f2 60%, #484be3);\n  --pa-shadow: 0 6px 24px #235ab214, 0 1px 3px #1746790a;\n}\n\nhtml[data-personal-view][data-personal-palette=\"sky\"] body[data-ds-dark-theme] {\n  --pa-paper: #16181c;\n  --pa-panel: #22252b;\n  --pa-ink: #eceff4;\n  --pa-quiet: #a3acb9;\n  --pa-edge: #393e47;\n  --pa-soft: #2c3038;\n  --pa-bubble: #1b395b;\n  --pa-bubble-end: #203752;\n  --pa-bubble-border: #2c4e75;\n  --pa-accent: #83c5ff;\n  --pa-solid: #2168cf;\n  --pa-topic: #c7bbff;\n  --pa-lilac: #343047;\n  --pa-amber-bg: #352b1e;\n  --pa-amber-ink: #f2c385;\n  --pa-sky: #1d2026;\n  --pa-horizon: #21242b;\n  --pa-online: #4cdacb;\n  --pa-code-bg: #1e2127;\n  --pa-code-banner: #272b33;\n  --pa-inline-code: #2c313a;\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #4cc2ff, #226be0 60%, #4548d4);\n  --pa-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);\n}\n\nhtml[data-personal-view] #root {\n  box-sizing: border-box;\n  padding-top: var(--pa-top);\n}\n\n.personal-nav, .pa-dialog, .pa-notice, .pa-ambient, .pa-inline, .pa-error, .pa-chapter, .pa-fold-toggle {\n  color: var(--pa-ink);\n  font: 14px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  box-sizing: border-box;\n}\n\n.personal-nav {\n  position: fixed;\n  inset: 0 0 auto;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  height: var(--pa-top);\n  background: color-mix(in srgb, var(--pa-paper) 86%, transparent);\n  border-bottom: 1px solid color-mix(in srgb, var(--pa-edge) 68%, transparent);\n  padding-inline: max(18px, calc((100% - var(--pa-width) - 20px) / 2));\n  pointer-events: auto;\n  backdrop-filter: blur(14px);\n}\n\nhtml[data-personal-view=\"workbench\"] .personal-nav {\n  padding-inline: 12px;\n  background: var(--dsw-alias-bg-base, var(--pa-panel));\n  border-bottom: 1px solid var(--pa-edge);\n}\n\n:where(.personal-nav, .pa-dialog, .pa-notice, .pa-ambient) button,\nbutton.pa-control, button.pa-inline, button.pa-error, button.pa-fold-toggle {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  padding: 0;\n  cursor: pointer;\n}\n\n:where(.personal-nav, .pa-dialog, .pa-notice, .pa-ambient) button:focus-visible,\n.pa-inline:focus-visible, .pa-control:focus-visible, .pa-fold-toggle:focus-visible {\n  outline: 2px solid var(--pa-accent);\n  outline-offset: 2px;\n}\n\n.personal-nav .pa-brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 16.5px;\n  font-weight: 650;\n  letter-spacing: 0.01em;\n  min-height: 40px;\n  flex: none;\n  color: var(--pa-ink);\n}\n\nhtml[data-personal-view=\"workbench\"] .personal-nav .pa-brand {\n  font-size: 14px;\n  font-weight: 500;\n}\n\n/* Keep a stable scrollport as the console contracts over older messages. */\nhtml[data-personal-view=\"chat\"] .personal-nav {\n  background: none;\n  border: 0;\n  padding: 0;\n  pointer-events: none;\n  backdrop-filter: none;\n  z-index: 26;\n}\n.pa-identity {\n  --size: 68px;\n  position: absolute;\n  inset: 0 0 auto;\n  display: flex;\n  justify-content: center;\n  padding: 8px 0 18px;\n  background: linear-gradient(var(--pa-paper) calc(100% - 18px), transparent);\n}\n@media (min-height: 600px) {\n  html:has([data-conversation-variant=\"main\"] [data-phase=\"hero\"], [data-conversation-variant=\"main\"][data-phase=\"hero\"]) .pa-identity:not([data-keyboard]) { --size: 104px }\n}\n.pa-identity[data-reading] { --size: 44px; padding-block: 5px 8px }\n.personal-nav .pa-identity .pa-brand {\n  pointer-events: auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  border-radius: 15px;\n  gap: 0;\n}\n.pa-presence {\n  font-size: 14px;\n  font-weight: 600;\n  line-height: 20px;\n  max-width: min(56vw, 280px);\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n.pa-identity:is([data-reading],[data-keyboard]) .pa-presence {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  clip-path: inset(50%);\n}\n.pa-terminal {\n  display: block;\n  width: var(--size);\n  height: var(--size);\n  overflow: visible;\n  filter: drop-shadow(0 3px 5px #1b6db61a);\n  transition: width .2s ease, height .2s ease;\n}\n.pa-case { transform-origin: 50px 89px; transition: transform .28s cubic-bezier(.3,1.8,.5,1) }\n.pa-brand:hover .pa-case { transform: rotate(-4deg) }\n.pa-terminal[data-mood=\"ask\"] .pa-case { transform: rotate(-8deg) }\n.pa-expression { animation: pa-pop .36s cubic-bezier(.32,1.6,.5,1) }\n.pa-gaze { animation: pa-glance 5.6s ease-in-out infinite }\n.pa-lens { animation: pa-scan 2.3s ease-in-out infinite }\n.pa-cog { animation: pa-gear 4s linear infinite }\n.pa-pinion { animation-duration: 3s; animation-direction: reverse }\n.pa-packet { animation: pa-transfer 1.5s ease-in-out infinite }\n.pa-receiver { animation: pa-catch 1.5s infinite }\n.pa-cloud > * { transform-box: fill-box; transform-origin: center; animation: pa-thought 2.8s infinite }\n.pa-cloud > :nth-child(2) { animation-delay: .23s }\n.pa-cloud > :last-child { animation-delay: .46s }\n.pa-wave { animation: pa-signal 2.4s infinite }\n.pa-dial { transform: rotate(-28deg); transition: transform .4s cubic-bezier(.3,1.6,.45,1) }\n.pa-terminal:not([data-mood=\"idle\"]) .pa-dial { transform: rotate(56deg) }\n@keyframes pa-pop { from { transform: scale(1.12,.12) } to { transform: scale(1) } }\n@keyframes pa-glance {\n  0%, 16%, 40%, 64%, 68%, 71%, 100% { transform: none }\n  19% { transform: translateX(-1px) scale(1.08,.94) }\n  24%, 32% { transform: translate(6px,-2px) }\n  66%, 69% { transform: scale(1.17,.1) }\n}\n@keyframes pa-scan {\n  0%, 100% { transform: translate(-5px,3px) rotate(-12deg) }\n  26% { transform: translate(3px,-4px) rotate(-6deg) }\n  50% { transform: translate(11px,0) rotate(18deg) }\n  73% { transform: translate(4px,3px) rotate(9deg) }\n}\n@keyframes pa-gear { to { transform: rotate(360deg) } }\n@keyframes pa-transfer {\n  0% { transform: translateX(-8px) scale(.2) }\n  20% { transform: translate(-5px,-2px) }\n  66%, 100% { transform: translateX(9px) scale(.1) }\n}\n@keyframes pa-catch { 0%, 28%, 100% { transform: none } 10% { transform: translateY(-2px) scale(.88,1.15) } }\n@keyframes pa-thought { 0%, 80%, 100% { transform: scale(0) } 16% { transform: scale(1.18) } 28%, 68% { transform: scale(1) } }\n@keyframes pa-signal { 0%, 60%, 100% { transform: scaleY(.4) } 20%, 36% { transform: scaleY(1.65) } 28% { transform: scaleY(.8) } }\n\n.pa-rail {\n  position: fixed;\n  inset: 14px auto 16px 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  pointer-events: auto;\n  z-index: 1;\n}\n.pa-rail button.pa-control { width: 44px; height: 44px; border-radius: 14px }\n.pa-rail button.pa-control svg { width: 21px; height: 21px }\n.pa-rail button:first-child { margin-bottom: 14px }\n.pa-rail button:nth-last-child(2) { margin-top: auto }\n.pa-rail button:first-child i { display: none }\n.pa-rail button.pa-control:is(:hover,[data-active]) { background: var(--pa-soft); color: var(--pa-accent) }\n.pa-dialog.pa-modal[data-panel=\"menu\"] {\n  margin: 0;\n  width: min(300px,90vw);\n  height: 100dvh;\n  max-height: 100dvh;\n  border-radius: 0 20px 20px 0;\n  padding-top: env(safe-area-inset-top);\n}\n.pa-dialog button.pa-menu-item {\n  position: relative;\n  width: 100%;\n  text-align: left;\n  border-radius: 12px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 13px;\n  font-size: 15px;\n}\n.pa-menu-item :is(small,b) { margin-left: auto; color: var(--pa-accent) }\n.pa-menu-item .pa-dock-dot { top: calc(50% - 3px); right: 14px }\n.pa-status { text-align: center; --size: 146px }\n.pa-status .pa-terminal { margin: auto }\n.pa-status strong { font-size: 18px }\n.pa-status p { margin: 2px auto 14px }\n.pa-status .pa-busy { display: flex; justify-content: center; margin-bottom: 12px }\n@media (min-width: 861px) and (max-width: 915px) {\n  html[data-personal-view=\"chat\"] #root { padding-left: 60px }\n  .pa-identity { left: 60px }\n}\n@media (max-width: 860px), (max-height: 410px) {\n  .pa-rail { inset: 6px auto auto 8px }\n  .pa-rail button:first-child { margin: 0 }\n  .pa-rail button:first-child i { display: block }\n  .pa-rail button:not(:first-child) { display: none }\n  .pa-identity { --size: 56px; padding-top: 4px }\n}\n@media (max-width: 860px) {\n  .pa-identity[data-keyboard] { --size: 36px; padding-block: 6px 8px }\n}\n@media (max-height: 500px) {\n  .pa-identity, .pa-identity[data-reading] { --size: 36px; padding-block: 6px }\n  .pa-identity .pa-presence { display: none }\n}\n\n.pa-item i, .pa-busy-dot {\n  content: \"\";\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--pa-online);\n  vertical-align: 2px;\n  margin-right: 6px;\n}\n\n.pa-busy-dot {\n  background: var(--pa-accent);\n  animation: pa-pulse 1.5s ease-in-out infinite;\n}\n.pa-item i { background: var(--pa-solid) }\n\n@keyframes pa-pulse {\n  0%, 100% { opacity: 1; transform: scale(1) }\n  50% { opacity: 0.4; transform: scale(0.84) }\n}\n\nbutton.pa-control {\n  display: inline-grid;\n  place-items: center;\n  position: relative;\n  color: var(--pa-quiet);\n  height: 34px;\n  width: 34px;\n  border-radius: 10px;\n  flex: none;\n  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;\n}\n\nbutton.pa-control-quiet {\n  opacity: 0.68;\n  height: 36px;\n  width: 36px;\n}\n\nbutton.pa-control:hover,\nbutton.pa-control[data-active],\n.pa-dialog button:not(.pa-solid):hover {\n  background: var(--pa-panel);\n  color: var(--pa-accent);\n  opacity: 1;\n}\n\n.pa-dialog button:not(.pa-solid):hover { background: var(--pa-soft) }\n\n\n.pa-control b {\n  position: absolute;\n  top: -2px;\n  right: -2px;\n  color: #fff;\n  background: var(--pa-solid);\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 16px;\n  min-width: 16px;\n  padding-inline: 3px;\n  border-radius: 10px;\n}\n\n.pa-dock-dot {\n  position: absolute;\n  top: 4px;\n  right: 4px;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--pa-online);\n}\n\nbutton.pa-error {\n  pointer-events: auto;\n  position: fixed;\n  top: calc(var(--pa-top) + 8px);\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 32;\n  padding: 10px 16px;\n  border-radius: 12px;\n  border: 1px solid var(--pa-edge);\n  color: var(--pa-ink);\n  background: var(--pa-panel);\n  box-shadow: var(--pa-shadow);\n}\n\n/* Complete semantic token alignment */\nhtml[data-personal-view=\"chat\"] #root {\n  --dsw-alias-bg-base: var(--pa-paper);\n  --dsw-alias-bg-layer-1: var(--pa-panel);\n  --dsw-alias-bg-layer-2: var(--pa-soft);\n  --dsw-alias-bg-layer-3: var(--pa-edge);\n  --dsw-alias-label-primary: var(--pa-ink);\n  --dsw-alias-label-secondary: var(--pa-quiet);\n  --dsw-alias-label-tertiary: var(--pa-quiet);\n  --dsw-alias-label-caption: var(--pa-quiet);\n  --dsw-alias-border-l1: color-mix(in srgb, var(--pa-edge) 55%, transparent);\n  --dsw-alias-border-l2: var(--pa-edge);\n  --dsw-alias-border-l3: var(--pa-edge);\n  --dsw-alias-link: var(--pa-accent);\n  --dsw-alias-markdown-code-block: var(--pa-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--pa-code-banner);\n  --dsw-alias-markdown-inline-code: var(--pa-inline-code);\n  --dsw-alias-markdown-tag: var(--pa-soft);\n  background: var(--pa-paper);\n}\n\nhtml[data-personal-view=\"chat\"] #root div:has(> [data-shell-overlay]) {\n  grid-template-columns: 0 minmax(0, 1fr) 0 !important;\n  background: var(--pa-paper);\n  transition: none;\n}\n\nhtml[data-personal-view=\"chat\"] #root :is(\n  div:has(> [data-shell-overlay]) > div:has(> [data-slot=\"sidebar\"]),\n  [data-slot=\"sidebar\"], [data-rightbar-col], [data-sidebar-mask], [data-shell-leading],\n  [data-side=\"sidebar\"], [data-side=\"rightbar\"], [data-session-panel], [data-composer-dock],\n  [data-conversation-content] nav:has([data-index]), header:has(> [data-conversation-header-leading]),\n  div:has(> [data-sidebar-toggle]), [data-chat-flow-kind=\"context\"], [data-chat-flow-kind=\"turn-process\"], [data-chat-running],\n  [data-step-process]:not(:has([data-chat-group-part=\"response\"])),\n  [data-chat-group-part=\"reasoning\"], [data-turn-process-inline], [data-slot=\"conversation.input.permission\"], [data-slot=\"conversation.input.model\"],\n  [data-slot=\"conversation.input.plan\"], [data-composer-card] button:has(+ input[type=\"file\"]),\n  [data-clock=\"end\"] > :not(button:first-child), [data-clock=\"start\"] > span,\n  [data-phase=\"hero\"] [data-composer-card] [aria-haspopup=\"menu\"]\n) { display: none !important }\n\nhtml[data-personal-view=\"chat\"] [data-conversation-content][data-conversation-variant=\"main\"] {\n  --dsh-chat-content-width-resolved: var(--pa-width);\n  --dsh-composer-card-max-width: calc(var(--pa-width) + 24px);\n  --dsh-chat-end-reserve: 0px;\n  background: var(--pa-paper);\n  color: var(--pa-ink);\n  transition: padding-left 180ms ease;\n}\n\n@media (min-width: 1200px) {\n  html[data-personal-view=\"chat\"][data-personal-drawer] [data-conversation-content][data-conversation-variant=\"main\"] {\n    padding-left: 464px;\n  }\n  html[data-personal-view=\"chat\"][data-personal-drawer] .pa-identity {\n    left: 464px;\n  }\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] {\n  padding-top: 46px;\n  --dsh-content-font-size: 15.5px;\n  --dsh-content-font-size-primary: 15.5px;\n  color: var(--pa-ink);\n  font-size: 15.5px;\n  line-height: 1.78;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] {\n  margin-top: 4px !important;\n  color: var(--pa-ink);\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"][data-pa-folded=\"true\"] {\n  max-height: 215px;\n  overflow: hidden;\n  mask-image: linear-gradient(180deg, #000 58%, transparent 100%);\n  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] > :first-child,\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] [class*=\"markdown\"] > :first-child {\n  margin-top: 0 !important;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] > :last-child,\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] [class*=\"markdown\"] > :last-child {\n  margin-bottom: 0 !important;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] .md-code-block {\n  background: var(--pa-code-bg) !important;\n  border: 1px solid var(--pa-edge);\n  border-radius: 13px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] :not(pre) > code {\n  background: var(--pa-inline-code);\n  color: var(--pa-ink);\n  border: 1px solid color-mix(in srgb, var(--pa-edge) 75%, transparent);\n  border-radius: 6px;\n  padding: 1px 5px;\n  font-size: 0.9em;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] table {\n  border-collapse: collapse;\n  border: 1px solid var(--pa-edge);\n  border-radius: 10px;\n  overflow: hidden;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] :is(th, td) {\n  border: 1px solid var(--pa-edge);\n  padding: 8px 12px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] th {\n  background: var(--pa-soft);\n  font-weight: 600;\n}\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] blockquote {\n  border-left: 3px solid var(--pa-accent);\n  background: color-mix(in srgb, var(--pa-soft) 55%, transparent);\n  margin: 10px 0;\n  padding: 6px 14px;\n  border-radius: 0 10px 10px 0;\n  color: var(--pa-quiet);\n}\n\nhtml[data-personal-view=\"chat\"] [data-message-bubble] {\n  background: linear-gradient(125deg, var(--pa-bubble), var(--pa-bubble-end));\n  color: var(--pa-ink);\n  border: 1px solid var(--pa-bubble-border);\n  border-radius: 20px 20px 5px 20px;\n  padding: 11px 16px;\n  font-size: 15.5px;\n  line-height: 1.68;\n}\n\nhtml[data-personal-view=\"chat\"] [data-clock] {\n  color: var(--pa-quiet);\n  height: 22px;\n  margin-block: 0;\n  min-height: 0;\n}\n\n/* Journal Time Chapters & Long-Note Fold Pill */\n.pa-tail-probe { display: none }\n\nbutton.pa-fold-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  width: fit-content;\n  padding: 4px 11px;\n  margin: 2px 0 4px;\n  border-radius: 99px;\n  border: 1px solid var(--pa-edge);\n  background: var(--pa-panel);\n  color: var(--pa-accent);\n  font-size: 12.5px;\n  font-weight: 550;\n  transition: background-color 140ms ease, border-color 140ms ease;\n}\n\nbutton.pa-fold-toggle:hover {\n  background: var(--pa-soft);\n  border-color: var(--pa-accent);\n}\n\nbutton.pa-fold-toggle svg { width: 14px; height: 14px }\n\n.pa-chapter {\n  order: 10;\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  width: 100%;\n  height: 36px;\n  margin-top: 18px;\n  color: var(--pa-quiet);\n  font-size: 12.5px;\n  letter-spacing: 0.06em;\n  user-select: none;\n}\n\n.pa-chapter::before,\n.pa-chapter::after {\n  content: \"\";\n  flex: 1;\n  height: 1px;\n  background: linear-gradient(90deg, transparent, var(--pa-edge), transparent);\n}\n\n.pa-chapter span {\n  padding: 3px 12px;\n  border-radius: 99px;\n  background: color-mix(in srgb, var(--pa-soft) 65%, var(--pa-paper));\n  border: 1px solid color-mix(in srgb, var(--pa-edge) 72%, transparent);\n  font-family: Georgia, \"Songti SC\", \"STSong\", \"Noto Serif SC\", system-ui, serif;\n}\n\nhtml[data-personal-view=\"chat\"] [data-turn-tail]:has(.pa-chapter) button.pa-save {\n  bottom: 55px;\n}\n\n/* Composer & Ambient Continuation Chips */\nhtml[data-personal-view=\"chat\"] [data-composer-card] {\n  position: relative;\n  background: var(--pa-panel);\n  border: 1px solid var(--pa-edge);\n  border-radius: 24px;\n  box-shadow: var(--pa-shadow);\n  margin-bottom: 12px;\n  transition: border-color 150ms ease, box-shadow 150ms ease;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:focus-within {\n  border-color: var(--pa-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pa-accent) 12%, transparent), var(--pa-shadow);\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-input] { font-size: 15.5px; color: var(--pa-ink) }\nhtml[data-personal-view=\"chat\"] [data-composer-placeholder] { font-size: 15px; color: var(--pa-quiet) }\n\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy] {\n  background: var(--pa-solid);\n  color: #fff;\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy]:enabled {\n  background: var(--pa-logo-bg);\n  box-shadow: 0 3px 9px color-mix(in srgb, var(--pa-solid) 30%, transparent);\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy]:disabled { opacity: 0.45 }\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) {\n  padding: 9px 0;\n  gap: 0;\n  border-radius: 26px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] {\n  margin-inline: 44px 50px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-composer-input] {\n  padding-block: 6px;\n  min-height: 36px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-composer-placeholder] {\n  top: 6px;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] + div {\n  position: absolute;\n  left: 7px;\n  right: 9px;\n  bottom: 8px;\n  padding: 0;\n  pointer-events: none;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] + div button {\n  pointer-events: auto;\n}\n\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has(.pa-busy) { gap: 4px }\nhtml[data-personal-view=\"chat\"] [data-composer-card] .pa-attach { background: transparent }\nhtml[data-personal-view=\"chat\"] [data-composer-card] .pa-attach:hover { background: var(--pa-soft) }\n\n/* Reserve layout clearance above composer when floating notice or ambient chips are shown,\n   so the chat scrollport never lets them overlap the last message's Copy / Save buttons. */\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has(.pa-notice),\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has([data-composer-placeholder]):has(.pa-ambient) {\n  margin-top: 40px;\n}\n\n/* Hide ambient continuation chips immediately as soon as user starts typing */\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has([data-composer-placeholder])) .pa-ambient {\n  display: none !important;\n}\n\n.pa-ambient {\n  position: absolute;\n  left: 4px;\n  right: 4px;\n  bottom: calc(100% + 8px);\n  z-index: 6;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n  pointer-events: none;\n}\n\n.pa-ambient-chip, .pa-ambient-close {\n  pointer-events: auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  max-width: calc(100% - 36px);\n  padding: 5px 12px;\n  border-radius: 99px;\n  border: 1px solid var(--pa-edge);\n  background: color-mix(in srgb, var(--pa-panel) 92%, var(--pa-soft));\n  box-shadow: var(--pa-shadow);\n  color: var(--pa-quiet);\n  font-size: 12.5px;\n  backdrop-filter: blur(8px);\n  transition: border-color 140ms ease, color 140ms ease;\n}\n\n.pa-ambient-chip span {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.pa-ambient-chip svg { width: 14px; height: 14px; color: var(--pa-accent); flex: none }\n.pa-ambient-chip:hover, .pa-ambient-close:hover {\n  border-color: var(--pa-accent);\n  color: var(--pa-ink);\n}\n\n.pa-ambient-close {\n  padding: 5px;\n  border-radius: 50%;\n}\n.pa-ambient-close svg { width: 13px; height: 13px }\n\n/* Dialogs & Non-blocking Drawers */\n.pa-dialog {\n  padding: 0;\n  border: 1px solid var(--pa-edge);\n  background: var(--pa-panel);\n  border-radius: 20px;\n  box-shadow: 0 18px 64px rgba(15, 18, 24, 0.16);\n  overflow: hidden;\n}\n\n.pa-dialog[open] {\n  display: flex;\n  flex-direction: column;\n}\n\n.pa-dialog.pa-modal {\n  width: min(440px, calc(100% - 28px));\n  max-height: min(760px, 86dvh);\n  margin: auto;\n}\n\n.pa-dialog.pa-modal::backdrop { background: rgba(15, 18, 24, 0.36) }\nbody[data-ds-dark-theme] .pa-dialog.pa-modal::backdrop { background: rgba(0, 0, 0, 0.54) }\n\n.pa-sheet-mask { display: none }\n\n@media (min-width: 861px) {\n  .pa-dialog.pa-drawer {\n    position: fixed;\n    inset: 14px auto 14px 66px;\n    width: 390px;\n    max-width: calc(100vw - 28px);\n    height: auto;\n    max-height: calc(100dvh - 28px);\n    margin: 0;\n    z-index: 29;\n  }\n}\n\n@media (max-width: 860px) {\n  .pa-sheet-mask {\n    display: block;\n    position: fixed;\n    inset: 0;\n    z-index: 28;\n    background: rgba(15, 18, 24, 0.28);\n  }\n  .pa-dialog.pa-drawer {\n    position: fixed;\n    inset: auto 0 0 0;\n    width: 100%;\n    max-width: 100%;\n    max-height: min(86dvh, calc(100dvh - var(--pa-top) - 6px));\n    margin: 0;\n    z-index: 29;\n    border-radius: 22px 22px 0 0;\n    padding-bottom: env(safe-area-inset-bottom);\n  }\n}\n\n.pa-dialog header, .pa-actions, .pa-notice, .pa-notice button {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.pa-dialog header {\n  padding: 13px 14px 11px 20px;\n  border-bottom: 1px solid var(--pa-edge);\n  background: linear-gradient(110deg, var(--pa-sky), var(--pa-horizon));\n}\n\n.pa-dialog h2 { flex: 1; margin: 0; font-size: 16.5px; font-weight: 650 }\n.pa-body { padding: 16px 20px 22px; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere }\n.pa-body article { padding: 14px 0; border-bottom: 1px solid var(--pa-edge) }\n.pa-body h3 { margin: 0 0 6px; font-size: 15.5px }\n.pa-body p { white-space: pre-wrap; line-height: 1.75; margin: 10px 0; color: var(--pa-quiet) }\n.pa-body p.pa-result {\n  color: var(--pa-ink);\n  user-select: text;\n  background: var(--pa-paper);\n  border: 1px solid var(--pa-edge);\n  border-radius: 12px;\n  padding: 12px 14px;\n}\n\n.pa-dialog button.pa-item {\n  display: grid;\n  text-align: left;\n  width: 100%;\n  gap: 4px;\n  padding: 12px 10px;\n  border-bottom: 1px solid var(--pa-edge);\n  border-radius: 10px;\n  overflow-wrap: anywhere;\n}\n\n.pa-item span { font-weight: 600 }\n.pa-item-preview {\n  font-size: 13px;\n  color: var(--pa-quiet);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.pa-dialog small, .pa-inline small { font-size: 12.5px; color: var(--pa-quiet) }\n.pa-actions { flex-wrap: wrap; margin-top: 14px }\n.pa-actions button, .pa-dialog .pa-solid {\n  padding: 8px 14px;\n  border-radius: 10px;\n  background: var(--pa-soft);\n  min-height: 38px;\n}\n.pa-dialog button.pa-solid { color: #fff; background: var(--pa-solid) }\n.pa-dialog button:disabled { opacity: 0.55; cursor: wait }\n.pa-dialog label { display: block; margin: 12px 0 5px; font-weight: 600 }\n\n.pa-dialog :is(input, textarea) {\n  line-height: 1.5;\n  font-family: inherit;\n  font-size: 15.5px;\n  font-weight: 400;\n  padding: 10px 12px;\n  display: block;\n  width: 100%;\n  margin-top: 6px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  border: 1px solid var(--pa-edge);\n  background: var(--pa-paper);\n  color: var(--pa-ink);\n}\n\n.pa-dialog textarea { resize: vertical; min-height: 78px }\n.pa-dialog :is(input, textarea):focus { outline: 1.5px solid var(--pa-accent); border-color: var(--pa-accent) }\n.pa-dialog [role=\"alert\"] { color: var(--pa-accent) }\n.pa-dialog [role=\"alert\"] button { text-decoration: underline }\n\n/* Tangible Micro-Cards: Task Inline Widget & Schedule Cards */\n.pa-notice {\n  position: absolute;\n  right: 4px;\n  bottom: calc(100% + 10px);\n  max-width: calc(100% - 8px);\n  z-index: 8;\n  border: 1px solid color-mix(in srgb, var(--pa-accent) 28%, var(--pa-edge));\n  background: linear-gradient(115deg, var(--pa-panel), var(--pa-soft));\n  color: var(--pa-ink);\n  box-shadow: var(--pa-shadow);\n  border-radius: 22px;\n  padding: 1px 3px 1px 14px;\n  pointer-events: auto;\n}\n\n.pa-notice button:first-child { min-width: 0; min-height: 38px }\n.pa-notice span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }\n.pa-notice strong, .pa-notice svg { flex: none; color: var(--pa-accent) }\n\nbutton.pa-inline {\n  display: flex;\n  align-items: center;\n  gap: 11px;\n  width: min(440px, 100%);\n  margin: 8px 0;\n  padding: 10px 13px;\n  border-radius: 15px;\n  border: 1px solid color-mix(in srgb, var(--pa-accent) 22%, var(--pa-edge));\n  background: linear-gradient(120deg, var(--pa-panel), color-mix(in srgb, var(--pa-soft) 65%, var(--pa-panel)));\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);\n  text-align: left;\n  transition: border-color 150ms ease, transform 150ms ease;\n}\n\nbutton.pa-inline:hover, .pa-notice:hover {\n  border-color: var(--pa-accent);\n}\n\n.pa-inline-badge {\n  display: grid;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 10px;\n  background: var(--pa-soft);\n  color: var(--pa-accent);\n  flex: none;\n}\n\nbutton.pa-inline[data-state=\"completed\"] .pa-inline-badge {\n  background: color-mix(in srgb, var(--pa-online) 14%, var(--pa-panel));\n  color: var(--pa-online);\n}\n\n.pa-inline-main {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.pa-inline-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.pa-inline-row strong {\n  font-size: 14px;\n  font-weight: 600;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.pa-inline-row small { flex: none; color: var(--pa-accent) }\n\n.pa-inline-preview {\n  font-size: 12.5px;\n  color: var(--pa-quiet);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\nbutton.pa-inline > svg { flex: none; color: var(--pa-quiet); width: 16px; height: 16px }\n\n.pa-schedule-section { margin-bottom: 14px }\n.pa-schedule-card {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 12px;\n  margin-bottom: 8px;\n  border-radius: 13px;\n  border: 1px solid var(--pa-edge);\n  background: var(--pa-paper);\n}\n\n.pa-schedule-card[data-paused] { opacity: 0.68 }\n.pa-schedule-head { display: flex; align-items: center; gap: 9px; min-width: 0 }\n.pa-schedule-head svg { color: var(--pa-accent); flex: none }\n.pa-schedule-meta { display: flex; flex-direction: column; min-width: 0 }\n.pa-schedule-meta strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }\n.pa-schedule-actions { display: flex; gap: 6px; flex: none }\n.pa-schedule-actions button {\n  padding: 5px 10px;\n  border-radius: 8px;\n  background: var(--pa-soft);\n  font-size: 12.5px;\n}\n\n/* Companion Name, Theme, Palette & Multi-device settings */\n.pa-section-label {\n  font-size: 12px;\n  font-weight: 650;\n  letter-spacing: 0.04em;\n  color: var(--pa-quiet);\n  margin: 14px 2px 6px;\n}\n.pa-themes > .pa-section-label:first-child,\n.pa-schedule-section > .pa-section-label:first-child { margin-top: 0 }\n.pa-themes button.pa-item { display: flex; justify-content: space-between; align-items: center }\n.pa-themes button[aria-pressed=\"true\"] { color: var(--pa-accent); font-weight: 600; background: var(--pa-soft) }\n\n.pa-name-presets {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 6px;\n}\n\n.pa-name-chip {\n  padding: 5px 12px !important;\n  border-radius: 99px;\n  border: 1px solid var(--pa-edge) !important;\n  background: var(--pa-paper) !important;\n  font-size: 13px;\n}\n\n.pa-name-chip[aria-pressed=\"true\"] {\n  border-color: var(--pa-accent) !important;\n  background: var(--pa-soft) !important;\n  color: var(--pa-accent) !important;\n  font-weight: 600;\n}\n\n.pa-name-form input { margin-top: 4px }\n\n.pa-palette-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 8px;\n  margin-top: 6px;\n}\n\n.pa-palette-card {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  padding: 10px 12px !important;\n  border: 1px solid var(--pa-edge) !important;\n  border-radius: 12px;\n  background: var(--pa-paper) !important;\n  text-align: left;\n}\n\n.pa-palette-card[aria-pressed=\"true\"] {\n  border-color: var(--pa-accent) !important;\n  background: var(--pa-soft) !important;\n}\n\n.pa-palette-swatch {\n  width: 28px;\n  height: 12px;\n  border-radius: 99px;\n  margin-bottom: 3px;\n  border: 1px solid rgba(0, 0, 0, 0.08);\n}\n\n.pa-palette-card[data-palette-choice=\"warm\"] .pa-palette-swatch {\n  background: linear-gradient(90deg, #faf7f2 45%, #216685 45%);\n}\n.pa-palette-card[data-palette-choice=\"sky\"] .pa-palette-swatch {\n  background: linear-gradient(90deg, #e3f0ff 45%, #2264e5 45%);\n}\n\n.pa-pairing-setting { margin-top: 8px }\n.pa-pairing-label { display: inline-flex; align-items: center; gap: 8px }\n\n.pa-return { display: none }\nhtml[data-personal-view=\"chat\"] [data-turn-tail] { position: relative; gap: 4px }\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"turn-tail\"] { margin-top: 4px !important }\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"user\"] { margin-top: 16px !important }\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] :is(p,li) { font-size: 15.5px; line-height: 1.8; color: var(--pa-ink) }\nhtml[data-personal-view=\"chat\"] [data-message-bubble] { font-size: 15.5px }\n\nbutton.pa-save, button.pa-recall {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  width: fit-content;\n  border: 0;\n  border-radius: 9px;\n  font: inherit;\n  font-size: 13px;\n  background: transparent;\n  color: var(--pa-quiet);\n  cursor: pointer;\n}\n\nbutton.pa-save {\n  position: absolute;\n  left: 27px;\n  bottom: -3px;\n  width: 28px;\n  height: 28px;\n  justify-content: center;\n  padding: 0;\n  opacity: 0;\n}\n\n.pa-save svg, .pa-recall svg { width: 15px; height: 15px }\nbutton.pa-recall {\n  padding: 4px 10px;\n  color: var(--pa-topic);\n  background: var(--pa-lilac);\n  max-width: 100%;\n  overflow-wrap: anywhere;\n  text-align: left;\n}\nbutton.pa-recall.pa-recall-draft {\n  color: var(--pa-amber-ink);\n  background: var(--pa-amber-bg);\n}\n.pa-recall svg { flex: none }\n.pa-recall span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }\n[data-turn-tail]:is(:hover, :focus-within, [data-actions-reveal=\"always\"]) button.pa-save { opacity: 0.85 }\nbutton.pa-save:hover { background: var(--pa-soft) }\n\n.pa-busy {\n  display: inline-flex;\n  align-items: center;\n  font-size: 13px;\n  color: var(--pa-quiet);\n  padding-left: 4px;\n}\n\nhtml[data-personal-loading] [data-conversation-variant=\"main\"] { visibility: hidden }\n.pa-dialog input.pa-search { margin: 0 0 14px; font-size: 15.5px }\n.pa-dialog .pa-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px }\n.pa-dialog .pa-filter button { padding: 6px 12px; border-radius: 18px; color: var(--pa-quiet) }\n.pa-dialog .pa-filter button[aria-pressed=\"true\"] { background: var(--pa-soft); color: var(--pa-accent); font-weight: 600 }\n.pa-dialog .pa-subtitle { margin: 6px 2px; font-size: 12.5px; line-height: 1.6 }\n\n.pa-search-form { display: flex; align-items: center; gap: 8px; margin-bottom: 12px }\n.pa-dialog .pa-search-form input { min-width: 0; margin: 0; flex: 1 }\n.pa-dialog .pa-search-form button { flex: none }\n.pa-dialog .pa-hit { font-size: 14px; line-height: 1.68; color: var(--pa-ink); white-space: normal }\n.pa-dialog .pa-result-tools { margin: 10px 0 0; gap: 16px }\n.pa-dialog .pa-result-tools button { color: var(--pa-accent); padding: 0 3px; min-height: 32px; background: none; font-size: 13px; font-weight: 550 }\n.pa-alert-setting { margin-top: 8px }\n.pa-alert-setting button[aria-checked=\"true\"] span { color: var(--pa-accent) }\n.pa-alert-setting button:disabled { cursor: default }\n\nhtml[data-personal-view=\"chat\"] [data-chat-flow] a { color: var(--pa-accent) }\nhtml[data-personal-view=\"chat\"] [data-chat-flow] ::selection { background: color-mix(in srgb, var(--pa-accent) 22%, transparent) }\n\n@media (max-width: 640px) {\n  .pa-dialog.pa-modal {\n    width: 100%;\n    max-width: 100%;\n    max-height: 88dvh;\n    margin: auto 0 0;\n    border-radius: 22px 22px 0 0;\n    padding-bottom: env(safe-area-inset-bottom);\n  }\n  .pa-body { padding: 16px }\n\n  html[data-personal-view=\"chat\"] [data-composer-card] { margin-bottom: 6px; border-radius: 20px }\n  html[data-personal-view=\"workbench\"]:has([data-conversation-header-leading] ~ * .pa-return):not(:has([data-global-panel])) { --pa-top: 0px }\n  html[data-personal-view=\"workbench\"]:has([data-conversation-header-leading] ~ * .pa-return):not(:has([data-global-panel])) .personal-nav { display: none }\n  html[data-personal-view=\"workbench\"]:not(:has([data-global-panel])) .pa-return { display: inline-flex }\n  .pa-return button.pa-control { width: 32px; height: 32px }\n  html[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] :is(p,li) { font-size: 15px }\n  html[data-personal-view=\"chat\"] [data-message-bubble] { font-size: 15px }\n}\n\n@media (hover: none) {\n  button.pa-save { opacity: 0.8; width: 34px; height: 34px; bottom: -6px }\n  html[data-personal-view=\"chat\"] [data-turn-tail]:has(.pa-chapter) button.pa-save { bottom: 52px }\n  .pa-dialog .pa-actions button, .pa-dialog button.pa-solid { min-height: 42px }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .pa-busy-dot, .pa-terminal * { animation: none !important }\n  .pa-terminal, .pa-terminal *, button.pa-control, html[data-personal-view=\"chat\"] :is([data-conversation-content],[data-composer-card]) { transition: none !important }\n}\n"
+const stylesheet = "html[data-personal-view] {\r\n  --pa-width: 740px;\r\n  --pa-top: 56px;\r\n  /* Interface Craft audit baseline: reading, radius, elevation, motion and focus tokens. */\r\n  --pa-font-ui: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\r\n  --pa-font-reading: \"Segoe UI\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", sans-serif;\r\n  --pa-font-serif: \"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", Georgia, serif;\r\n  --pa-font-mono: \"Cascadia Code\", \"JetBrains Mono\", Consolas, \"SFMono-Regular\", monospace;\r\n  --pa-r-xs: 8px;\r\n  --pa-r-sm: 12px;\r\n  --pa-r-md: 18px;\r\n  --pa-r-lg: 22px;\r\n  --pa-r-pill: 999px;\r\n  --pa-motion-fast: 120ms;\r\n  --pa-motion-state: 180ms;\r\n  --pa-motion-overlay: 260ms;\r\n  --pa-motion-nav: 320ms;\r\n  --pa-ease-standard: cubic-bezier(.2, .75, .22, 1);\r\n  --pa-ease-out: cubic-bezier(.2, 0, 0, 1);\r\n  --pa-z-nav: 26;\r\n  --pa-z-drawer: 29;\r\n  --pa-z-mask: 36;\r\n  --pa-z-rail: 37;\r\n  --pa-z-toast: 100;\r\n}\r\nhtml[data-personal-view=\"workbench\"] { --pa-top: 0px }\r\n\r\n/* Warm Paper */\r\nhtml[data-personal-view] body {\r\n  --pa-paper: #f6f1e6;\r\n  --pa-panel: #ffffff;\r\n  --pa-ink: #35352f;\r\n  --pa-quiet: #666056;\r\n  --pa-edge: #e4ddd1;\r\n  --pa-soft: #f1ebe1;\r\n  --pa-bubble: #eee6d8;\r\n  --pa-bubble-end: #e5dccb;\r\n  --pa-bubble-border: #dcd1be;\r\n  --pa-accent: #a04326;\r\n  --pa-solid: #a04326;\r\n  --pa-topic: #5b4699;\r\n  --pa-lilac: #efeafb;\r\n  --pa-amber-bg: #fbf3e4;\r\n  --pa-amber-ink: #8c5319;\r\n  --pa-sky: #f5f0e6;\r\n  --pa-horizon: #efe9de;\r\n  --pa-online: #17876d;\r\n  --pa-code-bg: #f3eee5;\r\n  --pa-code-banner: #eae3d6;\r\n  --pa-inline-code: #ede7db;\r\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #47a3c4, #1e6280 62%, #29465e);\r\n  --pa-shadow: 0 8px 28px rgba(38, 32, 22, 0.065), 0 1px 3px rgba(38, 32, 22, 0.045);\r\n  /* Console tokens also cover the sky palette instead of relying on inline SVG fallbacks. */\r\n  --pa-crt-top: #214663;\r\n  --pa-crt-bottom: #0d2139;\r\n  --pa-crt-glow: #acfff5;\r\n  --pa-crt-gold: #ffda83;\r\n  --pa-crt-deep: #194967;\r\n  --pa-crt-hole: #112c44;\r\n  --pa-crt-alert: #ff8879;\r\n  --pa-case-body: #95cfff;\r\n  --pa-case-depth: #387bcc;\r\n  --pa-case-feet: #274870;\r\n  --pa-case-stroke: #122b49;\r\n  --pa-case-glint: #e3f6ff;\r\n  --pa-case-floor: #132d5126;\r\n  --pa-case-led: #ffcf66;\r\n  --pa-case-knob: #f6fbff;\r\n  --pa-reply-bg: color-mix(in srgb, var(--pa-panel) 63%, var(--pa-paper));\r\n  --pa-reply-edge: color-mix(in srgb, var(--pa-edge) 78%, transparent);\r\n  --pa-reply-shadow: 0 2px 6px color-mix(in srgb, var(--pa-ink) 4%, transparent);\r\n  --pa-focus-ring: 0 0 0 3px color-mix(in srgb, var(--pa-accent) 13%, transparent);\r\n}\r\n\r\nhtml[data-personal-view] body[data-ds-dark-theme] {\r\n  --pa-paper: #161615;\r\n  --pa-panel: #21201e;\r\n  --pa-ink: #eeeae3;\r\n  --pa-quiet: #a59f95;\r\n  --pa-edge: #36332e;\r\n  --pa-soft: #2b2926;\r\n  --pa-bubble: #252d35;\r\n  --pa-bubble-end: #20272f;\r\n  --pa-bubble-border: #34404c;\r\n  --pa-accent: #7ec4e2;\r\n  --pa-solid: #256e8f;\r\n  --pa-topic: #cbbfff;\r\n  --pa-lilac: #312c42;\r\n  --pa-amber-bg: #332a1e;\r\n  --pa-amber-ink: #f0c184;\r\n  --pa-sky: #1b1a18;\r\n  --pa-horizon: #1f1e1c;\r\n  --pa-online: #45cca8;\r\n  --pa-code-bg: #1d1c1a;\r\n  --pa-code-banner: #262421;\r\n  --pa-inline-code: #2c2a27;\r\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #4caad0, #236886 62%, #2d4963);\r\n  --pa-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);\r\n}\r\n\r\n/* Clear Sky */\r\nhtml[data-personal-view][data-personal-palette=\"sky\"] body {\r\n  --pa-paper: #f5f9ff;\r\n  --pa-panel: #ffffff;\r\n  --pa-ink: #152d4e;\r\n  --pa-quiet: #496384;\r\n  --pa-edge: #cfdef3;\r\n  --pa-soft: #e6f0ff;\r\n  --pa-bubble: #d6ecff;\r\n  --pa-bubble-end: #dfe9ff;\r\n  --pa-bubble-border: #c2d9f7;\r\n  --pa-accent: #185ac3;\r\n  --pa-solid: #2264e5;\r\n  --pa-topic: #5943af;\r\n  --pa-lilac: #ece9ff;\r\n  --pa-amber-bg: #fff4df;\r\n  --pa-amber-ink: #8f5314;\r\n  --pa-sky: #dceeff;\r\n  --pa-horizon: #e6ecff;\r\n  --pa-online: #009c91;\r\n  --pa-code-bg: #eaf1fb;\r\n  --pa-code-banner: #dfe9f8;\r\n  --pa-inline-code: #e4eefc;\r\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #54ccff, #2474f2 60%, #484be3);\r\n  --pa-shadow: 0 6px 24px #235ab214, 0 1px 3px #1746790a;\r\n}\r\n\r\nhtml[data-personal-view][data-personal-palette=\"sky\"] body[data-ds-dark-theme] {\r\n  --pa-paper: #16181c;\r\n  --pa-panel: #22252b;\r\n  --pa-ink: #eceff4;\r\n  --pa-quiet: #a3acb9;\r\n  --pa-edge: #393e47;\r\n  --pa-soft: #2c3038;\r\n  --pa-bubble: #1b395b;\r\n  --pa-bubble-end: #203752;\r\n  --pa-bubble-border: #2c4e75;\r\n  --pa-accent: #83c5ff;\r\n  --pa-solid: #2168cf;\r\n  --pa-topic: #c7bbff;\r\n  --pa-lilac: #343047;\r\n  --pa-amber-bg: #352b1e;\r\n  --pa-amber-ink: #f2c385;\r\n  --pa-sky: #1d2026;\r\n  --pa-horizon: #21242b;\r\n  --pa-online: #4cdacb;\r\n  --pa-code-bg: #1e2127;\r\n  --pa-code-banner: #272b33;\r\n  --pa-inline-code: #2c313a;\r\n  --pa-logo-bg: radial-gradient(circle at 34% 28%, #4cc2ff, #226be0 60%, #4548d4);\r\n  --pa-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);\r\n}\r\n\r\nhtml[data-personal-view] #root {\r\n  box-sizing: border-box;\r\n  padding-top: var(--pa-top);\r\n}\r\n\r\n.personal-nav, .pa-dialog, .pa-notice, .pa-ambient, .pa-inline, .pa-error, .pa-chapter, .pa-fold-toggle {\r\n  color: var(--pa-ink);\r\n  font: 14px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\r\n  box-sizing: border-box;\r\n}\r\n\r\n.personal-nav {\r\n  position: fixed;\r\n  inset: 0 0 auto;\r\n  z-index: 30;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: var(--pa-top);\r\n  background: color-mix(in srgb, var(--pa-paper) 86%, transparent);\r\n  border-bottom: 1px solid color-mix(in srgb, var(--pa-edge) 68%, transparent);\r\n  padding-inline: max(18px, calc((100% - var(--pa-width) - 20px) / 2));\r\n  pointer-events: auto;\r\n  backdrop-filter: blur(14px);\r\n}\r\n\r\n\r\n:where(.personal-nav, .pa-dialog, .pa-notice, .pa-ambient) button,\r\nbutton.pa-control, button.pa-inline, button.pa-error, button.pa-fold-toggle {\r\n  font: inherit;\r\n  color: inherit;\r\n  background: none;\r\n  border: 0;\r\n  padding: 0;\r\n  cursor: pointer;\r\n}\r\n\r\n:where(.personal-nav, .pa-dialog, .pa-notice, .pa-ambient) button:focus-visible,\r\n.pa-inline:focus-visible, .pa-control:focus-visible, .pa-fold-toggle:focus-visible {\r\n  outline: 2px solid var(--pa-accent);\r\n  outline-offset: 2px;\r\n}\r\n\r\n.personal-nav .pa-brand {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  font-size: 16.5px;\r\n  font-weight: 650;\r\n  letter-spacing: 0.01em;\r\n  min-height: 40px;\r\n  flex: none;\r\n  color: var(--pa-ink);\r\n}\r\n\r\n\r\n/* Keep a stable scrollport as the console contracts over older messages. */\r\nhtml[data-personal-view=\"chat\"] .personal-nav {\r\n  background: none;\r\n  border: 0;\r\n  padding: 0;\r\n  pointer-events: none;\r\n  backdrop-filter: none;\r\n  z-index: 26;\r\n}\r\n.pa-identity {\r\n  --size: 68px;\r\n  position: absolute;\r\n  inset: 0 0 auto;\r\n  display: flex;\r\n  justify-content: center;\r\n  padding: 8px 0 18px;\r\n  background: linear-gradient(var(--pa-paper) calc(100% - 18px), transparent);\r\n}\r\n@media (min-height: 600px) {\r\n  html:has([data-conversation-variant=\"main\"] [data-phase=\"hero\"], [data-conversation-variant=\"main\"][data-phase=\"hero\"]) .pa-identity:not([data-keyboard]) { --size: 104px }\r\n}\r\n.pa-identity[data-reading] { --size: 44px; padding-block: 5px 8px }\r\n.personal-nav .pa-identity .pa-brand {\r\n  pointer-events: auto;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  border-radius: 15px;\r\n  gap: 0;\r\n}\r\n.pa-presence {\r\n  font-size: 14px;\r\n  font-weight: 600;\r\n  line-height: 20px;\r\n  max-width: min(56vw, 280px);\r\n  overflow: hidden;\r\n  white-space: nowrap;\r\n  text-overflow: ellipsis;\r\n}\r\n.pa-identity:is([data-reading],[data-keyboard]) .pa-presence {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  clip-path: inset(50%);\r\n}\r\n.pa-terminal {\r\n  display: block;\r\n  width: var(--size);\r\n  height: var(--size);\r\n  overflow: visible;\r\n  filter: drop-shadow(0 3px 5px #1b6db61a);\r\n  transition: width .2s ease, height .2s ease;\r\n}\r\n.pa-case { transform-origin: 50px 89px; transition: transform .28s cubic-bezier(.3,1.8,.5,1) }\r\n.pa-brand:hover .pa-case { transform: rotate(-4deg) }\r\n.pa-terminal[data-mood=\"ask\"] .pa-case { transform: rotate(-8deg) }\r\n.pa-expression { animation: pa-pop .36s cubic-bezier(.32,1.6,.5,1) }\r\n.pa-gaze { animation: pa-glance 5.6s ease-in-out infinite }\r\n.pa-lens { animation: pa-scan 2.3s ease-in-out infinite }\r\n.pa-cog { animation: pa-gear 4s linear infinite }\r\n.pa-pinion { animation-duration: 3s; animation-direction: reverse }\r\n.pa-packet { animation: pa-transfer 1.5s ease-in-out infinite }\r\n.pa-receiver { animation: pa-catch 1.5s infinite }\r\n.pa-cloud > * { transform-box: fill-box; transform-origin: center; animation: pa-thought 2.8s infinite }\r\n.pa-cloud > :nth-child(2) { animation-delay: .23s }\r\n.pa-cloud > :last-child { animation-delay: .46s }\r\n.pa-wave { animation: pa-signal 2.4s infinite }\r\n.pa-dial { transform: rotate(-28deg); transition: transform .4s cubic-bezier(.3,1.6,.45,1) }\r\n.pa-terminal:not([data-mood=\"idle\"]) .pa-dial { transform: rotate(56deg) }\r\n@keyframes pa-pop { from { transform: scale(1.12,.12) } to { transform: scale(1) } }\r\n@keyframes pa-glance {\r\n  0%, 16%, 40%, 64%, 68%, 71%, 100% { transform: none }\r\n  19% { transform: translateX(-1px) scale(1.08,.94) }\r\n  24%, 32% { transform: translate(6px,-2px) }\r\n  66%, 69% { transform: scale(1.17,.1) }\r\n}\r\n@keyframes pa-scan {\r\n  0%, 100% { transform: translate(-5px,3px) rotate(-12deg) }\r\n  26% { transform: translate(3px,-4px) rotate(-6deg) }\r\n  50% { transform: translate(11px,0) rotate(18deg) }\r\n  73% { transform: translate(4px,3px) rotate(9deg) }\r\n}\r\n@keyframes pa-gear { to { transform: rotate(360deg) } }\r\n@keyframes pa-transfer {\r\n  0% { transform: translateX(-8px) scale(.2) }\r\n  20% { transform: translate(-5px,-2px) }\r\n  66%, 100% { transform: translateX(9px) scale(.1) }\r\n}\r\n@keyframes pa-catch { 0%, 28%, 100% { transform: none } 10% { transform: translateY(-2px) scale(.88,1.15) } }\r\n@keyframes pa-thought { 0%, 80%, 100% { transform: scale(0) } 16% { transform: scale(1.18) } 28%, 68% { transform: scale(1) } }\r\n@keyframes pa-signal { 0%, 60%, 100% { transform: scaleY(.4) } 20%, 36% { transform: scaleY(1.65) } 28% { transform: scaleY(.8) } }\r\n\r\n.pa-rail {\r\n  position: fixed;\r\n  inset: 14px auto 16px 14px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 6px;\r\n  pointer-events: auto;\r\n  z-index: 1;\r\n}\r\n.pa-rail button.pa-control { width: 44px; height: 44px; border-radius: 14px }\r\n.pa-rail button.pa-control svg { width: 21px; height: 21px }\r\n.pa-rail button:first-child { margin-bottom: 14px }\r\n.pa-rail button:nth-last-child(2) { margin-top: auto }\r\n.pa-rail button:first-child i { display: none }\r\n.pa-rail button.pa-control:is(:hover,[data-active]) { background: var(--pa-soft); color: var(--pa-accent) }\r\n.pa-dialog.pa-modal[data-panel=\"menu\"] {\r\n  margin: 0;\r\n  width: min(300px,90vw);\r\n  height: 100dvh;\r\n  max-height: 100dvh;\r\n  border-radius: 0 20px 20px 0;\r\n  padding-top: env(safe-area-inset-top);\r\n}\r\n.pa-dialog button.pa-menu-item {\r\n  position: relative;\r\n  width: 100%;\r\n  text-align: left;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  padding: 13px;\r\n  font-size: 15px;\r\n}\r\n.pa-menu-item :is(small,b) { margin-left: auto; color: var(--pa-accent) }\r\n.pa-menu-item .pa-dock-dot { top: calc(50% - 3px); right: 14px }\r\n.pa-status { text-align: center; --size: 146px }\r\n.pa-status .pa-terminal { margin: auto }\r\n.pa-status strong { font-size: 18px }\r\n.pa-status p { margin: 2px auto 14px }\r\n.pa-status .pa-busy { display: flex; justify-content: center; margin-bottom: 12px }\r\n@media (min-width: 861px) and (max-width: 915px) {\r\n  html[data-personal-view=\"chat\"] #root { padding-left: 60px }\r\n  .pa-identity { left: 60px }\r\n}\r\n@media (max-width: 860px), (max-height: 440px) {\r\n  .pa-rail { inset: 6px auto auto 8px }\r\n  .pa-rail button:first-child { margin: 0 }\r\n  .pa-rail button:first-child i { display: block }\r\n  .pa-rail button:not(:first-child) { display: none }\r\n  .pa-identity { --size: 56px; padding-top: 4px }\r\n}\r\n@media (max-width: 860px) {\r\n  .pa-identity[data-keyboard] { --size: 36px; padding-block: 6px 8px }\r\n}\r\n@media (max-height: 500px) {\r\n  .pa-identity, .pa-identity[data-reading] { --size: 36px; padding-block: 6px }\r\n  .pa-identity .pa-presence { display: none }\r\n}\r\n\r\n.pa-item i, .pa-busy-dot {\r\n  content: \"\";\r\n  display: inline-block;\r\n  width: 6px;\r\n  height: 6px;\r\n  border-radius: 50%;\r\n  background: var(--pa-online);\r\n  vertical-align: 2px;\r\n  margin-right: 6px;\r\n}\r\n\r\n.pa-busy-dot {\r\n  background: var(--pa-accent);\r\n  animation: pa-pulse 1.5s ease-in-out infinite;\r\n}\r\n.pa-item i { background: var(--pa-solid) }\r\n\r\n@keyframes pa-pulse {\r\n  0%, 100% { opacity: 1; transform: scale(1) }\r\n  50% { opacity: 0.4; transform: scale(0.84) }\r\n}\r\n\r\nbutton.pa-control {\r\n  display: inline-grid;\r\n  place-items: center;\r\n  position: relative;\r\n  color: var(--pa-quiet);\r\n  height: 34px;\r\n  width: 34px;\r\n  border-radius: 10px;\r\n  flex: none;\r\n  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;\r\n}\r\n\r\nbutton.pa-control-quiet {\r\n  opacity: 0.68;\r\n  height: 36px;\r\n  width: 36px;\r\n}\r\n\r\nbutton.pa-control:hover,\r\nbutton.pa-control[data-active],\r\n.pa-dialog button:not(.pa-solid):hover {\r\n  background: var(--pa-panel);\r\n  color: var(--pa-accent);\r\n  opacity: 1;\r\n}\r\n\r\n.pa-dialog button:not(.pa-solid):hover { background: var(--pa-soft) }\r\n\r\n\r\n.pa-control b {\r\n  position: absolute;\r\n  top: -2px;\r\n  right: -2px;\r\n  color: #fff;\r\n  background: var(--pa-solid);\r\n  font-size: 11px;\r\n  font-weight: 600;\r\n  line-height: 16px;\r\n  min-width: 16px;\r\n  padding-inline: 3px;\r\n  border-radius: 10px;\r\n}\r\n\r\n.pa-dock-dot {\r\n  position: absolute;\r\n  top: 4px;\r\n  right: 4px;\r\n  width: 6px;\r\n  height: 6px;\r\n  border-radius: 50%;\r\n  background: var(--pa-online);\r\n}\r\n\r\nbutton.pa-error {\r\n  pointer-events: auto;\r\n  position: fixed;\r\n  top: calc(var(--pa-top) + 8px);\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  z-index: 32;\r\n  padding: 10px 16px;\r\n  border-radius: 12px;\r\n  border: 1px solid var(--pa-edge);\r\n  color: var(--pa-ink);\r\n  background: var(--pa-panel);\r\n  box-shadow: var(--pa-shadow);\r\n}\r\n\r\n/* Complete semantic token alignment */\r\nhtml[data-personal-view] body {\r\n  --dsw-alias-bg-module-platform: var(--pa-paper);\r\n  --dsw-alias-card-fill: var(--pa-panel);\r\n  --dsw-specific-sidebar-fill: var(--pa-sky);\r\n  --dsw-specific-sidebar-nav-item-active: var(--pa-bubble);\r\n  --dsw-specific-input-major: var(--pa-panel);\r\n  --dsw-specific-bubble: var(--pa-bubble);\r\n  --dsw-menu-surface-fill: var(--pa-panel);\r\n  --dsw-alias-border-l4: var(--pa-edge);\r\n  --dsw-alias-interactive-bg-hover: var(--pa-soft);\r\n  --dsw-alias-interactive-bg-active: var(--pa-bubble);\r\n  --dsw-alias-bg-base: var(--pa-paper);\r\n  --dsw-alias-bg-layer-1: var(--pa-panel);\r\n  --dsw-alias-bg-layer-2: var(--pa-soft);\r\n  --dsw-alias-bg-layer-3: var(--pa-edge);\r\n  --dsw-alias-label-primary: var(--pa-ink);\r\n  --dsw-alias-label-secondary: var(--pa-quiet);\r\n  --dsw-alias-label-tertiary: var(--pa-quiet);\r\n  --dsw-alias-label-caption: var(--pa-quiet);\r\n  --dsw-alias-border-l1: color-mix(in srgb, var(--pa-edge) 55%, transparent);\r\n  --dsw-alias-border-l2: var(--pa-edge);\r\n  --dsw-alias-border-l3: var(--pa-edge);\r\n  --dsw-alias-link: var(--pa-accent);\r\n  --dsw-alias-markdown-code-block: var(--pa-code-bg);\r\n  --dsw-alias-markdown-code-block-banner: var(--pa-code-banner);\r\n  --dsw-alias-markdown-inline-code: var(--pa-inline-code);\r\n  --dsw-alias-markdown-tag: var(--pa-soft);\r\n  background: var(--pa-paper);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"]:not([data-personal-dock]) #root :is([data-rightbar-col],[data-side=\"rightbar\"]) { display: none !important }\r\nhtml[data-personal-view=\"chat\"][data-personal-dock] #root div:has(> [data-shell-overlay]) {\r\n  grid-template-columns: 0 minmax(0,1fr) var(--pa-dock-width) !important;\r\n}\r\nhtml[data-personal-view=\"chat\"][data-personal-dock] { --pa-dock-width: min(42vw, 660px) }\r\n@media (min-width: 861px) {\r\n  html[data-personal-view=\"chat\"][data-personal-dock] #root { padding-left: 68px }\r\n  html[data-personal-dock] .pa-identity { left: 68px; right: var(--pa-dock-width) }\r\n}\r\n@media (min-width: 960px) {\r\n  html[data-personal-view=\"chat\"][data-personal-dock] #root { padding-left: var(--pa-left) }\r\n  html[data-personal-dock] .pa-identity { left: var(--pa-left); right: var(--pa-dock-width) }\r\n}\r\n@media (max-width: 860px) {\r\n  html[data-personal-view=\"chat\"][data-personal-dock] { --pa-dock-width: 100% }\r\n  html[data-personal-dock] .pa-identity { display: none }\r\n}\r\nhtml[data-personal-view=\"chat\"] #root div:has(> [data-shell-overlay]) {\r\n  grid-template-columns: 0 minmax(0, 1fr) 0 !important;\r\n  background: var(--pa-paper);\r\n  transition: none;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] #root :is(\r\n  div:has(> [data-shell-overlay]) > div:has(> [data-slot=\"sidebar\"]),\r\n  [data-slot=\"sidebar\"], [data-sidebar-mask], [data-shell-leading],\r\n  [data-side=\"sidebar\"], [data-session-panel], [data-composer-dock],\r\n  [data-conversation-content] nav:has([data-index]), header:has(> [data-conversation-header-leading]),\r\n  div:has(> [data-sidebar-toggle]), [data-chat-flow-kind=\"context\"], [data-chat-flow-kind=\"turn-process\"], [data-chat-running],\r\n  [data-step-process]:not(:has([data-chat-group-part=\"response\"])),\r\n  [data-chat-group-part=\"reasoning\"], [data-turn-process-inline], [data-slot=\"conversation.input.permission\"], [data-slot=\"conversation.input.model\"],\r\n  [data-slot=\"conversation.input.plan\"], [data-composer-card] button:has(+ input[type=\"file\"]),\r\n  [data-clock=\"end\"] > :not(button:first-child), [data-clock=\"start\"] > span,\r\n  [data-phase=\"hero\"] [data-composer-card] [aria-haspopup=\"menu\"]\r\n) { display: none !important }\r\n\r\n/* Keep focus scrolling inside the message list, never on the frame around the composer. */\r\nhtml[data-personal-view=\"chat\"] [data-phase]:has([data-conversation-content][data-conversation-variant=\"main\"]) {\r\n  overflow: clip;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-conversation-content][data-conversation-variant=\"main\"] {\r\n  --dsh-chat-content-width-resolved: var(--pa-width);\r\n  --dsh-composer-card-max-width: calc(var(--pa-width) + 24px);\r\n  --dsh-chat-end-reserve: 0px;\r\n  background: var(--pa-paper);\r\n  color: var(--pa-ink);\r\n  transition: padding-left 180ms ease;\r\n}\r\n\r\n@media (min-width: 960px) {\r\n  html[data-personal-view=\"chat\"][data-personal-drawer] [data-conversation-content][data-conversation-variant=\"main\"] {\r\n    padding-left: var(--pa-pane);\r\n  }\r\n  html[data-personal-view=\"chat\"][data-personal-drawer] { --pa-pane:clamp(320px, 28vw, 390px) }\n  html[data-personal-view=\"chat\"][data-personal-drawer][data-pa-right] { --pa-pane:clamp(304px, 24vw, 370px) }\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] {\r\n  padding-top: 46px;\r\n  --dsh-content-font-size: 15.5px;\r\n  --dsh-content-font-size-primary: 15.5px;\r\n  color: var(--pa-ink);\r\n  font-size: 15.5px;\r\n  line-height: 1.78;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] {\r\n  margin-top: 4px !important;\r\n  color: var(--pa-ink);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"][data-pa-folded=\"true\"] {\r\n  max-height: 215px;\r\n  overflow: hidden;\r\n  mask-image: linear-gradient(180deg, #000 58%, transparent 100%);\r\n  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] > :first-child,\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] [class*=\"markdown\"] > :first-child {\r\n  margin-top: 0 !important;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] > :last-child,\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] [class*=\"markdown\"] > :last-child {\r\n  margin-bottom: 0 !important;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] .md-code-block {\r\n  background: var(--pa-code-bg) !important;\r\n  border: 1px solid var(--pa-edge);\r\n  border-radius: 13px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] :not(pre) > code {\r\n  background: var(--pa-inline-code);\r\n  color: var(--pa-ink);\r\n  border: 1px solid color-mix(in srgb, var(--pa-edge) 75%, transparent);\r\n  border-radius: 6px;\r\n  padding: 1px 5px;\r\n  font-size: 0.9em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] table {\r\n  border-collapse: collapse;\r\n  border: 1px solid var(--pa-edge);\r\n  border-radius: 10px;\r\n  overflow: hidden;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] :is(th, td) {\r\n  border: 1px solid var(--pa-edge);\r\n  padding: 8px 12px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] th {\r\n  background: var(--pa-soft);\r\n  font-weight: 600;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] blockquote {\r\n  border-left: 3px solid var(--pa-accent);\r\n  background: color-mix(in srgb, var(--pa-soft) 55%, transparent);\r\n  margin: 10px 0;\r\n  padding: 6px 14px;\r\n  border-radius: 0 10px 10px 0;\r\n  color: var(--pa-quiet);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-message-bubble] {\r\n  background: linear-gradient(125deg, var(--pa-bubble), var(--pa-bubble-end));\r\n  color: var(--pa-ink);\r\n  border: 1px solid var(--pa-bubble-border);\r\n  border-radius: 20px 20px 5px 20px;\r\n  padding: 11px 16px;\r\n  font-size: 15.5px;\r\n  line-height: 1.68;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-clock] {\r\n  color: var(--pa-quiet);\r\n  height: 22px;\r\n  margin-block: 0;\r\n  min-height: 0;\r\n}\r\n\r\n/* Journal Time Chapters & Long-Note Fold Pill */\r\n.pa-tail-probe { display: none }\r\n\r\nbutton.pa-fold-toggle {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  width: fit-content;\r\n  padding: 4px 11px;\r\n  margin: 2px 0 4px;\r\n  border-radius: 99px;\r\n  border: 1px solid var(--pa-edge);\r\n  background: var(--pa-panel);\r\n  color: var(--pa-accent);\r\n  font-size: 12.5px;\r\n  font-weight: 550;\r\n  transition: background-color 140ms ease, border-color 140ms ease;\r\n}\r\n\r\nbutton.pa-fold-toggle:hover {\r\n  background: var(--pa-soft);\r\n  border-color: var(--pa-accent);\r\n}\r\n\r\nbutton.pa-fold-toggle svg { width: 14px; height: 14px }\r\n\r\n.pa-chapter {\r\n  order: 10;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 14px;\r\n  width: 100%;\r\n  height: 36px;\r\n  margin-top: 18px;\r\n  color: var(--pa-quiet);\r\n  font-size: 12.5px;\r\n  letter-spacing: 0.06em;\r\n  user-select: none;\r\n}\r\n\r\n.pa-chapter::before,\r\n.pa-chapter::after {\r\n  content: \"\";\r\n  flex: 1;\r\n  height: 1px;\r\n  background: linear-gradient(90deg, transparent, var(--pa-edge), transparent);\r\n}\r\n\r\n.pa-chapter span {\r\n  padding: 3px 12px;\r\n  border-radius: 99px;\r\n  background: color-mix(in srgb, var(--pa-soft) 65%, var(--pa-paper));\r\n  border: 1px solid color-mix(in srgb, var(--pa-edge) 72%, transparent);\r\n  font-family: Georgia, \"Songti SC\", \"STSong\", \"Noto Serif SC\", system-ui, serif;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-turn-tail]:has(.pa-chapter) button.pa-save {\r\n  bottom: 55px;\r\n}\r\n\r\n/* Composer & Ambient Continuation Chips */\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] {\r\n  position: relative;\r\n  background: var(--pa-panel);\r\n  border: 1px solid var(--pa-edge);\r\n  border-radius: 24px;\r\n  box-shadow: var(--pa-shadow);\r\n  margin-bottom: 12px;\r\n  transition: border-color 150ms ease, box-shadow 150ms ease;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:focus-within {\r\n  border-color: var(--pa-accent);\r\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pa-accent) 12%, transparent), var(--pa-shadow);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-input] { font-size: 15.5px; color: var(--pa-ink) }\r\nhtml[data-personal-view=\"chat\"] [data-composer-placeholder] { font-size: 15px; color: var(--pa-quiet) }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy] {\r\n  background: var(--pa-solid);\r\n  color: #fff;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy]:enabled {\r\n  background: var(--pa-logo-bg);\r\n  box-shadow: 0 3px 9px color-mix(in srgb, var(--pa-solid) 30%, transparent);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] button[aria-busy]:disabled { opacity: 0.45 }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) {\r\n  padding: 9px 0;\r\n  gap: 0;\r\n  border-radius: 26px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] {\r\n  margin-inline: 44px 50px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-composer-input] {\r\n  padding-block: 6px;\r\n  min-height: 36px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-composer-placeholder] {\r\n  top: 6px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] + div {\r\n  position: absolute;\r\n  left: 7px;\r\n  right: 9px;\r\n  bottom: 8px;\r\n  padding: 0;\r\n  pointer-events: none;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has(.pa-busy, [data-slot=\"conversation.input.attachments\"] > *)) [data-input-scroll] + div button {\r\n  pointer-events: auto;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has(.pa-busy) { gap: 4px }\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] .pa-attach { background: transparent }\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] .pa-attach:hover { background: var(--pa-soft) }\r\n\r\n/* Reserve layout clearance above composer when floating notice or ambient chips are shown,\r\n   so the chat scrollport never lets them overlap the last message's Copy / Save buttons. */\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has(.pa-notice),\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:has([data-composer-placeholder]):has(.pa-ambient) {\r\n  margin-top: 40px;\r\n}\r\n\r\n/* Hide ambient continuation chips immediately as soon as user starts typing */\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:not(:has([data-composer-placeholder])) .pa-ambient {\r\n  display: none !important;\r\n}\r\n\r\n.pa-ambient {\r\n  position: absolute;\r\n  left: 4px;\r\n  right: 4px;\r\n  bottom: calc(100% + 8px);\r\n  z-index: 6;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  flex-wrap: wrap;\r\n  pointer-events: none;\r\n}\r\n\r\n.pa-ambient-chip, .pa-ambient-close {\r\n  pointer-events: auto;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-width: calc(100% - 36px);\r\n  padding: 5px 12px;\r\n  border-radius: 99px;\r\n  border: 1px solid var(--pa-edge);\r\n  background: color-mix(in srgb, var(--pa-panel) 92%, var(--pa-soft));\r\n  box-shadow: var(--pa-shadow);\r\n  color: var(--pa-quiet);\r\n  font-size: 12.5px;\r\n  backdrop-filter: blur(8px);\r\n  transition: border-color 140ms ease, color 140ms ease;\r\n}\r\n\r\n.pa-ambient-chip span {\r\n  overflow: hidden;\r\n  white-space: nowrap;\r\n  text-overflow: ellipsis;\r\n}\r\n\r\n.pa-ambient-chip svg { width: 14px; height: 14px; color: var(--pa-accent); flex: none }\r\n.pa-ambient-chip:hover, .pa-ambient-close:hover {\r\n  border-color: var(--pa-accent);\r\n  color: var(--pa-ink);\r\n}\r\n\r\n.pa-ambient-close {\r\n  padding: 5px;\r\n  border-radius: 50%;\r\n}\r\n.pa-ambient-close svg { width: 13px; height: 13px }\r\n\r\n/* Dialogs & Non-blocking Drawers */\r\n.pa-dialog {\r\n  padding: 0;\r\n  border: 1px solid var(--pa-edge);\r\n  background: var(--pa-panel);\r\n  border-radius: 20px;\r\n  box-shadow: 0 18px 64px rgba(15, 18, 24, 0.16);\r\n  overflow: hidden;\r\n}\r\n\r\n.pa-dialog[open] {\r\n  display: flex;\r\n  flex-direction: column;\r\n}\r\n\r\n.pa-dialog.pa-modal {\r\n  width: min(440px, calc(100% - 28px));\r\n  max-height: min(760px, 86dvh);\r\n  margin: auto;\r\n}\r\n\r\n.pa-dialog.pa-modal::backdrop { background: rgba(15, 18, 24, 0.36) }\r\nbody[data-ds-dark-theme] .pa-dialog.pa-modal::backdrop { background: rgba(0, 0, 0, 0.54) }\r\n\r\n.pa-sheet-mask { display: none }\r\n\r\n@media (min-width: 960px) {\r\n  .pa-dialog.pa-drawer {\r\n    position: fixed;\r\n    inset: 0 auto 0 var(--pa-left);\n    width: var(--pa-pane);\n    height: 100dvh;\n    max-height: 100dvh;\n    margin: 0;\n    border: 0;\n    border-right: 1px solid var(--pa-edge);\n    border-radius: 0;\n    box-shadow: none;\n    background: color-mix(in srgb,var(--pa-paper) 76%,var(--pa-panel));\n    z-index: 29;\n  }\n  .pa-dialog.pa-drawer header { background:transparent; min-height:58px; box-sizing:border-box }\n  .pa-dialog.pa-drawer .pa-body:not(:has(.pa-agenda)) { padding-inline:14px }\n  .pa-dialog.pa-drawer .pa-agenda {padding:20px 14px}\n  html[data-pa-right][data-personal-drawer] [data-chat-group-part=\"response\"] {\n    padding:12px 16px;\n    box-shadow:none;\n  }\r\n}\r\n\r\n@media (max-width: 959px) {\n  .pa-sheet-mask {\r\n    display: block;\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: 28;\r\n    background: rgba(15, 18, 24, 0.28);\r\n  }\r\n  .pa-dialog.pa-drawer {\r\n    position: fixed;\r\n    inset: auto 0 0 0;\r\n    width: 100%;\r\n    max-width: 100%;\r\n    max-height: min(86dvh, calc(100dvh - var(--pa-top) - 6px));\r\n    margin: 0;\r\n    z-index: 29;\r\n    border-radius: 22px 22px 0 0;\r\n    padding-bottom: env(safe-area-inset-bottom);\r\n  }\r\n}\r\n\r\n.pa-dialog header, .pa-actions, .pa-notice, .pa-notice button {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n}\r\n\r\n.pa-dialog header {\r\n  padding: 13px 14px 11px 20px;\r\n  border-bottom: 1px solid var(--pa-edge);\r\n  background: linear-gradient(110deg, var(--pa-sky), var(--pa-horizon));\r\n}\r\n\r\n.pa-dialog h2 { flex: 1; margin: 0; font-size: 16.5px; font-weight: 650 }\r\n.pa-body { padding: 16px 20px 22px; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere }\r\n.pa-body article { padding: 14px 0; border-bottom: 1px solid var(--pa-edge) }\r\n.pa-body h3 { margin: 0 0 6px; font-size: 15.5px }\r\n.pa-body p { white-space: pre-wrap; line-height: 1.75; margin: 10px 0; color: var(--pa-quiet) }\r\n.pa-body p.pa-result {\r\n  color: var(--pa-ink);\r\n  user-select: text;\r\n  background: var(--pa-paper);\r\n  border: 1px solid var(--pa-edge);\r\n  border-radius: 12px;\r\n  padding: 12px 14px;\r\n}\r\n\r\n.pa-dialog button.pa-item {\r\n  display: grid;\r\n  text-align: left;\r\n  width: 100%;\r\n  gap: 4px;\r\n  padding: 12px 10px;\r\n  border-bottom: 1px solid var(--pa-edge);\r\n  border-radius: 10px;\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.pa-item span { font-weight: 600 }\r\n.pa-item-preview {\r\n  font-size: 13px;\r\n  color: var(--pa-quiet);\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.pa-dialog small, .pa-inline small { font-size: 12.5px; color: var(--pa-quiet) }\r\n.pa-actions { flex-wrap: wrap; margin-top: 14px }\r\n.pa-actions button, .pa-dialog .pa-solid {\r\n  padding: 8px 14px;\r\n  border-radius: 10px;\r\n  background: var(--pa-soft);\r\n  min-height: 38px;\r\n}\r\n.pa-dialog button.pa-solid { color: #fff; background: var(--pa-solid) }\r\n.pa-dialog button:disabled { opacity: 0.55; cursor: not-allowed }\r\n.pa-dialog label { display: block; margin: 12px 0 5px; font-weight: 600 }\r\n\r\n.pa-dialog :is(input, textarea) {\r\n  line-height: 1.5;\r\n  font-family: inherit;\r\n  font-size: 15.5px;\r\n  font-weight: 400;\r\n  padding: 10px 12px;\r\n  display: block;\r\n  width: 100%;\r\n  margin-top: 6px;\r\n  box-sizing: border-box;\r\n  border-radius: 10px;\r\n  border: 1px solid var(--pa-edge);\r\n  background: var(--pa-paper);\r\n  color: var(--pa-ink);\r\n}\r\n\r\n.pa-dialog textarea { resize: vertical; min-height: 78px }\r\n.pa-dialog :is(input, textarea):focus { outline: 1.5px solid var(--pa-accent); border-color: var(--pa-accent) }\r\n.pa-dialog [role=\"alert\"] { color: var(--pa-accent) }\r\n.pa-dialog [role=\"alert\"] button { text-decoration: underline }\r\n\r\n/* Tangible Micro-Cards: Task Inline Widget & Schedule Cards */\r\n.pa-notice {\r\n  position: absolute;\r\n  right: 4px;\r\n  bottom: calc(100% + 10px);\r\n  max-width: calc(100% - 8px);\r\n  z-index: 8;\r\n  border: 1px solid color-mix(in srgb, var(--pa-accent) 28%, var(--pa-edge));\r\n  background: linear-gradient(115deg, var(--pa-panel), var(--pa-soft));\r\n  color: var(--pa-ink);\r\n  box-shadow: var(--pa-shadow);\r\n  border-radius: 22px;\r\n  padding: 1px 3px 1px 14px;\r\n  pointer-events: auto;\r\n}\r\n\r\n.pa-notice button:first-child { min-width: 0; min-height: 38px }\r\n.pa-notice span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }\r\n.pa-notice strong, .pa-notice svg { flex: none; color: var(--pa-accent) }\r\n\r\nbutton.pa-inline {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 11px;\r\n  width: min(440px, 100%);\r\n  margin: 8px 0;\r\n  padding: 10px 13px;\r\n  border-radius: 15px;\r\n  border: 1px solid color-mix(in srgb, var(--pa-accent) 22%, var(--pa-edge));\r\n  background: linear-gradient(120deg, var(--pa-panel), color-mix(in srgb, var(--pa-soft) 65%, var(--pa-panel)));\r\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);\r\n  text-align: left;\r\n  transition: border-color 150ms ease, transform 150ms ease;\r\n}\r\n\r\nbutton.pa-inline:hover, .pa-notice:hover {\r\n  border-color: var(--pa-accent);\r\n}\r\n\r\n.pa-inline-badge {\r\n  display: grid;\r\n  place-items: center;\r\n  width: 32px;\r\n  height: 32px;\r\n  border-radius: 10px;\r\n  background: var(--pa-soft);\r\n  color: var(--pa-accent);\r\n  flex: none;\r\n}\r\n\r\nbutton.pa-inline[data-state=\"completed\"] .pa-inline-badge {\r\n  background: color-mix(in srgb, var(--pa-online) 14%, var(--pa-panel));\r\n  color: var(--pa-online);\r\n}\r\n\r\n.pa-inline-main {\r\n  flex: 1;\r\n  min-width: 0;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 2px;\r\n}\r\n\r\n.pa-inline-row {\r\n  display: flex;\r\n  align-items: baseline;\r\n  justify-content: space-between;\r\n  gap: 8px;\r\n}\r\n\r\n.pa-inline-row strong {\r\n  font-size: 14px;\r\n  font-weight: 600;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n\r\n.pa-inline-row small { flex: none; color: var(--pa-accent) }\r\n\r\n.pa-inline-preview {\r\n  font-size: 12.5px;\r\n  color: var(--pa-quiet);\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n\r\nbutton.pa-inline > svg { flex: none; color: var(--pa-quiet); width: 16px; height: 16px }\r\n\r\n.pa-schedule-section { margin-bottom: 14px }\r\n.pa-schedule-card {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 10px;\r\n  padding: 10px 12px;\r\n  margin-bottom: 8px;\r\n  border-radius: 13px;\r\n  border: 1px solid var(--pa-edge);\r\n  background: var(--pa-paper);\r\n}\r\n\r\n.pa-schedule-card[data-paused] { opacity: 0.68 }\r\n.pa-schedule-head { display: flex; align-items: center; gap: 9px; min-width: 0 }\r\n.pa-schedule-head svg { color: var(--pa-accent); flex: none }\r\n.pa-schedule-meta { display: flex; flex-direction: column; min-width: 0 }\r\n.pa-schedule-meta strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }\r\n.pa-schedule-actions { display: flex; gap: 6px; flex: none }\r\n.pa-schedule-actions button {\r\n  padding: 5px 10px;\r\n  border-radius: 8px;\r\n  background: var(--pa-soft);\r\n  font-size: 12.5px;\r\n}\r\n\r\n/* Companion Name, Theme, Palette & Multi-device settings */\r\n.pa-section-label {\r\n  font-size: 12px;\r\n  font-weight: 650;\r\n  letter-spacing: 0.04em;\r\n  color: var(--pa-quiet);\r\n  margin: 14px 2px 6px;\r\n}\r\n.pa-themes > .pa-section-label:first-child,\r\n.pa-schedule-section > .pa-section-label:first-child { margin-top: 0 }\r\n.pa-themes button.pa-item { display: flex; justify-content: space-between; align-items: center }\r\n.pa-themes button[aria-pressed=\"true\"] { color: var(--pa-accent); font-weight: 600; background: var(--pa-soft) }\r\n\r\n.pa-name-presets {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  gap: 6px;\r\n  margin-bottom: 6px;\r\n}\r\n\r\n.pa-name-chip {\r\n  padding: 5px 12px !important;\r\n  border-radius: 99px;\r\n  border: 1px solid var(--pa-edge) !important;\r\n  background: var(--pa-paper) !important;\r\n  font-size: 13px;\r\n}\r\n\r\n.pa-name-chip[aria-pressed=\"true\"] {\r\n  border-color: var(--pa-accent) !important;\r\n  background: var(--pa-soft) !important;\r\n  color: var(--pa-accent) !important;\r\n  font-weight: 600;\r\n}\r\n\r\n.pa-name-form input { margin-top: 4px }\r\n\r\n.pa-palette-grid {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  gap: 8px;\r\n  margin-top: 6px;\r\n}\r\n\r\n.pa-palette-card {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 3px;\r\n  padding: 10px 12px !important;\r\n  border: 1px solid var(--pa-edge) !important;\r\n  border-radius: 12px;\r\n  background: var(--pa-paper) !important;\r\n  text-align: left;\r\n}\r\n\r\n.pa-palette-card[aria-pressed=\"true\"] {\r\n  border-color: var(--pa-accent) !important;\r\n  background: var(--pa-soft) !important;\r\n}\r\n\r\n.pa-palette-swatch {\r\n  width: 28px;\r\n  height: 12px;\r\n  border-radius: 99px;\r\n  margin-bottom: 3px;\r\n  border: 1px solid rgba(0, 0, 0, 0.08);\r\n}\r\n\r\n.pa-palette-card[data-palette-choice=\"warm\"] .pa-palette-swatch {\r\n  background: linear-gradient(90deg, #f6f1e6 45%, #a04326 45%);\r\n}\r\n.pa-palette-card[data-palette-choice=\"sky\"] .pa-palette-swatch {\r\n  background: linear-gradient(90deg, #e3f0ff 45%, #2264e5 45%);\r\n}\r\n\r\n.pa-pairing-setting { margin-top: 8px }\r\n.pa-pairing-label { display: inline-flex; align-items: center; gap: 8px }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-turn-tail] { position: relative; gap: 4px }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"turn-tail\"] { margin-top: 4px !important }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"user\"] { margin-top: 16px !important }\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] :is(p,li) { font-size: 15.5px; line-height: 1.8; color: var(--pa-ink) }\r\nhtml[data-personal-view=\"chat\"] [data-message-bubble] { font-size: 15.5px }\r\n\r\nbutton.pa-save, button.pa-recall {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  width: fit-content;\r\n  border: 0;\r\n  border-radius: 9px;\r\n  font: inherit;\r\n  font-size: 13px;\r\n  background: transparent;\r\n  color: var(--pa-quiet);\r\n  cursor: pointer;\r\n}\r\n\r\nbutton.pa-save {\r\n  position: absolute;\r\n  left: 27px;\r\n  bottom: -3px;\r\n  width: 28px;\r\n  height: 28px;\r\n  justify-content: center;\r\n  padding: 0;\r\n  opacity: 0;\r\n}\r\n\r\n.pa-save svg, .pa-recall svg { width: 15px; height: 15px }\r\nbutton.pa-recall {\r\n  padding: 4px 10px;\r\n  color: var(--pa-topic);\r\n  background: var(--pa-lilac);\r\n  max-width: 100%;\r\n  overflow-wrap: anywhere;\r\n  text-align: left;\r\n}\r\nbutton.pa-recall.pa-recall-draft {\r\n  color: var(--pa-amber-ink);\r\n  background: var(--pa-amber-bg);\r\n}\r\n.pa-recall svg { flex: none }\r\n.pa-recall span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }\r\n[data-turn-tail]:is(:hover, :focus-within, [data-actions-reveal=\"always\"]) button.pa-save { opacity: 0.85 }\r\nbutton.pa-save:hover { background: var(--pa-soft) }\r\n\r\n.pa-busy {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  font-size: 13px;\r\n  color: var(--pa-quiet);\r\n  padding-left: 4px;\r\n}\r\n\r\nhtml[data-personal-loading] [data-conversation-variant=\"main\"] { visibility: hidden }\r\n.pa-dialog input.pa-search { margin: 0 0 14px; font-size: 15.5px }\r\n.pa-dialog .pa-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px }\r\n.pa-dialog .pa-filter button { padding: 6px 12px; border-radius: 18px; color: var(--pa-quiet) }\r\n.pa-dialog .pa-filter button[aria-pressed=\"true\"] { background: var(--pa-soft); color: var(--pa-accent); font-weight: 600 }\r\n.pa-dialog .pa-subtitle { margin: 6px 2px; font-size: 12.5px; line-height: 1.6 }\r\n\r\n.pa-search-form { display: flex; align-items: center; gap: 8px; margin-bottom: 12px }\r\n.pa-dialog .pa-search-form input { min-width: 0; margin: 0; flex: 1 }\r\n.pa-dialog .pa-search-form button { flex: none }\r\n.pa-dialog .pa-hit { font-size: 14px; line-height: 1.68; color: var(--pa-ink); white-space: normal }\r\n.pa-dialog .pa-result-tools { margin: 10px 0 0; gap: 16px }\r\n.pa-dialog .pa-result-tools button { color: var(--pa-accent); padding: 0 3px; min-height: 32px; background: none; font-size: 13px; font-weight: 550 }\r\n.pa-alert-setting { margin-top: 8px }\r\n.pa-alert-setting button[aria-checked=\"true\"] span { color: var(--pa-accent) }\r\n.pa-alert-setting button:disabled { cursor: default }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] a { color: var(--pa-accent) }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] ::selection { background: color-mix(in srgb, var(--pa-accent) 22%, transparent) }\r\n\r\n@media (max-width: 640px) {\r\n  .pa-dialog.pa-modal {\r\n    width: 100%;\r\n    max-width: 100%;\r\n    max-height: 88dvh;\r\n    margin: auto 0 0;\r\n    border-radius: 22px 22px 0 0;\r\n    padding-bottom: env(safe-area-inset-bottom);\r\n  }\r\n  .pa-body { padding: 16px }\r\n\r\n  html[data-personal-view=\"chat\"] [data-composer-card] { margin-bottom: 6px; border-radius: 20px }\r\n  html[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] :is(p,li) { font-size: 15px }\r\n  html[data-personal-view=\"chat\"] [data-message-bubble] { font-size: 15px }\r\n}\r\n\r\n@media (hover: none) {\r\n  button.pa-save { opacity: 0.8; width: 34px; height: 34px; bottom: -6px }\r\n  html[data-personal-view=\"chat\"] [data-turn-tail]:has(.pa-chapter) button.pa-save { bottom: 52px }\r\n  .pa-dialog .pa-actions button, .pa-dialog button.pa-solid { min-height: 42px }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .pa-busy-dot, .pa-terminal * { animation: none !important }\r\n  .pa-terminal, .pa-terminal *, button.pa-control, html[data-personal-view=\"chat\"] :is([data-conversation-content],[data-composer-card]) { transition: none !important }\r\n}\r\n\r\n/* Shared surfaces and the warm console */\r\nhtml[data-personal-view]:not([data-personal-palette=\"sky\"]) body {\r\n  --pa-case-body: #efe6d5; --pa-case-depth: #cbbba0; --pa-case-feet: #7a6a53;\r\n  --pa-case-stroke: #3d3326; --pa-case-glint: #fffdf9;\r\n  --pa-crt-top: #2c261e; --pa-crt-bottom: #18140f; --pa-crt-glow: #ffd98e; --pa-crt-gold: #ffb84d;\r\n}\r\nhtml[data-personal-view]:not([data-personal-palette=\"sky\"]) body[data-ds-dark-theme] {\r\n  --pa-case-body: #cbbda4; --pa-case-depth: #98876c; --pa-crt-glow: #ffe3aa;\r\n}\r\nhtml[data-personal-view] body { --pa-danger: #b83e37; --pa-success: #167453 }\r\nhtml[data-personal-view] body[data-ds-dark-theme] { --pa-danger: #ffa59e; --pa-success: #78d7ae }\r\n.pa-wb-bar, .pa-wb-tabs, .pa-wb-end, .pa-wb-agent, .pa-wb-bar button,\r\n.pa-task-card-top, .pa-detail-meta, .pa-switch-row, .pa-toast, .pa-confirm-actions,\r\n.pa-cmdk-bar, .pa-cmdk-row, .pa-cmdk-foot, .pa-header-chip, .pa-setting-links,\r\n.pa-topics-toolbar, .pa-alias-chips { display: flex; align-items: center; gap: 8px; min-width: 0 }\r\n.pa-wb-bar { width: 100%; gap: 14px; white-space: nowrap; font-size: 13px }\r\n.pa-wb-bar button { flex: none; border-radius: 10px; padding: 7px 10px; color: var(--pa-quiet) }\r\n.pa-wb-bar button:hover, .pa-wb-tab[data-active] { background: var(--pa-soft); color: var(--pa-accent) }\r\n.pa-wb-divider { height: 20px; border-left: 1px solid var(--pa-edge) }\r\n.pa-wb-agent { --size: 36px; font-weight: 600 }\r\n.pa-wb-agent-name, .pa-cmdk-title, .pa-cmdk-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }\r\n.pa-wb-tabs { margin-inline: auto; overflow-x: auto; scrollbar-width: none; gap: 2px }\r\n.pa-wb-end { flex: none }\r\n.pa-mini-swatch { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg,var(--pa-accent) 50%,var(--pa-bubble) 50%) }\r\n.pa-rail .pa-control:is(:hover,:focus-visible)::after {\r\n  content: attr(data-tip); position: absolute; left: calc(100% + 9px); white-space: nowrap;\r\n  background: var(--pa-ink); color: var(--pa-panel); border-radius: 9px; padding: 5px 10px;\r\n  pointer-events: none; font-size: 12px; box-shadow: var(--pa-shadow);\r\n}\r\n.pa-rail .pa-control[data-shortcut]:is(:hover,:focus-visible)::after { content: attr(data-tip) '   ' attr(data-shortcut) }\r\n.pa-dialog.pa-cmdk-dialog { width: min(610px,94vw); padding: 0; max-height: 85dvh; border-radius: 20px; background: color-mix(in srgb,var(--pa-panel) 92%,transparent); backdrop-filter: blur(24px) }\r\n.pa-cmdk { display: flex; flex-direction: column; min-height: 0; max-height: 82dvh }\r\n.pa-cmdk-bar { padding: 12px 18px; border-bottom: 1px solid var(--pa-edge) }\r\n.pa-cmdk-bar input[type=search] { flex: 1; min-width: 0; font-size: 16px; margin: 0; border: none; background: transparent; outline: none }\r\n.pa-dialog kbd { font: 11px/1.6 system-ui; background: var(--pa-soft); border: 1px solid var(--pa-edge); border-radius: 5px; padding: 1px 5px; color: var(--pa-quiet) }\r\n.pa-menu-cmd kbd { margin-left: auto; white-space: nowrap }\r\n.pa-cmdk-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 10px 12px }\r\n.pa-cmdk-group-title { padding: 10px 12px 5px; color: var(--pa-quiet); font-size: 12px }\r\n.pa-dialog .pa-cmdk-row { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; gap: 12px }\r\n.pa-dialog .pa-cmdk-row[data-active] { background: var(--pa-bubble); color: var(--pa-accent) }\r\n.pa-cmdk-main { display: grid; min-width: 0; flex: 1 }\r\n.pa-cmdk-icon, .pa-cmdk-row > svg { display: flex; color: var(--pa-accent) }\r\n.pa-cmdk-foot { border-top: 1px solid var(--pa-edge); padding: 12px 18px; gap: 18px; color: var(--pa-quiet); font-size: 12px; flex-wrap: wrap }\r\n.pa-cmdk-spin { width: 14px; height: 14px; border: 2px solid var(--pa-edge); border-top-color: var(--pa-accent); border-radius: 50% }\r\n\r\n/* Task and topic controls */\r\n.pa-state-pill, .pa-topic-badge, .pa-alias-chip, .pa-wb-pill, .pa-dialog .pa-header-chip {\r\n  display: inline-flex; align-items: center; gap: 5px; flex: none; border-radius: 999px; padding: 3px 9px;\r\n  font-size: 12px; color: var(--pa-accent); background: var(--pa-bubble);\r\n}\r\n.pa-state-pill { color: var(--pa-quiet); background: color-mix(in srgb,currentColor 11%,transparent) }\r\n.pa-state-pill[data-state=running] { color: var(--pa-accent) }\r\n.pa-state-pill[data-state=completed] { color: var(--pa-success) }\r\n.pa-state-pill[data-state=failed] { color: var(--pa-danger) }\r\n.pa-state-pill[data-state=interrupted], .pa-badge-amber { color: var(--pa-amber-ink); background: var(--pa-amber-bg) }\r\n.pa-state-dot, .pa-notice-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor }\r\n.pa-task-card-top, .pa-switch-row, .pa-topics-toolbar { justify-content: space-between; width: 100% }\r\n.pa-task-title { overflow-wrap: anywhere; font-weight: 600 }\r\n.pa-detail-meta, .pa-setting-links, .pa-alias-chips, .pa-confirm-actions, .pa-topics-toolbar { flex-wrap: wrap }\r\n.pa-disclosure, .pa-followup-form, .pa-detail-footer, .pa-topic-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--pa-edge) }\r\n.pa-disclosure summary { cursor: pointer; color: var(--pa-accent) }\r\n.pa-disclosure-body, .pa-topic-decision, .pa-prev-decision { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 8px }\r\n.pa-alias-chip, .pa-topic-badge { color: var(--pa-topic); background: var(--pa-lilac) }\r\n.pa-topic-card[data-recalled] { border-color: var(--pa-topic) }\r\n.pa-topic-sub, .pa-topic-source, .pa-empty-hint, .pa-busy-meta, .pa-search-tip, .pa-cmdk-meta { color: var(--pa-quiet); font-size: 12px; overflow-wrap: anywhere }\r\n.pa-empty { padding: 24px 12px; text-align: center }\r\n.pa-segmented { display: flex; background: var(--pa-soft); border-radius: 12px; padding: 3px; margin-block: 10px }\r\n.pa-segmented button { flex: 1; border-radius: 10px; padding: 6px; color: var(--pa-quiet) }\r\n.pa-dialog .pa-segmented button[aria-pressed=true] { background: var(--pa-panel); color: var(--pa-accent); box-shadow: 0 1px 4px var(--pa-edge) }\r\n.pa-dialog .pa-switch-row { padding: 12px 6px; text-align: left; border-radius: 12px }\r\n.pa-switch-text { display: grid; gap: 4px }\r\n.pa-switch-track { flex: none; width: 40px; height: 24px; padding: 3px; box-sizing: border-box; background: var(--pa-quiet); border-radius: 99px }\r\n.pa-switch-thumb { display: block; width: 18px; height: 18px; border-radius: 50%; background: white; box-shadow: 0 1px 4px #0003 }\r\n.pa-switch-track[data-checked] { background: var(--pa-solid) }\r\n.pa-switch-track[data-checked] .pa-switch-thumb { transform: translateX(16px) }\r\n.pa-confirm-bar, .pa-inline-confirm, .pa-draft-banner { margin: 10px; padding: 12px; border-radius: 14px; color: var(--pa-amber-ink); background: var(--pa-amber-bg) }\r\n.pa-confirm-actions { margin-top: 8px; justify-content: end }\r\n.pa-confirm-actions button, .pa-inline-confirm button, .pa-dialog .pa-danger-btn, .pa-setting-links button { padding: 7px 12px; border-radius: 9px; background: var(--pa-panel) }\r\n.pa-dialog button.pa-danger-btn, .pa-dialog button.pa-danger-btn:hover { color: white; background: #ad3832 }\r\n.pa-dialog button.pa-quiet-danger { color: var(--pa-danger) }\r\n.pa-toast-stack { position: fixed; z-index: 100; inset: auto 16px max(16px,env(safe-area-inset-bottom)) auto; display: grid; gap: 8px; width: min(340px,calc(100vw - 32px)); pointer-events: none }\r\n.pa-toast { pointer-events: auto; box-shadow: var(--pa-shadow); border: 1px solid var(--pa-edge); background: var(--pa-panel); color: var(--pa-ink); border-radius: 14px; padding: 12px 14px; overflow-wrap: anywhere }\r\n.pa-toast[data-tone=error] { color: var(--pa-danger) }\r\n.pa-toast-close, .pa-msg-action { display: inline-grid; place-items: center; border: none; background: transparent; color: var(--pa-quiet); padding: 5px; cursor: pointer; border-radius: 8px }\r\n.pa-toast-close { margin-left: auto }\r\n.pa-msg-action:hover, .pa-toast-close:hover { color: var(--pa-accent); background: var(--pa-soft) }\r\n.pa-duration { font-variant-numeric: tabular-nums }\r\n@keyframes pa-shine { to { background-position: -150% center } }\r\n@keyframes pa-rotate { to { transform: rotate(360deg) } }\r\n@media (prefers-reduced-motion: no-preference) {\r\n  .pa-cmdk-spin { animation: pa-rotate .8s linear infinite }\r\n  .pa-shimmer-text { background: linear-gradient(110deg,var(--pa-quiet) 36%,var(--pa-accent) 50%,var(--pa-quiet) 64%) 150% center / 250% 100% text; color: transparent; animation: pa-shine 2.8s linear infinite }\r\n  .pa-switch-thumb, .pa-switch-track { transition: transform .18s, background-color .18s }\r\n  .pa-dialog[open], .pa-toast { transition: opacity .16s, translate .2s ease-out }\r\n  @starting-style {\r\n    .pa-dialog[open], .pa-toast { opacity: 0; translate: 0 12px }\r\n    .pa-dialog.pa-drawer[open] { translate: -18px 0 }\r\n    @media (max-width: 860px) { .pa-dialog.pa-drawer[open] { translate: 0 32px } }\r\n  }\r\n}\r\n@media (max-width: 1050px) { .pa-wb-agent, .pa-wb-divider { display: none } }\r\n@media (max-width: 760px) {\r\n  .pa-wb-bar, .pa-wb-end { gap: 2px }\r\n  .pa-wb-bar button { min-width: 38px; min-height: 40px; justify-content: center; padding: 8px }\r\n  .pa-wb-bar button span:not(.pa-mini-swatch) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }\r\n  .pa-cmdk-foot, .pa-rail .pa-control::after { display: none }\r\n}\r\n.pa-dialog button.pa-menu-item[data-active] { background: var(--pa-bubble); color: var(--pa-accent) }\r\n@media (hover: none) { .pa-rail .pa-control::after { display: none } }\r\n@media (max-width: 640px) {\r\n  .pa-dialog.pa-cmdk-dialog { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0 }\r\n}\r\n\r\n/* Quiet Home: one identity, one space drawer, and a glance only when it matters. */\r\nhtml[data-personal-view=\"chat\"] { --pa-top: 58px }\r\nhtml[data-personal-view=\"chat\"] .personal-nav.pa-home-nav {\r\n  height: var(--pa-top); padding: 0 max(20px, calc((100% - var(--pa-width) - 20px) / 2));\r\n  justify-content: space-between; gap: 0; border: 0; background: transparent; backdrop-filter: none;\r\n  pointer-events: none; z-index: 26;\r\n}\r\n.pa-home-nav > :is(.pa-space-trigger,.pa-glance) { pointer-events: auto }\r\n.pa-home-nav > .pa-identity { pointer-events: none }\r\n.pa-home-nav .pa-identity .pa-brand { pointer-events: auto }\r\n.pa-space-trigger {\r\n  position: relative; display: inline-flex; align-items: center; justify-content: center;\r\n  min-width: 40px; min-height: 40px; border-radius: 12px; color: var(--pa-quiet);\r\n}\r\n.pa-space-trigger { gap: 9px; font-size: 13px; color: var(--pa-ink) }\r\n.pa-space-trigger:hover { color: var(--pa-accent); background: color-mix(in srgb,var(--pa-panel) 75%,transparent) }\r\n.pa-space-dot { position: absolute; top: 5px; left: 25px; width: 7px; height: 7px; border-radius: 50%; background: var(--pa-accent); box-shadow: 0 0 0 2px var(--pa-paper) }\r\n.pa-home-nav .pa-identity {\r\n  position: absolute; inset: 0 auto auto 50%; transform: translateX(-50%); width: auto; height: 58px;\r\n  padding: 0; background: none; display: flex; align-items: center; justify-content: center;\r\n}\r\n.pa-home-nav .pa-brand { pointer-events: auto; justify-content: center; align-items: center; border-radius: 10px }\r\n.pa-home-nav .pa-terminal { width: 34px; height: 34px; filter: none }\r\n.pa-home-nav .pa-presence { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }\r\n.pa-home-nav .pa-glance {\r\n  position: fixed; top: calc(var(--pa-top) + 10px); left: 50%; transform: translateX(-50%);\r\n  display: flex; align-items: center; gap: 12px; width: min(510px,calc(100vw - 32px));\r\n  padding: 10px 14px; text-align: left; border: 1px solid var(--pa-edge); border-radius: 12px;\r\n  background: color-mix(in srgb,var(--pa-panel) 94%,transparent); box-shadow: 0 4px 20px color-mix(in srgb,var(--pa-ink) 7%,transparent);\r\n}\r\n.pa-glance-mark,.pa-space-running { width: 7px; height: 7px; border-radius: 50%; background: var(--pa-online); flex: none }\r\n.pa-glance-copy { display: grid; min-width: 0; flex: 1; line-height: 1.5 }\r\n.pa-glance-copy small { font-size: 11px }\r\n.pa-glance-copy strong { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }\r\n.pa-glance-link { display: inline-flex; align-items: center; gap: 3px; color: var(--pa-accent); font-size: 12px; white-space: nowrap }\r\n.pa-dialog.pa-modal[data-panel=\"menu\"] { inset: 0 auto 0 0; width: min(390px,92vw); height: 100dvh; max-height: 100dvh; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border-radius: 0 18px 18px 0 }\r\n.pa-space-page { padding: 22px 22px 28px; overflow: auto; overscroll-behavior: contain }\r\n.pa-space-intro { padding: 8px 3px 20px }\r\n.pa-space-intro h2 { margin: 6px 0 2px; font: 500 29px/1.4 \"Songti SC\",\"STSong\",serif; letter-spacing: .02em }\r\n.pa-space-intro p { margin: 0; color: var(--pa-quiet); font-size: 13px }\r\n.pa-space-update { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 3px; border-top: 1px solid var(--pa-edge); text-align: left }\r\n.pa-space-update > span:nth-child(2) { display: grid; min-width: 0; flex: 1; line-height: 1.45 }\r\n.pa-space-update small { font-size: 11px; color: var(--pa-quiet) }\r\n.pa-space-update strong { font-size: 14px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }\r\n.pa-space-section { margin-top: 22px; border-top: 1px solid var(--pa-edge); padding-top: 12px }\r\n.pa-space-section > small { display: block; padding: 2px 0 7px; font-size: 11px; letter-spacing: .06em }\r\n.pa-space-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 49px; padding: 9px 2px; text-align: left; border-bottom: 1px solid color-mix(in srgb,var(--pa-edge) 65%,transparent) }\r\n.pa-space-row > span:first-child { font-size: 14px; color: var(--pa-ink) }\r\n.pa-space-row > span:last-child { display: inline-flex; align-items: center; gap: 5px; color: var(--pa-quiet); text-align: right; font-size: 11px }\r\n.pa-space-tools { margin-top: 23px; border-top: 1px solid var(--pa-edge); padding-top: 12px }\r\n.pa-space-tools summary { display: flex; align-items: center; justify-content: space-between; min-height: 34px; color: var(--pa-quiet); font-size: 12px; cursor: pointer; list-style: none }\r\n.pa-space-tools summary::-webkit-details-marker { display: none }\r\n.pa-space-tools summary::after { content: \"+\"; font-size: 19px; line-height: 1 }\r\n.pa-space-tools[open] summary::after { content: \"−\" }\r\n.pa-space-tools .pa-space-row { min-height: 43px }\r\n.pa-space-settings { display: flex; align-items: center; gap: 9px; margin-top: 17px; padding: 8px 2px; color: var(--pa-quiet); font-size: 12px }\r\n.pa-space-note { margin: 13px 2px 0; color: var(--pa-quiet); font-size: 11px }\r\n.pa-home-nav .pa-error { top: 68px }\r\n.pa-home-nav .pa-wordmark {\r\n  max-width: calc(100vw - 208px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\r\n}\r\n\r\n/* Keep the host's New Session controls in their own row above the assistant. */\r\n[data-slot=\"sidebar\"] div:has(> [data-slot=\"sidebar.session.action\"] .pa-assistant-link[data-wide]) {\r\n  flex-wrap: wrap; row-gap: 4px;\r\n}\r\n.pa-assistant-link {\r\n  box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 9px;\r\n  width: 36px; height: 36px; border: 0; border-radius: var(--dsw-radius-md,10px);\r\n  background: transparent; color: var(--dsw-alias-label-primary,currentColor);\r\n  padding: 0; font: inherit; font-size: 14px; cursor: pointer; -webkit-app-region: no-drag;\r\n}\r\n.pa-assistant-link[data-wide] {\r\n  flex: 0 0 100%; width: 100%; min-width: 0; justify-content: flex-start;\r\n  padding-inline: 8px; gap: var(--dsh-sidebar-label-gap,6px);\r\n}\r\n.pa-assistant-link[data-wide] svg { width: 16px; height: 16px }\r\n.pa-assistant-link svg { flex: none }\r\n.pa-assistant-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }\r\n.pa-assistant-link:is(:hover,:focus-visible) { background: var(--dsw-alias-interactive-bg-hover,var(--pa-bubble)) }\r\n[data-slot=\"sidebar\"]:has([data-slot=\"sidebar.session.action\"] .pa-assistant-link) [data-slot=\"sidebar.footer.action\"] .pa-assistant-link { display: none }\r\n\r\n@media (prefers-reduced-motion: no-preference) {\r\n  html[data-personal-switch]::view-transition-old(root) { animation: pa-view-out 180ms ease-out both }\r\n  html[data-personal-switch]::view-transition-new(root) { animation: pa-view-in 240ms cubic-bezier(.22,1,.36,1) both }\r\n  html[data-personal-switch=\"workbench\"] { --pa-shift: 16px }\r\n  html[data-personal-switch=\"chat\"] { --pa-shift: -16px }\r\n  @keyframes pa-view-in { from { opacity: 0; transform: translateX(var(--pa-shift)) } }\r\n  @keyframes pa-view-out { to { opacity: 0; transform: translateX(calc(-1 * var(--pa-shift))) } }\r\n}\r\n@media (max-width: 860px) {\r\n .pa-home-nav { padding-inline: 12px !important }\r\n .pa-space-trigger span { display: none }\r\n .pa-home-nav .pa-glance { top: calc(var(--pa-top) + 7px) }\r\n}\r\n@media (prefers-reduced-motion: no-preference) {\r\n .pa-space-trigger,.pa-glance,.pa-space-row { transition: color .16s ease,background-color .16s ease,transform .16s ease }\r\n .pa-space-row:hover { padding-left: 6px; padding-right: 0 }\r\n}\r\n\r\n/* Extension-provided dashboards are full pages, not another drawer. */\r\nhtml[data-personal-view=\"chat\"] .pa-dialog.pa-modal[data-panel=\"space-extension\"][data-layout=\"page\"] {\r\n  position: fixed; inset: 0; width: 100vw; max-width: 100vw;\r\n  height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0;\r\n}\r\nhtml[data-personal-view=\"chat\"] .pa-dialog[data-panel=\"space-extension\"] .pa-body {\r\n  flex: 1; min-height: 0; padding: 0; overflow: auto;\r\n}\r\n\r\n.pa-home-nav .pa-glance-open {display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0}\r\nhtml[data-personal-view=\"chat\"] .pa-home-nav {padding-inline:clamp(14px,3.4vw,60px)}\r\nhtml[data-personal-view=\"chat\"] .pa-home-nav .pa-identity {left:50%;right:auto;width:max-content}\r\n.pa-home-nav .pa-space-trigger span {display:none}\r\n.pa-wordmark {font:15px \"Songti SC\",SimSun,serif;letter-spacing:.18em}\r\nhtml:has(.pa-evening) [data-composer-card] button[aria-busy]:enabled {background:var(--pa-ink);color:var(--pa-paper);box-shadow:none}\r\n.pa-evening {position:fixed;inset:58px 0 134px;pointer-events:auto;overflow:auto;scrollbar-width:none;overflow-anchor:none}\r\n.pa-rest-content {box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;background:var(--pa-paper);text-align:center;padding:12px 20px}\r\n.pa-rest-content>* {flex:none}\r\n.pa-evening .pa-scene {width:min(505px,92vw);display:block}\r\n.pa-scene svg {display:block;width:100%;max-height:31dvh}\r\n.pa-evening h1 {font:500 clamp(27px,3vw,42px)/1.42 \"Songti SC\",STSong,SimSun,serif;letter-spacing:.045em;margin:22px 0 10px}\r\n.pa-evening p,.pa-evening .pa-reminder {max-width:min(480px,90vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pa-quiet);margin:0;font-size:16px}\r\n.pa-evening .pa-reminder {font-size:13px;margin-top:24px}\r\n.pa-evening .pa-next,.pa-agenda .pa-next {color:var(--pa-accent);border-bottom:1px solid currentColor;padding:7px 0 4px;margin-top:14px;font-size:15px}\r\n.pa-agenda {max-width:720px;margin:auto;padding:32px 24px}\r\n.pa-space-page {padding:0}\r\n@media(prefers-reduced-motion:no-preference){.pa-scene .eyes{transform-box:fill-box;transform-origin:center;animation:pa-wink 6s infinite}.pa-scene .steam{animation:pa-steam 4s ease-in-out infinite}}\r\n@keyframes pa-wink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}\r\n@keyframes pa-steam{50%{transform:translateY(-6px);opacity:.3}}\r\n@media(max-height:680px){.pa-scene svg{max-height:23dvh}.pa-evening h1{margin-top:10px}.pa-evening{bottom:114px}}\r\n@media(max-height:480px){.pa-evening .pa-scene{display:none}.pa-evening h1{font-size:21px;margin:0}.pa-evening .pa-next{margin:0}}\r\n\r\nhtml[data-personal-drawer] .pa-home-nav .pa-glance {display:none}\r\n.pa-evening { overscroll-behavior: contain }\r\nhtml:has(.pa-evening) [data-composer-card] {\r\n  position:fixed!important; inset:auto 0 0; z-index:27; margin-inline:auto;\r\n  width:min(650px,calc(100vw - 36px)); margin-bottom:clamp(18px,5dvh,52px);\r\n}\r\n\r\n/* Independent personal panes. The host still owns the conversation scrollport. */\r\nhtml[data-personal-view=\"chat\"] { --pa-left:0px; --pa-right:0px; --pa-pane:0px; --pa-rail:64px }\r\nhtml[data-personal-view=\"chat\"][data-pa-left=\"rail\"] { --pa-left:var(--pa-rail) }\r\nhtml[data-personal-view=\"chat\"][data-pa-left=\"wide\"] { --pa-left:264px }\r\nhtml[data-personal-view=\"chat\"][data-pa-right] { --pa-right:clamp(306px,26vw,372px) }\r\nhtml[data-personal-view=\"chat\"]:not([data-personal-dock]) #root {\r\n  padding-inline:var(--pa-left) var(--pa-right);\r\n}\r\nhtml[data-personal-view=\"chat\"] .personal-nav.pa-home-nav {\r\n  left:calc(var(--pa-left) + var(--pa-pane));right:var(--pa-right);padding-inline:clamp(12px,2vw,32px)\r\n}\r\n.pa-home-nav .pa-evening { left:calc(var(--pa-left) + var(--pa-pane));right:var(--pa-right) }\r\n.pa-home-nav .pa-identity[data-expanded] { visibility:hidden }\r\n.pa-home-nav .pa-glance {left:calc((100% + var(--pa-left) - var(--pa-right))/2);max-width:calc(100vw - var(--pa-left) - var(--pa-right) - 32px)}\r\n.pa-side-mask {position:fixed;inset:0;background:#16151352;z-index:36;pointer-events:auto}\r\n.pa-side {\r\n  position:fixed;top:0;bottom:0;z-index:37;pointer-events:auto;\r\n  display:flex;flex-direction:column;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;\r\n  padding: max(10px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));\r\n  background:color-mix(in srgb,var(--pa-soft) 55%,var(--pa-paper));color:var(--pa-ink);\r\n  font:14px/1.55 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;text-align:left;\r\n}\r\n.pa-library {left:0;width:var(--pa-left);border-right:1px solid var(--pa-edge);--pa-in:-24px}\r\n.pa-assistant {right:0;width:var(--pa-right);border-left:1px solid var(--pa-edge);--pa-in:24px;--size:116px}\r\n.pa-side[data-overlay] {width:min(340px,90vw);box-shadow:var(--pa-shadow)}\r\n.pa-side header {display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:16px;font-weight:600;padding-left:9px}\r\n.pa-side button {font:inherit;cursor:pointer;color:inherit;background:none;border:none;border-radius:11px;display:flex;align-items:center;text-align:left;gap:12px;min-height:42px;padding:8px 10px;width:100%}\r\n.pa-side header button {width:36px;min-height:36px;padding:0;justify-content:center;color:var(--pa-quiet)}\r\n.pa-side button:hover,.pa-side button:focus-visible {background:color-mix(in srgb,var(--pa-ink) 7%,transparent)}\r\n.pa-side button svg {flex:none}\r\n.pa-library small,.pa-library kbd {margin-left:auto;font-family:inherit;color:var(--pa-quiet);font-size:12px}\r\n.pa-library .pa-find {margin:20px 0 16px;background:var(--pa-paper);border:1px solid var(--pa-edge);color:var(--pa-quiet);border-radius:14px}\r\n.pa-library h3,.pa-library summary {font-size:12px;font-weight:500;color:var(--pa-quiet);padding-inline:10px}\r\n.pa-library h3 {margin:26px 0 4px}\r\n.pa-library .pa-space-row {justify-content:space-between}\r\n.pa-library .pa-space-tools {margin:14px 0;padding-top:10px}\r\n.pa-library footer {margin-top:auto}\r\n.pa-library footer button:last-child {border-top:0;border-radius:11px;margin-top:0;padding-top:8px}\r\n.pa-agenda .pa-schedule-section {max-width:680px;margin:20px auto;text-align:left}\r\n.pa-portrait {text-align:center;padding:0 0 24px;overflow-wrap:anywhere}\r\n.pa-portrait strong {display:block;margin:10px 0 2px;font-weight:600;letter-spacing:.04em}\r\n.pa-portrait span[data-connected] {font-size:13px;color:var(--pa-quiet)}\r\n.pa-portrait span[data-connected]::before {content:\"\";display:inline-block;width:7px;height:7px;margin:0 7px 2px 0;border-radius:50%;background:currentColor}\r\n.pa-portrait span[data-connected=true]::before {background:var(--pa-online)}\r\n.pa-journal-tabs {display:flex;padding:3px;background:color-mix(in srgb,var(--pa-ink) 6%,transparent);border-radius:14px}\r\n.pa-journal-tabs button {min-height:32px;font-size:13px;justify-content:center;color:var(--pa-quiet);padding:4px}\r\n.pa-journal-tabs button[aria-pressed=true] {background:var(--pa-panel);color:var(--pa-ink);box-shadow:0 1px 4px #0001}\r\n.pa-journal {padding-top:15px}\r\n.pa-journal summary {cursor:pointer;font-weight:600;padding:8px;list-style:none}\r\n.pa-journal summary:after {content:'⌄';float:right;color:var(--pa-quiet)}\r\n.pa-journal details:not([open]) summary:after {transform:rotate(-90deg)}\r\n.pa-journal button {align-items:flex-start;padding:12px 8px;gap:10px}\r\n.pa-journal i {display:grid;place-items:center;background:var(--pa-bubble);width:32px;height:32px;border-radius:11px;flex:none}\r\n.pa-journal i[data-live] {color:var(--pa-accent)}\r\n.pa-journal span {flex:1;min-width:0;overflow-wrap:anywhere}\r\n.pa-journal small,.pa-journal time,.pa-journal p,.pa-journal .pa-all {display:block;color:var(--pa-quiet);font-size:12px;margin-top:3px}\r\n.pa-journal p {padding:12px}\r\n.pa-journal .pa-all {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--pa-edge);border-radius:0;margin-top:14px}\r\nhtml[data-personal-view=\"chat\"] [data-message-bubble] {background:var(--pa-bubble);border:none;border-radius:19px}\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] {border-radius:26px;box-shadow:0 3px 18px #00000009}\r\n@media(hover:hover) {\r\n  html[data-personal-view=\"chat\"] [data-turn-tail]:not(:hover,:focus-within) :is([data-clock] button,button.pa-save) {opacity:0}\r\n}\r\n@media(prefers-reduced-motion:no-preference) {\r\n  .pa-side {animation:pa-side-in .24s cubic-bezier(.2,.75,.22,1)}\r\n  .pa-assistant {animation:pa-fade-side .23s ease-out}\r\n  @keyframes pa-fade-side {from{opacity:0}}\r\n  .pa-journal {animation:pa-grow .18s ease-out}\r\n  @keyframes pa-side-in {from{opacity:0;translate:var(--pa-in) 0}}\r\n  @keyframes pa-grow {from{opacity:0;transform:translateY(-6px) scale(.94)}}\r\n  html[data-personal-view=\"chat\"] #root {transition:padding-inline .22s ease}\r\n  .pa-home-nav {transition:left .22s ease}\r\n}\r\nhtml[data-personal-view=\"chat\"][data-personal-dock] [data-shell-overlay]:has(.pa-side-mask) {z-index:80}\r\n.pa-library button small {font-weight:400}\r\n.pa-library .pa-find {padding-inline:14px}\r\n.pa-library .pa-space-extensions button {justify-content:flex-start}\r\n.pa-library .pa-space-extensions button svg:last-child {margin-left:auto}\r\n.pa-side header {position:sticky;top:-10px;z-index:1;background:inherit}\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] {line-height:1.75}\r\n@media(hover:hover) {\r\n  html[data-personal-view=\"chat\"] [data-clock=\"end\"]:not(:hover,:focus-within) button {opacity:0}\r\n  html[data-personal-view=\"chat\"] [data-clock] button:focus-visible {opacity:1}\r\n}\r\n@media(max-width:959px) {\r\n  .pa-side button {min-height:44px}\r\n  .pa-side kbd {display:none}\r\n}\r\n@media(max-height:580px) {\r\n  .pa-portrait {--size:64px;padding-bottom:10px}\r\n}\r\n.pa-flight {position:fixed;top:0;left:0;--size:100px;width:100px;height:100px;transform-origin:0 0;pointer-events:none!important;z-index:45}\r\n.pa-flight[hidden] {display:none}\r\n.pa-side header {flex-shrink:0}\r\n.pa-side :focus-visible {outline:2px solid var(--pa-accent);outline-offset:-2px}\r\n@media(hover:none) {\r\n  html[data-personal-view=\"chat\"] [data-clock] button,html[data-personal-view=\"chat\"] button.pa-save {opacity:.5}\r\n}\r\n\r\n/* 我的空间 rails: the same entries stay available while collapsed, then open inline. */\r\n.pa-space-icon { position:relative; display:grid; place-items:center; flex:none }\r\n.pa-space-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }\r\n.pa-space-item[data-current],\r\n.pa-space-item[data-current]:is(:hover,:focus-visible) {\r\n  color:var(--pa-accent); background:color-mix(in srgb,var(--pa-bubble) 42%,transparent);\r\n}\r\n.pa-space-end { display:inline-flex; align-items:center; margin-left:auto; color:var(--pa-quiet) }\r\n.pa-space-count { display:none }\r\n.pa-space-group-title { padding:3px 10px 4px; color:var(--pa-quiet); font-size:12px; font-weight:500; letter-spacing:.03em }\r\n.pa-library kbd { padding:1px 5px; border:1px solid var(--pa-edge); border-radius:6px; background:color-mix(in srgb,var(--pa-paper) 55%,transparent); font-size:11px; line-height:1.6; letter-spacing:.02em }\r\n.pa-space-sep { height:0; border:0; border-top:1px solid color-mix(in srgb,var(--pa-edge) 82%,transparent); margin:8px 4px; flex:none }\r\n.pa-space-tools summary { gap:12px }\r\n.pa-space-tools summary .pa-space-icon { color:var(--pa-quiet) }\r\n.pa-space-tools summary .pa-space-label { flex:1; text-align:left }\r\n.pa-space-toggle { color:var(--pa-quiet) }\r\n\r\n.pa-library[data-rail] { padding-inline:10px; --pa-library-fill:color-mix(in srgb,var(--pa-soft) 55%,var(--pa-paper)) }\r\n.pa-library[data-rail] header { justify-content:center; padding-left:0 }\r\n.pa-library[data-rail] button { justify-content:center; gap:0; padding:0 }\r\n.pa-library[data-rail] .pa-space-label,\r\n.pa-library[data-rail] kbd,\r\n.pa-library[data-rail] small,\r\n.pa-library[data-rail] .pa-space-end { display:none }\r\n.pa-library[data-rail] .pa-space-group-title { display:none }\r\n.pa-library[data-rail] .pa-space-icon > svg { width:20px; height:20px }\r\n.pa-library[data-rail] .pa-space-count {\r\n  position:absolute; top:-7px; right:-10px; display:inline-flex; align-items:center; justify-content:center;\r\n  box-sizing:border-box; min-width:16px; height:16px; padding:0 4px; border-radius:9px;\r\n  background:var(--pa-accent); color:var(--pa-paper); font-size:10px; font-weight:600; line-height:1;\r\n  box-shadow:0 0 0 2px var(--pa-library-fill,var(--pa-paper));\r\n}\r\n.pa-library[data-rail] .pa-space-tools summary { justify-content:center; padding-inline:0; min-height:44px }\r\n.pa-library[data-rail] .pa-space-tools summary::after { display:none }\r\n.pa-library[data-rail] footer button:last-child { border-top:0; border-radius:11px; margin-top:0; padding-top:0 }\r\n.pa-library[data-rail] .pa-space-sep { width:28px; margin:8px auto }\r\n@media (prefers-reduced-motion: no-preference) {\r\n  .pa-library { transition:width .22s cubic-bezier(.2,.75,.22,1),padding-inline .22s cubic-bezier(.2,.75,.22,1) }\r\n}\r\n\r\n/* Interface Craft pass — make the conversation read as a correspondence, not a document. */\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] {\r\n  font-family: var(--pa-font-reading);\r\n  letter-spacing: .003em;\r\n  text-rendering: optimizeLegibility;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] {\r\n  box-sizing: border-box;\r\n  width: fit-content;\r\n  max-width: 100%;\r\n  margin-top: 6px !important;\r\n  padding: 15px 22px 16px;\r\n  border: 1px solid var(--pa-reply-edge);\r\n  border-radius: var(--pa-r-xs) var(--pa-r-lg) var(--pa-r-lg) var(--pa-r-lg);\r\n  background: var(--pa-reply-bg);\r\n  box-shadow: var(--pa-reply-shadow);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"][data-pa-folded=\"true\"] {\r\n  max-height: 240px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] [class*=\"markdown\"] {\r\n  font-size: 15.5px;\r\n  line-height: 1.82;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] > p {\r\n  margin-block: .68em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] > :is(p, ul, ol):first-child {\r\n  margin-top: 0;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] > :is(p, ul, ol):last-child {\r\n  margin-bottom: 0;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] :is(h1, h2, h3, h4) {\r\n  margin-block: 1.35em .5em;\r\n  color: var(--pa-ink);\r\n  font-family: var(--pa-font-serif);\r\n  font-weight: 650;\r\n  line-height: 1.45;\r\n  letter-spacing: .01em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] h1 { font-size: 23px }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] h2 { font-size: 19px }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] h3 { font-size: 17px }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] h4 { font-size: 15.5px }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] :is(ul, ol) {\r\n  margin-block: .7em;\r\n  padding-inline-start: 1.4em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] li { margin-block: .22em }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] li::marker {\r\n  color: color-mix(in srgb, var(--pa-accent) 64%, var(--pa-quiet));\r\n}\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] [class*=\"markdown\"] strong { font-weight: 650 }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] a {\r\n  text-decoration: underline;\r\n  text-decoration-thickness: 1px;\r\n  text-decoration-color: color-mix(in srgb, var(--pa-accent) 48%, transparent);\r\n  text-underline-offset: 3px;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] a:hover { text-decoration-color: var(--pa-accent) }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] blockquote {\r\n  margin: .9em 0;\r\n  padding: 8px 14px 8px 16px;\r\n  border-left: 2px solid color-mix(in srgb, var(--pa-accent) 55%, var(--pa-edge));\r\n  border-radius: 0 var(--pa-r-sm) var(--pa-r-sm) 0;\r\n  background: color-mix(in srgb, var(--pa-soft) 48%, transparent);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] :not(pre) > code {\r\n  font-family: var(--pa-font-mono);\r\n  font-size: .88em;\r\n  border-color: color-mix(in srgb, var(--pa-edge) 78%, transparent);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] .md-code-block {\r\n  border-color: color-mix(in srgb, var(--pa-edge) 78%, transparent);\r\n  box-shadow: 0 1px 2px color-mix(in srgb, var(--pa-ink) 4%, transparent);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] hr {\r\n  margin-block: 1.5em;\r\n  border: 0;\r\n  border-top: 1px solid var(--pa-edge);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow] img { border-radius: var(--pa-r-sm) }\r\n\r\nhtml[data-personal-view=\"chat\"] [data-message-bubble] {\r\n  box-sizing: border-box;\r\n  padding: 11px 16px 12px;\r\n  border: 1px solid color-mix(in srgb, var(--pa-bubble-border) 70%, transparent);\r\n  border-radius: var(--pa-r-md) var(--pa-r-md) 6px var(--pa-r-md);\r\n  background: var(--pa-bubble);\r\n  box-shadow: 0 1px 1px color-mix(in srgb, var(--pa-ink) 4%, transparent);\r\n  line-height: 1.72;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"user\"] { margin-top: 12px !important }\r\nhtml[data-personal-view=\"chat\"] [data-chat-flow-kind=\"turn-tail\"] { margin-top: 5px !important }\r\n\r\n.pa-chapter {\r\n  height: 28px;\r\n  margin-top: 23px;\r\n  gap: 10px;\r\n  color: color-mix(in srgb, var(--pa-quiet) 80%, transparent);\r\n  font-size: 11.5px;\r\n  letter-spacing: .12em;\r\n}\r\n\r\n.pa-chapter span {\r\n  padding: 0 10px;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: transparent;\r\n  font-family: var(--pa-font-serif);\r\n  font-size: 12.5px;\r\n  letter-spacing: .12em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card] {\r\n  background: color-mix(in srgb, var(--pa-panel) 86%, var(--pa-paper));\r\n  transition: border-color var(--pa-motion-state) var(--pa-ease-standard), box-shadow var(--pa-motion-state) var(--pa-ease-standard);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-composer-card]:focus-within {\r\n  border-color: color-mix(in srgb, var(--pa-accent) 48%, var(--pa-edge));\r\n  box-shadow: var(--pa-focus-ring), 0 10px 28px color-mix(in srgb, var(--pa-ink) 7%, transparent);\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] .personal-nav.pa-home-nav {\r\n  background: linear-gradient(180deg, var(--pa-paper) 0%, color-mix(in srgb, var(--pa-paper) 82%, transparent) 58%, transparent 100%);\r\n}\r\n\r\n.pa-space-title,\r\n.pa-dialog h2 {\r\n  font-family: var(--pa-font-serif);\r\n  letter-spacing: .05em;\r\n}\r\n\r\nhtml[data-personal-view=\"chat\"] [data-conversation-scroll] {\r\n  scrollbar-width: thin;\r\n  scrollbar-color: color-mix(in srgb, var(--pa-quiet) 32%, transparent) transparent;\r\n}\r\n\n@media(max-width:600px) {\n  html[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] {padding:11px 14px;box-shadow:none}\n  html[data-personal-view=\"chat\"] [data-chat-group-part=\"response\"] p {text-wrap:pretty}\n}\n"
 "use strict";
 const { personalRemote } = (() => {
     // Shared wire contract for the browser and the host. Only the host owns validation.
@@ -164,64 +164,79 @@ function TerminalFace({ mood, detail }) {
                 React.createElement("path", { d: "M-14 -12H0L6 -6V12H-14Z M-8 -5H-3 M-8 1H-3" }),
                 React.createElement("g", { className: "pa-lens" },
                     React.createElement("path", { d: "M5 5L12 12", strokeWidth: "4.6" }),
-                    React.createElement("circle", { r: "8", fill: "#194967", stroke: "#ffda83" })));
+                    React.createElement("circle", { r: "8", fill: "var(--pa-crt-deep)", stroke: "var(--pa-crt-gold)" })));
         case 'execute':
             return React.createElement(React.Fragment, null,
                 React.createElement("g", { transform: "translate(-7 4)" },
                     React.createElement("path", { className: "pa-cog", d: largeGear }),
-                    React.createElement("circle", { r: "3.6", fill: "#112c44" })),
+                    React.createElement("circle", { r: "3.6", fill: "var(--pa-crt-hole)" })),
                 React.createElement("g", { transform: "translate(8 -5)" },
                     React.createElement("path", { className: "pa-cog pa-pinion", d: smallGear }),
-                    React.createElement("circle", { r: "2.7", fill: "#112c44" })));
+                    React.createElement("circle", { r: "2.7", fill: "var(--pa-crt-hole)" })));
         case 'workers':
             return React.createElement(React.Fragment, null,
-                React.createElement("circle", { className: "pa-packet", r: "2.6", fill: "#ffda83" }),
+                React.createElement("circle", { className: "pa-packet", r: "2.6", fill: "var(--pa-crt-gold)" }),
                 (detail ? [[-17, 0, 8], [12, -7, 6], [21, 3, 6], [9, 8, 5]] : [[-17, 0, 8], [16, 0, 8]]).map(([x, y, r], i) => React.createElement("g", { key: i, transform: 'translate(' + x + ' ' + y + ')' },
                     React.createElement("g", { className: "pa-receiver", style: { animationDelay: i ? (0.7 + i * 0.12) + 's' : '0s' } },
                         React.createElement("circle", { r: r }),
-                        React.createElement("path", { d: "M-2 -2v4 M2 -2v4", stroke: "#15344c", strokeWidth: "2.2", strokeLinecap: "round" })))));
+                        React.createElement("path", { d: "M-2 -2v4 M2 -2v4", stroke: "var(--pa-crt-hole)", strokeWidth: "2.2", strokeLinecap: "round" })))));
         case 'memory':
             return React.createElement("g", { className: "pa-cloud" },
                 React.createElement("circle", { cx: "-15", cy: "11", r: "2.5" }),
                 React.createElement("circle", { cx: "-6", cy: "5", r: "4" }),
                 React.createElement("ellipse", { cx: "6", cy: "-5", rx: "12", ry: "8.7" }));
         case 'ask':
-            return React.createElement("g", { fill: "#ffdf8a" },
-                React.createElement("path", { d: "M-8 -6C-8 -16 10 -16 8 -6Q8 -2 3 0Q0 1 0 4", fill: "none", stroke: "#ffdf8a", strokeWidth: "5", strokeLinecap: "round" }),
+            return React.createElement("g", { fill: "var(--pa-crt-gold)" },
+                React.createElement("path", { d: "M-8 -6C-8 -16 10 -16 8 -6Q8 -2 3 0Q0 1 0 4", fill: "none", stroke: "var(--pa-crt-gold)", strokeWidth: "5", strokeLinecap: "round" }),
                 React.createElement("circle", { cy: "11", r: "2.9" }));
         case 'error':
-            return React.createElement("path", { className: "pa-wave", d: "M-27 0Q-24 -12 -21 0T-15 0T-9 0T-3 0T3 0T9 0T15 0T21 0T27 0", fill: "none", stroke: "#ff8879", strokeWidth: "3.8", strokeLinecap: "round" });
+            return React.createElement("path", { className: "pa-wave", d: "M-27 0Q-24 -12 -21 0T-15 0T-9 0T-3 0T3 0T9 0T15 0T21 0T27 0", fill: "none", stroke: "var(--pa-crt-alert)", strokeWidth: "3.8", strokeLinecap: "round" });
         default:
             return React.createElement("g", { className: "pa-gaze" },
                 React.createElement("ellipse", { cx: "-10", rx: "4.1", ry: "9" }),
                 React.createElement("ellipse", { cx: "10", rx: "4.1", ry: "9" }));
     }
 }
-function Terminal({ mood, detail = false }) {
+function Terminal({ mood, detail = false, mini = false }) {
     const glass = React.useId();
-    return (React.createElement("svg", { className: "pa-terminal", "data-mood": mood, viewBox: "0 0 100 100", "aria-hidden": "true" },
+    const sheen = React.useId();
+    return (React.createElement("svg", { className: mini ? 'pa-terminal pa-terminal-mini' : 'pa-terminal', "data-mood": mood, viewBox: "0 0 100 100", "aria-hidden": "true" },
         React.createElement("defs", null,
             React.createElement("linearGradient", { id: glass, x2: "0", y2: "1" },
-                React.createElement("stop", { stopColor: "#214663" }),
-                React.createElement("stop", { offset: "1", stopColor: "#0d2139" }))),
-        React.createElement("ellipse", { cx: "50", cy: "93", rx: "36", ry: "3.3", fill: "#132d512b" }),
-        React.createElement("g", { className: "pa-case", stroke: "#122b49", strokeWidth: detail ? 3.1 : 3.6, strokeLinejoin: "round" },
-            React.createElement("path", { d: "M20 84v7h11v-7m38 0v7h11v-7", fill: "#274870" }),
-            React.createElement("path", { fill: "#387bcc", d: "M7 24Q7 12 19 10Q50 6 81 10Q93 12 93 24L94 76Q94 89 81 89Q50 91 19 89Q6 89 6 76Z" }),
-            React.createElement("path", { fill: "#95cfff", d: "M7 22Q7 11 19 9Q50 5 81 9Q93 11 93 22V73Q93 84 81 84Q50 86 19 84Q7 84 7 73Z" }),
-            React.createElement("path", { d: "M12 24Q12 14 22 14Q51 10 78 14", stroke: "#e3f6ff", fill: "none", strokeLinecap: "round", strokeWidth: "2.6" }),
+                React.createElement("stop", { stopColor: "var(--pa-crt-top)" }),
+                React.createElement("stop", { offset: "1", stopColor: "var(--pa-crt-bottom)" })),
+            React.createElement("linearGradient", { id: sheen, x1: "0", y1: "0", x2: "1", y2: "1" },
+                React.createElement("stop", { stopColor: "#ffffff", stopOpacity: "0.22" }),
+                React.createElement("stop", { offset: "0.45", stopColor: "#ffffff", stopOpacity: "0.03" }),
+                React.createElement("stop", { offset: "1", stopColor: "#ffffff", stopOpacity: "0" }))),
+        !mini && React.createElement("ellipse", { cx: "50", cy: "93", rx: "35", ry: "3.4", fill: "var(--pa-case-floor)" }),
+        React.createElement("g", { className: "pa-case", stroke: "var(--pa-case-stroke)", strokeWidth: mini ? 4.2 : detail ? 3.1 : 3.5, strokeLinejoin: "round" },
+            React.createElement("path", { d: "M20 84v7h11v-7m38 0v7h11v-7", fill: "var(--pa-case-feet)" }),
+            React.createElement("path", { fill: "var(--pa-case-depth)", d: "M7 24Q7 12 19 10Q50 6 81 10Q93 12 93 24L94 76Q94 89 81 89Q50 91 19 89Q6 89 6 76Z" }),
+            React.createElement("path", { fill: "var(--pa-case-body)", d: "M7 22Q7 11 19 9Q50 5 81 9Q93 11 93 22V73Q93 84 81 84Q50 86 19 84Q7 84 7 73Z" }),
+            React.createElement("path", { d: "M12 24Q12 14 22 14Q51 10 78 14", stroke: "var(--pa-case-glint)", fill: "none", strokeLinecap: "round", strokeWidth: "2.6" }),
             React.createElement("path", { fill: 'url(#' + glass + ')', d: "M14 29Q14 19 24 18Q50 15 76 18Q86 19 86 29V53Q86 62 76 63Q50 66 24 63Q14 62 14 53Z" }),
-            React.createElement("g", { transform: "translate(50 40.5)", stroke: "none", fill: "currentColor", color: "#acfff5" },
+            React.createElement("path", { fill: 'url(#' + sheen + ')', stroke: "none", d: "M16 28Q16 20 25 19Q50 16.5 75 19Q84 20 84 28V39Q52 34 16 44Z" }),
+            React.createElement("g", { transform: "translate(50 40.5)", stroke: "none", fill: "currentColor", color: "var(--pa-crt-glow)" },
                 React.createElement("g", { className: "pa-expression", key: mood },
                     React.createElement(TerminalFace, { mood: mood, detail: detail }))),
-            React.createElement("circle", { cx: "22", cy: "74", r: "3.8", fill: mood === 'error' ? '#ff8177' : '#ffcf66', strokeWidth: "2.2" }),
+            React.createElement("circle", { cx: "22", cy: "74", r: "3.8", fill: mood === 'error' ? 'var(--pa-crt-alert)' : 'var(--pa-case-led)', strokeWidth: "2.2" }),
             React.createElement("path", { d: "M34 73h2m4 0h2m4 0h2m4 0h2", strokeWidth: "3.2", strokeLinecap: "round" }),
             React.createElement("g", { transform: "translate(75 74)" },
                 React.createElement("g", { className: "pa-dial" },
-                    React.createElement("circle", { r: "7", fill: "#f6fbff", strokeWidth: "2.5" }),
+                    React.createElement("circle", { r: "7", fill: "var(--pa-case-knob)", strokeWidth: "2.5" }),
                     React.createElement("path", { d: "M0 -6v5", strokeLinecap: "round", strokeWidth: "2.4" }))))));
 }
-const { useState, useEffect, useRef } = React;
+const { useState, useEffect, useRef, useMemo } = React;
+const SIDEBAR_KEY = 'personal-agent:sidebar:v1';
+function readSidebarWide() {
+    try {
+        return localStorage.getItem(SIDEBAR_KEY) === 'wide';
+    }
+    catch {
+        return false;
+    }
+}
 const states = {
     starting: '准备中',
     running: '进行中',
@@ -233,25 +248,37 @@ const states = {
 };
 const active = task => ['starting', 'running', 'cancelling'].includes(task.state);
 const paths = {
+    more: 'M4 12h1m6 0h1m6 0h1',
     search: 'M19 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2.4 5.7 5 5',
+    command: 'M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3Z',
     menu: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM10 4v16',
     theme: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+    panelOpen: 'M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Zm4 0v15M13 9l3 3-3 3',
+    panelClose: 'M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Zm4 0v15M15 9l-3 3 3 3',
+    tools: 'M14.5 6.5a4.5 4.5 0 0 0-6 5.9l-5.4 5.4a1.4 1.4 0 0 0 2 2l5.4-5.4a4.5 4.5 0 0 0 5.9-6l-2.8 2.8-2.1-.5-.5-2.1 2.8-2.8Z',
     tasks: 'M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2',
     topics: 'M5 4a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 4v17l-7-4-7 4zM9 8h6',
-    work: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 4v16m4-11 3 3-3 3',
+    files: 'M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-10Z',
+    terminal: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm3.5 3.5L11 12l-3.5 2.5m5 0h4',
+    work: 'M4 4h6.2v6.2H4zM13.8 4H20v6.2h-6.2zM4 13.8h6.2V20H4zM13.8 13.8H20V20h-6.2z',
+    plugins: 'M12 3l2.2 4.5L19 8.3l-3.5 3.4.8 4.8L12 14.2 7.7 16.5l.8-4.8L5 8.3l4.8-.8L12 3Z',
     close: 'M6 6l12 12M6 18 18 6',
     back: 'M20 12H4m7-7-7 7 7 7',
     attach: 'M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9',
     check: 'm4 13 5 5L20 6',
+    copy: 'M9 9.5A1.5 1.5 0 0 1 10.5 8h7A1.5 1.5 0 0 1 19 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 9 17.5v-8ZM6.5 15H6a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 6 4h7a1.5 1.5 0 0 1 1.5 1.5V6',
     next: 'm9 5 7 7-7 7',
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l2.8 2',
     unfold: 'm7 10 5 5 5-5',
     fold: 'm17 14-5-5-5 5',
     devices: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5v3h3m-8 0h5M16 11h4a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z',
+    spark: 'M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M8.7 15.3l-2.1 2.1m0-12.8 2.1 2.1m6.6 6.6 2.1 2.1',
+    trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7',
+    chat: 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z',
 };
-function Icon({ name }) {
-    return (React.createElement("svg", { width: "19", height: "19", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.75", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-        React.createElement("path", { d: paths[name] })));
+function Icon({ name, size = 19 }) {
+    return (React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.75", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+        React.createElement("path", { d: paths[name] || paths.spark })));
 }
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 function periodOfHour(h) {
@@ -296,23 +323,211 @@ function formatScheduleTime(row) {
         return '每天 ' + row.time.slice(0, 5);
     return '待触发';
 }
-function Control({ name, label, active: isActive, quiet, onClick, children }) {
-    return (React.createElement("button", { className: quiet ? 'pa-control pa-control-quiet' : 'pa-control', type: "button", title: label, "aria-label": label, "data-active": isActive || undefined, onClick: onClick },
+function Control({ name, label, shortcut, active: isActive, quiet, tipSide, onClick, children }) {
+    return (React.createElement("button", { className: quiet ? 'pa-control pa-control-quiet' : 'pa-control', type: "button", title: tipSide ? undefined : label, "aria-label": label, "data-active": isActive || undefined, "data-tip": tipSide ? label : undefined, "data-shortcut": tipSide && shortcut ? shortcut : undefined, "data-tip-side": tipSide || undefined, onClick: onClick },
         React.createElement(Icon, { name: name }),
         children));
 }
-function ReturnHome({ usePersonal, home }) {
-    const workbench = usePersonal(s => s.mode === 'workbench');
-    return workbench ? React.createElement("span", { className: "pa-return" },
-        React.createElement(Control, { name: "back", label: "\u4E2A\u4EBA\u5BF9\u8BDD", onClick: home })) : null;
+function isModalDialog(view) {
+    return ['theme', 'menu', 'status', 'command'].includes(view.kind) || (view.kind === 'space-extension' && view.layout !== 'drawer');
+}
+function SpaceButton({ icon, label, note, count, shortcut, current, end, onClick }) {
+    return (React.createElement("button", { type: "button", className: "pa-space-item", "aria-label": label, title: label, "aria-current": current ? "page" : undefined, "data-current": current || undefined, onClick: onClick },
+        React.createElement("span", { className: "pa-space-icon" },
+            React.createElement(Icon, { name: icon }),
+            count ? React.createElement("span", { className: "pa-space-count", "aria-hidden": "true" }, count > 99 ? '99+' : count) : null),
+        React.createElement("span", { className: "pa-space-label" }, label),
+        note ? React.createElement("small", null, note) : null,
+        shortcut ? React.createElement("kbd", null, shortcut) : null,
+        end ? React.createElement("span", { className: "pa-space-end" },
+            React.createElement(Icon, { name: end, size: 14 })) : null));
+}
+function StatusPill({ state, children }) {
+    return (React.createElement("span", { className: "pa-state-pill", "data-state": state },
+        React.createElement("i", { className: "pa-state-dot", "aria-hidden": "true" }),
+        React.createElement("span", null, states[state] ?? state),
+        children));
+}
+function AssistantLink({ usePersonal, returnToAssistant, wide, children }) {
+    const name = usePersonal(s => s.agentName);
+    return React.createElement(React.Fragment, null,
+        children,
+        React.createElement("button", { type: "button", className: "pa-assistant-link", "data-wide": wide || undefined, "aria-label": name, title: name, onClick: returnToAssistant },
+            React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.65", strokeLinecap: "round", "aria-hidden": "true" },
+                React.createElement("rect", { x: "2.5", y: "3.5", width: "19", height: "15", rx: "4" }),
+                React.createElement("path", { d: "M8 9v1.5M16 9v1.5M10 13.5q2 1.8 4 0M7 21h10" })),
+            wide && React.createElement("span", null, name)));
+}
+function ToastStack({ toasts, dismissToast }) {
+    if (!toasts?.length)
+        return null;
+    return (React.createElement("div", { className: "pa-toast-stack", role: "status", "aria-live": "polite" }, toasts.map(item => (React.createElement("div", { key: item.id, className: "pa-toast", "data-tone": item.tone },
+        React.createElement(Icon, { name: item.tone === 'error' ? 'close' : 'check', size: 15 }),
+        React.createElement("span", null, item.text),
+        React.createElement("button", { type: "button", className: "pa-toast-close", "aria-label": "\u5173\u95ED\u63D0\u793A", onClick: () => dismissToast(item.id) },
+            React.createElement(Icon, { name: "close", size: 13 })))))));
+}
+function DeskScene() {
+    return (React.createElement("svg", { viewBox: "0 0 510 244", "aria-hidden": "true" },
+        React.createElement("defs", null,
+            React.createElement("pattern", { id: "paHatch", width: "4", height: "4", patternUnits: "userSpaceOnUse" },
+                React.createElement("path", { d: "M0 4 4 0", stroke: "#76664d", strokeWidth: ".7" }))),
+        React.createElement("circle", { cx: "264", cy: "120", r: "100", fill: "#f1d6af" }),
+        React.createElement("path", { d: "M111 81h85M139 88h42M336 58h50m-37 7h50", stroke: "#fff7e6", strokeWidth: "3" }),
+        React.createElement("g", { fill: "none", stroke: "#574d3d", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2" },
+            React.createElement("path", { d: "M34 211h442M74 217h91m173 3h77" }),
+            React.createElement("ellipse", { cx: "266", cy: "211", rx: "137", ry: "8", fill: "url(#paHatch)", stroke: "none" }),
+            React.createElement("path", { d: "M116 169q-10-43-29-65m28 63q0-59 24-87m-24 77q13-31 41-33m-42 25q-6-16-31-18" }),
+            React.createElement("g", { fill: "#77896b" },
+                React.createElement("path", { d: "M99 122q-28 0-28-31 24 3 28 31M125 108q-6-27 24-42 1 29-24 42M125 139q10-29 42-20-12 21-42 20M110 150q-29 2-37-22 25-4 37 22" })),
+            React.createElement("path", { d: "M91 164h48l-7 43H98z", fill: "#bf7851" }),
+            React.createElement("rect", { x: "87", y: "158", width: "56", height: "11", rx: "3", fill: "#dda17b" }),
+            React.createElement("path", { d: "M102 177l4 23", stroke: "#f3c19f" }),
+            React.createElement("g", { className: "unit" },
+                React.createElement("path", { d: "M195 181h118l8 24H186z", fill: "#ac9778" }),
+                React.createElement("path", { d: "M191 194h126M207 198h85" }),
+                React.createElement("rect", { x: "178", y: "47", width: "168", height: "143", rx: "17", fill: "#bfab88" }),
+                React.createElement("path", { d: "M314 49h15q17 0 17 18v106q0 16-15 16h-14", fill: "url(#paHatch)" }),
+                React.createElement("rect", { x: "169", y: "47", width: "161", height: "143", rx: "17", fill: "#ecdfc2" }),
+                React.createElement("rect", { x: "176", y: "54", width: "147", height: "128", rx: "12", stroke: "#fff6df" }),
+                React.createElement("rect", { x: "185", y: "64", width: "130", height: "88", rx: "14", fill: "#ac997d" }),
+                React.createElement("path", { d: "M199 72q50-5 102 0 9 1 9 12v48q0 11-10 12-50 5-101 0-9-2-9-12V84q0-10 9-12", fill: "#293e39" }),
+                React.createElement("path", { d: "M199 97V86q0-6 7-6h19", stroke: "#647466", strokeWidth: "3" }),
+                React.createElement("g", { className: "eyes", fill: "#f9d995", stroke: "none" },
+                    React.createElement("rect", { x: "226", y: "98", width: "8", height: "18", rx: "4" }),
+                    React.createElement("rect", { x: "266", y: "98", width: "8", height: "18", rx: "4" })),
+                React.createElement("path", { d: "M244 120q6 6 13 0", stroke: "#f9d995", strokeWidth: "3" }),
+                React.createElement("path", { d: "M188 168h38m-38 5h38" }),
+                React.createElement("circle", { cx: "303", cy: "169", r: "5", fill: "#d67644", className: "light" }),
+                React.createElement("path", { d: "M278 169h10", strokeWidth: "4" }),
+                React.createElement("path", { d: "M196 45q33-5 81 0", stroke: "#f8efdb" }),
+                React.createElement("path", { d: "M181 204h145l7 6H174z", fill: "#f6e9ce" })),
+            React.createElement("path", { d: "M360 172h45v19q0 19-20 19h-5q-20 0-20-19z", fill: "#fbf5df" }),
+            React.createElement("path", { d: "M405 177q22-4 14 12-3 6-14 7", strokeWidth: "4" }),
+            React.createElement("path", { d: "M361 181h43", stroke: "#a0472d", strokeWidth: "4" }),
+            React.createElement("path", { className: "steam", d: "M376 159c-13-14 13-14 0-30m14 30c-11-12 10-18 1-27", stroke: "#ab9477" }),
+            React.createElement("path", { d: "M367 98v14m-7-7h14m10-20v7m-4-3h8", stroke: "#a95b38" }))));
+}
+function Evening({ state, dialog, showAssistant }) {
+    const { drafts, tasks, progress, schedules, connection } = state;
+    const updates = tasks.filter(t => t.unread);
+    const task = updates[0] || tasks.find(active);
+    const reminder = schedules.find(row => row.status === 'active');
+    let headline = '我在呢。', text = '', action, run;
+    if (connection !== 'ready') {
+        headline = connection === 'offline' ? '连接断开了。' : '正在连接…';
+        text = '连上后会自动更新。';
+    }
+    else if (drafts.length) {
+        headline = '这件事，要记下来吗？';
+        text = drafts[0].alias;
+        action = '核对备忘';
+        run = () => dialog({ kind: 'topics', draftId: drafts[0].id });
+    }
+    else if (updates.length) {
+        headline = updates.length > 1 ? `${updates.length} 条任务更新` : task.state === 'completed' ? '你等的结果到了。' : `任务${states[task.state] || '有更新'}。`;
+        text = task.label;
+        action = '看看结果';
+        run = () => dialog(updates.length > 1 ? { kind: 'tasks', filter: 'unread' } : { kind: 'detail', id: task.id });
+    }
+    else if (task || progress) {
+        headline = '我还在忙这件事。';
+        text = task?.label || '';
+        if (task) {
+            action = '看看进展';
+            run = () => dialog({ kind: 'detail', id: task.id });
+        }
+    }
+    return React.createElement("section", { className: "pa-evening" },
+        React.createElement("div", { className: "pa-rest-content" },
+            React.createElement("button", { className: "pa-scene", "aria-label": "\u67E5\u770B\u52A9\u624B\u72B6\u6001", onClick: showAssistant },
+                React.createElement(DeskScene, null)),
+            React.createElement("h1", null, headline),
+            text && React.createElement("p", null, text),
+            action && React.createElement("button", { className: "pa-next", onClick: run },
+                action,
+                "\u3000\u2192"),
+            reminder && connection === 'ready' && React.createElement("button", { className: "pa-reminder", onClick: () => dialog(agendaView) },
+                formatScheduleTime(reminder),
+                " \u00B7 ",
+                reminder.title)));
+}
+function AgendaItem({ open, activeId }) {
+    return React.createElement(SpaceButton, { icon: "clock", current: activeId === "agenda", label: "\u63D0\u9192\u4E00\u89C8", end: "next", onClick: () => open('agenda', '提醒一览', 'drawer') });
+}
+const agendaView = { kind: 'space-extension', extensionId: 'agenda', title: '提醒一览', layout: 'drawer' };
+function AgendaPage({ usePersonal, onClose, request, notify }) {
+    const rows = usePersonal(s => s.schedules);
+    return React.createElement("section", { className: "pa-agenda" },
+        React.createElement("h2", null, "\u6211\u7684\u63D0\u9192"),
+        !rows.length && React.createElement("p", null, "\u8FD8\u6CA1\u6709\u63D0\u9192\u3002\u8BD5\u7740\u5728\u5BF9\u8BDD\u91CC\u8BF4\u300C\u660E\u65E9\u4E5D\u70B9\u63D0\u9192\u6211\u53D6\u5FEB\u9012\u300D\u3002"),
+        React.createElement(ScheduleSection, { schedules: rows, request: request, notify: notify }),
+        React.createElement("button", { className: "pa-next", onClick: onClose }, "\u8FD4\u56DE"));
+}
+function AssistantJournal({ state, mood, label, dialog }) {
+    const [tab, select] = useState('动态');
+    const groups = new Map();
+    const today = new Date(), yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    for (const task of [...state.tasks].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))) {
+        const date = new Date(task.updatedAt);
+        const day = date.toDateString() === today.toDateString() ? '今天' :
+            date.toDateString() === yesterday.toDateString() ? '昨天' : date.toLocaleDateString('zh-CN');
+        if (!groups.has(day))
+            groups.set(day, []);
+        groups.get(day).push(task);
+    }
+    return React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "pa-portrait" },
+            React.createElement(Terminal, { mood: mood, detail: true }),
+            React.createElement("strong", null, state.agentName),
+            React.createElement("span", { "data-connected": state.connection === 'ready' }, label === state.agentName ? '已连接' : label),
+            state.progress && React.createElement(LiveBusy, { activity: state.activity, progress: state.progress })),
+        React.createElement("div", { className: "pa-journal-tabs" }, ['动态', '记忆', '提醒'].map(name => React.createElement("button", { key: name, "aria-pressed": tab === name, onClick: () => select(name) }, name))),
+        React.createElement("div", { className: "pa-journal", key: tab },
+            tab === '动态' && React.createElement(React.Fragment, null,
+                !groups.size && React.createElement("p", null, "\u6682\u65F6\u6CA1\u6709\u4EFB\u52A1\u52A8\u6001\u3002"),
+                [...groups].map(([day, rows]) => React.createElement("details", { open: true, key: day },
+                    React.createElement("summary", null, day),
+                    rows.map(task => React.createElement("button", { key: task.id, onClick: () => dialog({ kind: 'detail', id: task.id }) },
+                        React.createElement("i", { "data-live": active(task) || task.unread || undefined },
+                            React.createElement(Icon, { name: active(task) ? 'clock' : task.state === 'completed' ? 'check' : 'tasks', size: 16 })),
+                        React.createElement("span", null,
+                            task.label,
+                            React.createElement("small", null,
+                                states[task.state],
+                                task.unread ? ' · 未读' : '')),
+                        React.createElement("time", null, new Date(task.updatedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }))))))),
+            tab === '记忆' && React.createElement(React.Fragment, null,
+                state.drafts.map(d => React.createElement("button", { key: d.id, onClick: () => dialog({ kind: 'topics', draftId: d.id }) },
+                    React.createElement(Icon, { name: "topics" }),
+                    React.createElement("span", null,
+                        d.alias,
+                        React.createElement("small", null, "\u5F85\u6838\u5BF9")))),
+                state.topicHints.map(t => React.createElement("button", { key: t.id, onClick: () => dialog({ kind: 'topics', focusTopic: t.id }) },
+                    React.createElement(Icon, { name: "topics" }),
+                    React.createElement("span", null,
+                        t.alias,
+                        React.createElement("small", null, t.summary)))),
+                !state.drafts.length && !state.topicHints.length && React.createElement("p", null, "\u8FD8\u6CA1\u6709\u8BB0\u4E0B\u7684\u4E8B\u3002")),
+            tab === '提醒' && React.createElement(React.Fragment, null,
+                !state.schedules.length && React.createElement("p", null, "\u6682\u65F6\u6CA1\u6709\u63D0\u9192\u3002"),
+                state.schedules.map(row => React.createElement("button", { key: row.id, onClick: () => dialog(agendaView) },
+                    React.createElement(Icon, { name: "clock" }),
+                    React.createElement("span", null,
+                        row.title,
+                        React.createElement("small", null, row.status === 'active' ? formatScheduleTime(row) : '已暂停'))))),
+            React.createElement("button", { className: "pa-all", onClick: () => dialog(tab === '提醒' ? agendaView : { kind: tab === '记忆' ? 'topics' : 'tasks' }) },
+                tab === '记忆' ? '管理记忆' : tab === '提醒' ? '提醒一览' : '查看任务',
+                React.createElement(Icon, { name: "next", size: 14 }))));
 }
 function Navigation(props) {
     const state = props.usePersonal(s => s);
-    const { mode, tasks, drafts, schedules, agentName, connection, dialog, error } = state;
+    const { mode, tasks, drafts, schedules, agentName, connection, dialog, error, dockOpen, activeDockTab, toasts } = state;
     const chat = mode === 'chat';
     const [mood, label] = consoleStatus(state);
     const unread = tasks.filter(t => t.unread).length;
-    const working = tasks.some(active) || schedules.some(s => s.status === 'active');
+    const runningCount = tasks.filter(active).length;
     const [reading, setReading] = useState(false);
     const [keyboard, setKeyboard] = useState(false);
     useEffect(() => {
@@ -339,56 +554,270 @@ function Navigation(props) {
             viewport?.removeEventListener('resize', measure);
         };
     }, [chat, state.main, Boolean(state.progress), connection]);
-    const open = kind => props.dialog({ kind });
-    const items = [
-        ['search', '搜索对话'],
-        ['tasks', '后台任务', unread],
-        ['topics', '话题备忘录', drafts.length],
-        ['work', '工作台'],
-        ['theme', '设置'],
-    ];
-    const choose = kind => kind === 'work' ? props.workbench() : open(kind);
-    const badge = (kind, count) => count ? React.createElement("b", null, count) :
-        kind === 'tasks' && working ? React.createElement("i", { className: "pa-dock-dot", "aria-hidden": "true" }) : null;
+    const [width, setWidth] = useState(window.innerWidth);
+    const [rightOpen, setRightOpen] = useState(false);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [wide, setWide] = useState(readSidebarWide);
+    const [widePref, setWidePref] = useState(readSidebarWide);
+    const overlay = width < 960 || dockOpen;
+    const rail = chat && width >= 960;
+    const paneDialog = Boolean(rail && dialog && !isModalDialog(dialog));
+    const leftWide = rail && wide && !dialog && !dockOpen;
+    const leftDrawer = chat && !dialog && width < 960 && drawerOpen;
+    const left = leftWide || leftDrawer;
+    const right = chat && !dockOpen && rightOpen && (width >= 1200 || (!dialog && !leftWide));
+    const selectedEntry = dialog?.kind === 'detail' ? 'tasks' : dialog?.kind ?? (dockOpen ? activeDockTab : 'chat');
+    const paneOpen = leftWide || paneDialog;
+    const flight = useRef(null);
+    const from = useRef(null);
+    const lastPane = useRef(wide ? 'left' : 'right');
+    const widePaused = useRef(false);
+    const avatar = expanded => document.querySelector(expanded ? '.pa-portrait .pa-terminal' : '.pa-home-nav .pa-brand .pa-terminal');
+    function saveWide(next) {
+        try {
+            localStorage.setItem(SIDEBAR_KEY, next ? 'wide' : 'rail');
+        }
+        catch { }
+        setWidePref(next);
+    }
+    function setWideChoice(next) {
+        props.remember();
+        setWide(next);
+        saveWide(next);
+        widePaused.current = false;
+        if (next) {
+            lastPane.current = 'left';
+            setDrawerOpen(false);
+            if (width < 1200)
+                setRightOpen(false);
+        }
+        props.restore();
+    }
+    function toggleRight() {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            from.current = avatar(right)?.getBoundingClientRect();
+        }
+        props.remember();
+        const next = !right;
+        setRightOpen(next);
+        if (next) {
+            lastPane.current = 'right';
+            setDrawerOpen(false);
+            if (width < 1200 && wide) {
+                setWide(false);
+                widePaused.current = true;
+            }
+        }
+        else if (widePaused.current) {
+            widePaused.current = false;
+            if (widePref)
+                setWide(true);
+        }
+        props.restore();
+    }
+    function toggleDrawer() {
+        props.remember();
+        const next = !drawerOpen;
+        setDrawerOpen(next);
+        if (next) {
+            lastPane.current = 'left';
+            setRightOpen(false);
+        }
+        props.restore();
+    }
+    useEffect(() => {
+        const resize = () => setWidth(window.innerWidth);
+        window.addEventListener('resize', resize);
+        return () => window.removeEventListener('resize', resize);
+    }, []);
+    useEffect(() => {
+        if (!chat) {
+            setDrawerOpen(false);
+            setRightOpen(false);
+        }
+    }, [chat]);
+    useEffect(() => {
+        if (dialog || dockOpen)
+            setDrawerOpen(false);
+    }, [dialog, dockOpen]);
+    useEffect(() => {
+        if (!overlay)
+            setDrawerOpen(false);
+    }, [overlay]);
+    useEffect(() => {
+        if (width < 1200 && leftWide && right) {
+            if (lastPane.current === 'right') {
+                setWide(false);
+                widePaused.current = true;
+            }
+            else
+                setRightOpen(false);
+        }
+        if (width >= 1200 && widePaused.current) {
+            widePaused.current = false;
+            if (widePref)
+                setWide(true);
+        }
+    }, [width, leftWide, right]);
+    React.useLayoutEffect(() => {
+        const root = document.documentElement;
+        if (rail)
+            root.setAttribute('data-pa-left', leftWide ? 'wide' : 'rail');
+        else
+            root.removeAttribute('data-pa-left');
+        root.toggleAttribute('data-pa-right', Boolean(right && !overlay));
+        return () => { root.removeAttribute('data-pa-left'); root.removeAttribute('data-pa-right'); };
+    }, [rail, leftWide, right, overlay]);
+    React.useLayoutEffect(() => {
+        const origin = from.current;
+        from.current = null;
+        const target = avatar(right);
+        const layer = flight.current;
+        if (!origin?.width || !target || !layer)
+            return;
+        const dest = target.getBoundingClientRect();
+        if (!dest.width)
+            return;
+        const frame = box => ({ transform: 'translate(' + box.left + 'px,' + box.top + 'px) scale(' + box.width / 100 + ')' });
+        layer.hidden = false;
+        target.style.visibility = 'hidden';
+        const motion = layer.animate([frame(origin), frame(dest)], { duration: 300, easing: 'cubic-bezier(.22,.74,.24,1)' });
+        const finish = () => { layer.hidden = true; target.style.removeProperty('visibility'); };
+        motion.onfinish = finish;
+        return () => { motion.cancel(); finish(); };
+    }, [right, chat]);
+    useEffect(() => {
+        if (!left && !right)
+            return;
+        const escape = e => {
+            if (e.key !== 'Escape' || e.isComposing)
+                return;
+            if (lastPane.current === 'right' && right)
+                return toggleRight();
+            if (leftWide)
+                return setWideChoice(false);
+            if (leftDrawer)
+                return setDrawerOpen(false);
+            if (right)
+                toggleRight();
+        };
+        document.addEventListener('keydown', escape);
+        return () => document.removeEventListener('keydown', escape);
+    }, [left, right, leftWide, leftDrawer, wide, width]);
+    const open = kind => props.dialog(dialog?.kind === kind ? null : { kind });
+    const pick = action => () => {
+        if (leftDrawer)
+            setDrawerOpen(false);
+        action();
+    };
+    const closeLibrary = () => {
+        if (!leftWide && !leftDrawer && !paneDialog)
+            return;
+        props.remember();
+        if (leftDrawer)
+            setDrawerOpen(false);
+        if (paneDialog)
+            props.dialog(null);
+        if (wide)
+            setWide(false);
+        props.restore();
+    };
+    const collapseSidebar = () => {
+        props.remember();
+        if (leftDrawer)
+            setDrawerOpen(false);
+        if (paneDialog)
+            props.dialog(null);
+        if (wide)
+            setWide(false);
+        widePaused.current = false;
+        if (widePref)
+            saveWide(false);
+        props.restore();
+    };
+    const expandSidebar = () => {
+        if (dockOpen)
+            props.toggleDockTab(activeDockTab || 'files');
+        setWideChoice(true);
+    };
+    const [blankMain, setBlankMain] = useState(null);
+    useEffect(() => {
+        if (!state.main || !chat || !state.welcome)
+            return;
+        return props.watchBlank(state.main, blank => setBlankMain(blank ? state.main : null));
+    }, [state.main, chat, state.welcome, props.watchBlank]);
+    const welcome = blankMain && blankMain === state.main && state.welcome && chat && !dockOpen && !error;
+    const [hidden, hide] = useState('');
+    const noticeId = tasks.filter(t => t.unread).map(t => t.id + ':' + t.attempt).join(',');
     return (React.createElement(React.Fragment, null,
         React.createElement("style", null, stylesheet),
-        React.createElement("nav", { className: "personal-nav", "aria-label": "\u4E2A\u4EBA\u52A9\u624B" }, chat ? React.createElement(React.Fragment, null,
-            React.createElement("div", { className: "pa-rail" },
-                React.createElement(Control, { name: "menu", label: "\u5C55\u5F00\u83DC\u5355", onClick: () => open('menu') }, (unread > 0 || drafts.length > 0 || working) && React.createElement("i", { className: "pa-dock-dot", "aria-hidden": "true" })),
-                items.map(([kind, title, count]) => (React.createElement(Control, { key: kind, name: kind, label: title, active: dialog?.kind === kind || kind === 'tasks' && dialog?.kind === 'detail', onClick: () => choose(kind) }, badge(kind, count))))),
-            React.createElement("div", { className: "pa-identity", "data-reading": reading || undefined, "data-keyboard": keyboard || undefined },
-                React.createElement("button", { type: "button", className: "pa-brand", "aria-label": "\u52A9\u624B\u72B6\u6001", title: label, onClick: () => open('status') },
-                    React.createElement(Terminal, { mood: mood }),
-                    React.createElement("span", { className: "pa-presence", role: "status", "data-ready": connection === 'ready' }, label)))) : (React.createElement("button", { className: "pa-brand", type: "button", "aria-label": "\u4E2A\u4EBA\u5BF9\u8BDD", onClick: props.home },
-            React.createElement(Icon, { name: "back" }),
-            "\u8FD4\u56DE\u4E2A\u4EBA\u5BF9\u8BDD"))),
+        chat && React.createElement("div", { hidden: true, ref: flight, className: "pa-flight", "aria-hidden": "true" },
+            React.createElement(Terminal, { mood: mood })),
+        chat && React.createElement("nav", { className: "personal-nav pa-home-nav", "aria-label": "\u4E2A\u4EBA\u52A9\u624B" },
+            !dialog && !rail && React.createElement("button", { className: "pa-space-trigger", type: "button", "aria-label": "\u6211\u7684\u7A7A\u95F4", "aria-controls": "pa-library", "aria-expanded": leftDrawer, onClick: toggleDrawer },
+                React.createElement(Icon, { name: "menu", size: 19 }),
+                React.createElement("span", null, "\u6211\u7684\u7A7A\u95F4"),
+                (unread > 0 || drafts.length > 0) && React.createElement("i", { className: "pa-space-dot", "aria-hidden": "true" })),
+            welcome && React.createElement(Evening, { state: state, dialog: props.dialog, showAssistant: toggleRight }),
+            React.createElement("div", { className: "pa-identity", "data-expanded": right || undefined, "data-reading": reading || undefined, "data-keyboard": keyboard || undefined },
+                React.createElement("button", { type: "button", className: "pa-brand", "aria-label": "\u52A9\u624B\u72B6\u6001", title: label, "aria-expanded": right, onClick: toggleRight },
+                    welcome ? React.createElement("span", { className: "pa-wordmark" }, agentName) : React.createElement(Terminal, { mood: mood }),
+                    React.createElement("span", { className: "pa-presence", role: "status", "data-ready": connection === 'ready', "data-busy": Boolean(state.progress) || undefined }, label))),
+            !dialog && !welcome && unread > 0 && hidden !== noticeId && (React.createElement("div", { className: "pa-glance" },
+                React.createElement("button", { type: "button", className: "pa-glance-open", onClick: () => props.dialog(unread > 1 ? { kind: 'tasks' } : { kind: 'detail', id: tasks.find(task => task.unread)?.id }) },
+                    React.createElement("span", { className: "pa-glance-mark", "aria-hidden": "true" }),
+                    React.createElement("span", { className: "pa-glance-copy" },
+                        React.createElement("small", null, "\u4EFB\u52A1\u6709\u66F4\u65B0"),
+                        React.createElement("strong", null, unread > 1 ? `${unread} 条任务更新` : tasks.find(task => task.unread)?.label ?? '有一件事已经完成')),
+                    React.createElement("span", { className: "pa-glance-link" },
+                        "\u770B\u770B ",
+                        React.createElement(Icon, { name: "next", size: 14 }))),
+                React.createElement(Control, { name: "close", label: "\u7A0D\u540E\u67E5\u770B", onClick: () => hide(noticeId) })))),
+        overlay && (leftDrawer || right) && React.createElement("div", { className: "pa-side-mask", onClick: () => leftDrawer ? setDrawerOpen(false) : toggleRight() }),
+        (rail || leftDrawer) && React.createElement("aside", { id: "pa-library", className: "pa-side pa-library", "data-rail": rail && !leftWide ? 'true' : undefined, "data-overlay": leftDrawer || undefined, "aria-label": "\u6211\u7684\u7A7A\u95F4" },
+            React.createElement("header", null, leftWide || leftDrawer
+                ? React.createElement(React.Fragment, null,
+                    React.createElement("span", { className: "pa-space-title" }, "\u6211\u7684\u7A7A\u95F4"),
+                    leftDrawer
+                        ? React.createElement(Control, { name: "close", label: "\u5173\u95ED", onClick: () => setDrawerOpen(false) })
+                        : React.createElement("button", { type: "button", className: "pa-space-toggle", "aria-label": "\u6536\u8D77\u4FA7\u680F", title: "\u6536\u8D77\u4FA7\u680F", "aria-expanded": true, onClick: collapseSidebar },
+                            React.createElement(Icon, { name: "panelClose", size: 18 })))
+                : paneDialog
+                    ? React.createElement("button", { type: "button", className: "pa-space-toggle", "aria-label": "\u6536\u8D77\u4FA7\u680F", title: "\u6536\u8D77\u4FA7\u680F", "aria-expanded": true, onClick: collapseSidebar },
+                        React.createElement(Icon, { name: "panelClose", size: 18 }))
+                    : React.createElement("button", { type: "button", className: "pa-space-toggle", "aria-label": "\u5C55\u5F00\u4FA7\u680F", title: "\u5C55\u5F00\u4FA7\u680F", "aria-expanded": false, onClick: expandSidebar },
+                        React.createElement(Icon, { name: "panelOpen", size: 19 }))),
+            React.createElement(SpaceButton, { icon: "chat", current: selectedEntry === "chat", label: "\u4E3B\u5BF9\u8BDD", onClick: closeLibrary }),
+            React.createElement(SpaceButton, { icon: "search", current: selectedEntry === "search", label: "\u641C\u7D22\u5BF9\u8BDD", shortcut: "Ctrl \u21E7 F", onClick: pick(() => open('search')) }),
+            React.createElement("hr", { className: "pa-space-sep", "aria-hidden": "true" }),
+            React.createElement(SpaceButton, { icon: "topics", current: selectedEntry === "topics", label: "\u8BB0\u4F4F\u7684\u4E8B", note: drafts.length > 0 ? drafts.length + ' 待核对' : undefined, count: drafts.length, onClick: pick(() => open('topics')) }),
+            React.createElement(SpaceButton, { icon: "tasks", current: selectedEntry === "tasks", label: "\u4EFB\u52A1", note: unread ? unread + ' 未读' : runningCount ? runningCount + ' 进行中' : undefined, count: unread || runningCount, onClick: pick(() => open('tasks')) }),
+            React.createElement("div", { className: "pa-space-extensions" }, props.renderSlot('personal-agent.space.item', {
+                activeId: dialog?.extensionId,
+                open: (id, title, layout = 'page') => {
+                    if (leftDrawer)
+                        setDrawerOpen(false);
+                    props.dialog({ kind: 'space-extension', extensionId: id, title, layout });
+                },
+            })),
+            React.createElement("div", { className: "pa-space-tools" },
+                React.createElement("div", { className: "pa-space-group-title" }, "\u4E13\u4E1A\u5DE5\u5177"),
+                React.createElement(SpaceButton, { icon: "files", current: selectedEntry === "files", label: "\u5DE5\u4F5C\u533A\u6587\u4EF6", onClick: pick(() => props.toggleDockTab('files')) }),
+                React.createElement(SpaceButton, { icon: "terminal", current: selectedEntry === "terminal", label: "\u4EA4\u4E92\u7EC8\u7AEF", onClick: pick(() => props.toggleDockTab('terminal')) })),
+            React.createElement("footer", null,
+                React.createElement(SpaceButton, { icon: "work", label: "\u5DE5\u4F5C\u533A", onClick: pick(props.workbench) }),
+                React.createElement("hr", { className: "pa-space-sep", "aria-hidden": "true" }),
+                React.createElement(SpaceButton, { icon: "theme", current: selectedEntry === "theme", label: "\u8BBE\u7F6E", onClick: pick(() => open('theme')) }))),
+        right && React.createElement("aside", { className: "pa-side pa-status pa-assistant", "data-overlay": overlay || undefined, "aria-label": "\u52A9\u624B\u7A7A\u95F4" },
+            React.createElement("header", null,
+                React.createElement(Control, { name: "theme", label: "\u8BBE\u7F6E", onClick: () => open('theme') }),
+                React.createElement(Control, { name: "close", label: "\u5173\u95ED", onClick: toggleRight })),
+            React.createElement(AssistantJournal, { state: state, mood: mood, label: label, dialog: props.dialog })),
         error && React.createElement("button", { className: "pa-error", role: "alert", onClick: props.home }, error),
-        chat && dialog && (React.createElement(Panel, { ...props, key: dialog.id ?? dialog.kind, view: dialog, tasks: tasks },
-            dialog.kind === 'menu' && items.map(([kind, title, count]) => (React.createElement("button", { key: kind, className: "pa-menu-item", onClick: () => choose(kind) },
-                React.createElement(Icon, { name: kind }),
-                kind === 'tasks' ? '后台任务与提醒' : title,
-                badge(kind, count)))),
-            dialog.kind === 'status' && (React.createElement("div", { className: "pa-status" },
-                React.createElement(Terminal, { mood: mood, detail: true }),
-                React.createElement("strong", null, agentName),
-                state.progress ? React.createElement(LiveBusy, { activity: state.activity, progress: state.progress }) : React.createElement("p", null, label === agentName ? '在线' : label),
-                React.createElement("button", { className: "pa-menu-item", onClick: () => open('tasks') },
-                    React.createElement(Icon, { name: "tasks" }),
-                    "\u4EFB\u52A1\u4E0E\u63D0\u9192",
-                    React.createElement("small", null,
-                        tasks.filter(active).length,
-                        " \u8FDB\u884C\u4E2D \u00B7 ",
-                        unread,
-                        " \u672A\u8BFB")),
-                React.createElement("button", { className: "pa-menu-item", onClick: () => open('topics') },
-                    React.createElement(Icon, { name: "topics" }),
-                    "\u8BDD\u9898\u5907\u5FD8\u5F55",
-                    React.createElement("small", null,
-                        drafts.length,
-                        " \u5F85\u786E\u8BA4")),
-                React.createElement("button", { className: "pa-menu-item", onClick: () => open('theme') },
-                    React.createElement(Icon, { name: "theme" }),
-                    "\u8BBE\u7F6E")))))));
+        (!chat || !dialog) && React.createElement(ToastStack, { toasts: toasts, dismissToast: props.dismissToast }),
+        chat && dialog && (React.createElement(Panel, { ...props, toasts: toasts, key: dialog.id ?? dialog.kind, view: dialog, tasks: tasks }, dialog.kind === 'space-extension' && props.renderSlot('personal-agent.space.page', {
+            onClose: () => props.dialog(null),
+        }, { entryKey: dialog.extensionId })))));
 }
 function InlineTasks({ usePersonal, useChat, turn, dialog, sessionId, toggleTurnFold }) {
     const turnInfoJson = useChat(chat => {
@@ -416,9 +845,10 @@ function InlineTasks({ usePersonal, useChat, turn, dialog, sessionId, toggleTurn
         }
         return JSON.stringify({ recalledNodes, lastTurn, nextStart });
     });
-    const { recalledNodes: recalled, lastTurn, nextStart } = React.useMemo(() => JSON.parse(turnInfoJson), [turnInfoJson]);
-    const blocks = turn.data.get('turn-tail')?.closing?.blocks;
-    const fullText = React.useMemo(() => (blocks ?? []).filter(b => b.kind === 'text').map(b => b.text).join('').trim(), [blocks]);
+    const { recalledNodes: recalled, lastTurn, nextStart } = useMemo(() => JSON.parse(turnInfoJson), [turnInfoJson]);
+    const closing = turn.data.get('turn-tail')?.closing;
+    const blocks = closing?.blocks;
+    const fullText = useMemo(() => (blocks ?? []).filter(b => b.kind === 'text').map(b => b.text).join('').trim(), [blocks]);
     const anchorRef = useRef(null);
     const { tasks, drafts, unfoldedTurns, main, mode } = usePersonal(s => s);
     const isHistoricalLong = fullText.length >= 680 && turn.turn < lastTurn - 1;
@@ -431,8 +861,6 @@ function InlineTasks({ usePersonal, useChat, turn, dialog, sessionId, toggleTurn
         const flowRoot = tailEl.closest('[data-chat-flow]');
         if (!flowRoot)
             return;
-        const responses = [...flowRoot.querySelectorAll('[data-chat-group-part="response"]')];
-        // Walk backwards from tailEl's flow item to find this turn's response block
         let cursor = tailEl.closest('[data-chat-flow-kind]')?.previousElementSibling;
         let targetResp = null;
         while (cursor) {
@@ -445,7 +873,6 @@ function InlineTasks({ usePersonal, useChat, turn, dialog, sessionId, toggleTurn
                 targetResp = candidate;
             cursor = cursor.previousElementSibling;
         }
-        void responses;
         if (!targetResp)
             return;
         if (shouldFold)
@@ -470,30 +897,30 @@ function InlineTasks({ usePersonal, useChat, turn, dialog, sessionId, toggleTurn
     return (React.createElement(React.Fragment, null,
         React.createElement("span", { ref: anchorRef, className: "pa-tail-probe", "aria-hidden": "true" }),
         isHistoricalLong && (React.createElement("button", { type: "button", className: "pa-fold-toggle", onClick: () => toggleTurnFold(turn.turn, !isUnfolded) },
-            React.createElement(Icon, { name: isUnfolded ? 'fold' : 'unfold' }),
+            React.createElement(Icon, { name: isUnfolded ? 'fold' : 'unfold', size: 14 }),
             React.createElement("span", null, isUnfolded ? '收起长文' : '展开全文 · 约 ' + Math.round(fullText.length / 10) * 10 + ' 字'))),
         drafts.filter(d => d.turn === turn.turn).map(d => (React.createElement("button", { key: d.id, className: "pa-recall pa-recall-draft", onClick: () => dialog({ kind: 'topics', draftId: d.id }) },
-            React.createElement(Icon, { name: "topics" }),
-            "\u6838\u5BF9\u8349\u7A3F \u00B7 ",
-            d.alias))),
+            React.createElement(Icon, { name: "topics", size: 15 }),
+            React.createElement("span", null,
+                "\u6838\u5BF9\u8349\u7A3F \u00B7 ",
+                d.alias)))),
         recalled.length > 0 && (React.createElement("button", { className: "pa-recall", onClick: () => dialog({ kind: 'topics', recalled }) },
-            React.createElement(Icon, { name: "topics" }),
+            React.createElement(Icon, { name: "topics", size: 15 }),
             React.createElement("span", null,
                 "\u5DF2\u63A5\u7EED",
                 recalled.every(t => t.title) ? ' · ' + recalled.map(t => t.title).join('、') : recalled.length + ' 个话题'))),
-        fullText.length > 0 && (React.createElement("button", { className: "pa-save", title: "\u5B58\u4E3A\u8BDD\u9898", "aria-label": "\u5B58\u4E3A\u8BDD\u9898", onClick: capture },
-            React.createElement(Icon, { name: "topics" }))),
+        fullText.length > 0 && (React.createElement("button", { className: "pa-save pa-msg-action", title: "\u5B58\u4E3A\u8BDD\u9898", "aria-label": "\u5B58\u4E3A\u8BDD\u9898", onClick: capture },
+            React.createElement(Icon, { name: "topics", size: 15 }))),
         tasks.filter(t => t.originTurn === turn.turn).map(t => (React.createElement("button", { key: t.id, className: "pa-inline", "data-state": t.state, onClick: () => dialog({ kind: 'detail', id: t.id }) },
             React.createElement("span", { className: "pa-inline-badge" },
-                React.createElement(Icon, { name: t.state === 'completed' ? 'check' : 'tasks' })),
+                React.createElement(Icon, { name: t.state === 'completed' ? 'check' : t.state === 'failed' ? 'close' : 'tasks', size: 16 })),
             React.createElement("span", { className: "pa-inline-main" },
                 React.createElement("span", { className: "pa-inline-row" },
                     React.createElement("strong", null, t.label),
-                    React.createElement("small", null,
-                        states[t.state],
+                    React.createElement(StatusPill, { state: t.state },
                         React.createElement(Duration, { task: t }))),
                 t.preview && React.createElement("span", { className: "pa-inline-preview" }, t.preview)),
-            React.createElement(Icon, { name: "next" })))),
+            React.createElement(Icon, { name: "next", size: 16 })))),
         nextChapter && (React.createElement("div", { className: "pa-chapter", "aria-hidden": "true" },
             React.createElement("span", null, nextChapter)))));
 }
@@ -531,9 +958,8 @@ function LiveBusy({ activity, progress }) {
         parts.push(seconds < 60 ? seconds + ' 秒' : Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒');
     return (React.createElement("span", { role: "status", className: "pa-busy" },
         React.createElement("i", { className: "pa-busy-dot", "aria-hidden": "true" }),
-        React.createElement("span", null,
-            label,
-            parts.length ? ' · ' + parts.join(' · ') : '')));
+        React.createElement("span", { className: "pa-shimmer-text" }, label),
+        parts.length > 0 && React.createElement("span", { className: "pa-busy-meta" }, ' · ' + parts.join(' · '))));
 }
 function Attach({ usePersonal, useSession }) {
     const activity = usePersonal(s => s.activity);
@@ -543,66 +969,34 @@ function Attach({ usePersonal, useSession }) {
     if (!chat)
         return null;
     return (React.createElement(React.Fragment, null,
-        React.createElement("button", { className: "pa-control pa-attach", "aria-label": "\u6DFB\u52A0\u9644\u4EF6", type: "button", onClick: e => e.currentTarget.closest('[data-composer-card]')?.querySelector('input[type=file]')?.click() },
-            React.createElement(Icon, { name: "attach" })),
+        React.createElement("button", { className: "pa-control pa-attach", "aria-label": "\u6DFB\u52A0\u9644\u4EF6", title: "\u6DFB\u52A0\u56FE\u7247\u6216\u6587\u4EF6", type: "button", onClick: e => e.currentTarget.closest('[data-composer-card]')?.querySelector('input[type=file]')?.click() },
+            React.createElement(Icon, { name: "attach", size: 18 })),
         running && React.createElement(LiveBusy, { activity: activity, progress: progress })));
-}
-function Notice({ usePersonal, useSession, dialog, resume, sessionId }) {
-    const { tasks, topicHints, schedules, main, mode } = usePersonal(s => s);
-    const running = useSession(s => s.running);
-    const [hidden, setHidden] = useState('');
-    const [hideAmbient, setHideAmbient] = useState(false);
-    if (main !== sessionId || mode !== 'chat')
-        return null;
-    const unread = tasks.filter(t => t.unread);
-    const t = unread[0];
-    if (t && hidden !== t.id) {
-        return (React.createElement("div", { className: "pa-notice", role: "status" },
-            React.createElement("button", { onClick: () => dialog(unread.length > 1 ? { kind: 'tasks' } : { kind: 'detail', id: t.id }) },
-                React.createElement(Icon, { name: t.state === 'completed' ? 'check' : 'tasks' }),
-                React.createElement("span", null, unread.length > 1 ? unread.length + ' 条任务更新' : t.label + ' · ' + states[t.state]),
-                React.createElement("strong", null, "\u67E5\u770B")),
-            React.createElement(Control, { name: "close", label: "\u7A0D\u540E\u67E5\u770B", onClick: () => setHidden(t.id) })));
-    }
-    if (running || hideAmbient)
-        return null;
-    const activeSchedules = (schedules ?? []).filter(s => s.status === 'active');
-    const topHint = (topicHints ?? [])[0];
-    const nextSched = activeSchedules[0];
-    if (!topHint && !nextSched)
-        return null;
-    return (React.createElement("div", { className: "pa-ambient" },
-        topHint && (React.createElement("button", { type: "button", className: "pa-ambient-chip", onClick: () => resume(topHint.alias) },
-            React.createElement(Icon, { name: "topics" }),
-            React.createElement("span", null,
-                "\u63A5\u7740\u804A \u00B7 ",
-                topHint.alias,
-                topHint.summary ? '（' + topHint.summary.slice(0, 18) + (topHint.summary.length > 18 ? '…' : '') + '）' : ''))),
-        nextSched && (React.createElement("button", { type: "button", className: "pa-ambient-chip", onClick: () => dialog({ kind: 'tasks' }) },
-            React.createElement(Icon, { name: "clock" }),
-            React.createElement("span", null,
-                formatScheduleTime(nextSched),
-                " \u00B7 ",
-                nextSched.title))),
-        React.createElement("button", { type: "button", className: "pa-ambient-close", "aria-label": "\u6536\u8D77\u5FEB\u6377\u63D0\u793A", title: "\u6536\u8D77", onClick: () => setHideAmbient(true) },
-            React.createElement(Icon, { name: "close" }))));
 }
 function matchesQuery(query, ...fields) {
     const norm = value => (value ?? '').normalize('NFKC').toLowerCase();
     return !query.trim() || norm(fields.join('\n')).includes(norm(query.trim()));
 }
-function ScheduleSection({ schedules, request }) {
+function ScheduleSection({ schedules, request, notify }) {
     const [busyId, setBusyId] = useState('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState('');
     if (!schedules?.length)
         return null;
     async function act(row, action, extra = {}) {
         setBusyId(row.id);
         try {
             await request({ action, id: row.id, expectedUpdatedAt: row.updatedAt, ...extra });
+            if (action === 'schedule-delete')
+                notify?.('已取消提醒');
+            else
+                notify?.(extra.resume ? '提醒已恢复' : '提醒已暂停');
         }
-        catch { }
+        catch {
+            notify?.('操作未生效，请重试', 'error');
+        }
         finally {
             setBusyId('');
+            setConfirmDeleteId('');
         }
     }
     return (React.createElement("section", { className: "pa-schedule-section" },
@@ -610,50 +1004,303 @@ function ScheduleSection({ schedules, request }) {
         schedules.map(row => {
             const paused = row.status !== 'active';
             const locked = busyId === row.id;
+            const confirming = confirmDeleteId === row.id;
             return (React.createElement("div", { className: "pa-schedule-card", key: row.id, "data-paused": paused || undefined },
                 React.createElement("div", { className: "pa-schedule-head" },
-                    React.createElement(Icon, { name: "clock" }),
+                    React.createElement("span", { className: "pa-schedule-icon" },
+                        React.createElement(Icon, { name: "clock", size: 16 })),
                     React.createElement("div", { className: "pa-schedule-meta" },
                         React.createElement("strong", null, row.title),
                         React.createElement("small", null, paused ? '已暂停' : formatScheduleTime(row)))),
-                React.createElement("div", { className: "pa-schedule-actions" },
+                React.createElement("div", { className: "pa-schedule-actions" }, confirming ? (React.createElement(React.Fragment, null,
+                    React.createElement("button", { type: "button", className: "pa-danger-btn", disabled: locked, onClick: () => act(row, 'schedule-delete') }, "\u786E\u8BA4\u53D6\u6D88"),
+                    React.createElement("button", { type: "button", disabled: locked, onClick: () => setConfirmDeleteId('') }, "\u4FDD\u7559"))) : (React.createElement(React.Fragment, null,
                     React.createElement("button", { type: "button", disabled: locked, onClick: () => act(row, 'schedule-toggle', { resume: paused }) }, paused ? '恢复' : '暂停'),
-                    React.createElement("button", { type: "button", disabled: locked, onClick: () => act(row, 'schedule-delete') }, "\u53D6\u6D88\u63D0\u9192"))));
+                    React.createElement("button", { type: "button", className: "pa-quiet-danger", disabled: locked, onClick: () => setConfirmDeleteId(row.id) }, "\u53D6\u6D88\u63D0\u9192"))))));
         })));
 }
-function TaskList({ tasks, dialog, view, usePersonal, request }) {
-    const schedules = usePersonal(s => s.schedules);
+function TaskList({ tasks, dialog, view, usePersonal, request, notify }) {
     const [query, setQuery] = useState(view.query ?? '');
     const [filter, setFilter] = useState(view.filter ?? 'all');
     const items = tasks.filter(task => matchesQuery(query, task.label) &&
         (filter === 'all' || (filter === 'active' ? active(task) : task.unread)))
         .sort((a, b) => Number(active(b)) - Number(active(a)) || Number(b.unread) - Number(a.unread));
-    return (React.createElement(React.Fragment, null,
-        React.createElement(ScheduleSection, { schedules: schedules, request: request }),
-        schedules?.length > 0 && React.createElement("div", { className: "pa-section-label" }, "\u540E\u53F0\u59D4\u6258\u8BB0\u5F55"),
-        !tasks.length ? (React.createElement("p", null, "\u8FD8\u6CA1\u6709\u540E\u53F0\u4EFB\u52A1\u3002\u8BD5\u8BD5\u8BF4\u300C\u5E2E\u6211\u5728\u540E\u53F0\u6574\u7406\u4E00\u4EFD\u8D44\u6599\u300D\u3002")) : (React.createElement(React.Fragment, null,
-            (tasks.length >= 5 || query) && (React.createElement("input", { type: "search", className: "pa-search", "aria-label": "\u641C\u7D22\u4EFB\u52A1", placeholder: "\u641C\u7D22\u4EFB\u52A1\u540D\u79F0", value: query, onChange: e => setQuery(e.target.value) })),
-            (tasks.length >= 3 || filter !== 'all') && (React.createElement("div", { className: "pa-filter" }, Object.entries({ all: '全部', active: '进行中', unread: '未读' }).map(([key, label]) => (React.createElement("button", { key: key, "aria-pressed": filter === key, onClick: () => setFilter(key) }, label))))),
-            !items.length && React.createElement("p", null, query ? '没找到匹配的任务。' : filter === 'unread' ? '没有未读更新。' : '目前没有进行中的任务。'),
-            items.map(t => (React.createElement("button", { className: "pa-item", key: t.id, onClick: () => dialog({ kind: 'detail', id: t.id, query, filter }) },
-                React.createElement("span", null,
+    return (React.createElement(React.Fragment, null, !tasks.length ? (React.createElement("div", { className: "pa-empty" },
+        React.createElement(Icon, { name: "tasks", size: 26 }),
+        React.createElement("p", null, "\u8FD8\u6CA1\u6709\u540E\u53F0\u4EFB\u52A1\u3002\u8BD5\u8BD5\u5728\u5BF9\u8BDD\u91CC\u8BF4\u300C\u5E2E\u6211\u5728\u540E\u53F0\u6574\u7406\u4E00\u4EFD\u8D44\u6599\u300D\u3002"))) : (React.createElement(React.Fragment, null,
+        (tasks.length >= 5 || query) && (React.createElement("input", { type: "search", className: "pa-search", "aria-label": "\u641C\u7D22\u4EFB\u52A1", placeholder: "\u641C\u7D22\u4EFB\u52A1\u540D\u79F0\u2026", value: query, onChange: e => setQuery(e.target.value) })),
+        (tasks.length >= 3 || filter !== 'all') && (React.createElement("div", { className: "pa-segmented", role: "group", "aria-label": "\u4EFB\u52A1\u7B5B\u9009" }, Object.entries({ all: '全部', active: '进行中', unread: '未读' }).map(([key, label]) => (React.createElement("button", { key: key, type: "button", "aria-pressed": filter === key, onClick: () => setFilter(key) }, label))))),
+        !items.length && React.createElement("p", { className: "pa-empty-hint" }, query ? '没找到匹配的任务。' : filter === 'unread' ? '没有未读更新。' : '目前没有进行中的任务。'),
+        React.createElement("div", { className: "pa-card-list" }, items.map(t => (React.createElement("button", { className: "pa-item pa-task-card", "data-state": t.state, key: t.id, onClick: () => dialog({ kind: 'detail', id: t.id, query, filter }) },
+            React.createElement("div", { className: "pa-task-card-top" },
+                React.createElement("span", { className: "pa-task-title" },
                     t.unread && React.createElement("i", { "aria-label": "\u672A\u8BFB" }),
                     t.label),
-                t.preview && React.createElement("div", { className: "pa-item-preview" }, t.preview),
-                React.createElement("small", null,
-                    states[t.state],
-                    " \u00B7 ",
-                    new Date(t.updatedAt).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })))))))));
+                React.createElement(StatusPill, { state: t.state })),
+            t.preview && React.createElement("div", { className: "pa-item-preview" }, t.preview),
+            React.createElement("small", null,
+                states[t.state],
+                " \u00B7 ",
+                new Date(t.updatedAt).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))))))))));
+}
+function CommandPalette(props) {
+    const { tasks, dialog, request, jump, resume, workbench, toggleDockTab, setPalette, setTheme, openPairing, openModelSettings, notify, usePersonal, useTheme } = props;
+    const state = usePersonal(s => s);
+    const theme = useTheme(s => s.preference);
+    const inputRef = useRef(null);
+    const [query, setQuery] = useState('');
+    const [catalog, setCatalog] = useState(null);
+    const [chatHits, setChatHits] = useState([]);
+    const [searchingChat, setSearchingChat] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(0);
+    useEffect(() => {
+        inputRef.current?.focus();
+        let live = true;
+        request({ action: 'topics' }).then(res => { if (live && !res.error)
+            setCatalog(res); }).catch(() => { });
+        return () => { live = false; };
+    }, []);
+    useEffect(() => {
+        const q = query.trim();
+        if (q.length < 2) {
+            setChatHits([]);
+            setSearchingChat(false);
+            return;
+        }
+        let live = true;
+        setSearchingChat(true);
+        const timer = setTimeout(() => {
+            request({ action: 'search', query: q }).then(res => {
+                if (live)
+                    setChatHits((res.items ?? []).slice(0, 6));
+            }).catch(() => { }).finally(() => { if (live)
+                setSearchingChat(false); });
+        }, 180);
+        return () => { live = false; clearTimeout(timer); };
+    }, [query]);
+    const actions = useMemo(() => {
+        const list = [
+            {
+                id: 'act-files',
+                group: '工作空间与工具',
+                icon: 'files',
+                title: state.dockOpen && state.activeDockTab === 'files' ? '收起工作区文件树' : '在侧栏打开工作区文件树',
+                meta: '同屏浏览代码与文档',
+                keywords: 'files 文件 目录 代码 预览',
+                run: () => { dialog(null); toggleDockTab('files'); },
+            },
+            {
+                id: 'act-terminal',
+                group: '工作空间与工具',
+                icon: 'terminal',
+                title: state.dockOpen && state.activeDockTab === 'terminal' ? '收起交互终端' : '在侧栏打开交互终端',
+                meta: '同屏执行命令与查看输出',
+                keywords: 'terminal 终端 命令行 shell bash pwsh',
+                run: () => { dialog(null); toggleDockTab('terminal'); },
+            },
+            {
+                id: 'act-workbench',
+                group: '工作空间与工具',
+                icon: 'work',
+                title: '进入工作区（会话与执行轨迹）',
+                meta: '查看多会话、工具调用树与扩展管理',
+                keywords: 'workbench 工作台 轨迹 trajectory 插件',
+                run: () => workbench(),
+            },
+            {
+                id: 'act-search',
+                group: '个人助手',
+                icon: 'search',
+                title: '打开完整历史消息检索',
+                meta: 'Ctrl+Shift+F · 支持分页回溯全部对话',
+                keywords: 'search 搜索 查找 历史 记录',
+                run: () => dialog({ kind: 'search' }),
+            },
+            {
+                id: 'act-new-topic',
+                group: '个人助手',
+                icon: 'topics',
+                title: '新建或管理话题备忘录',
+                meta: `${(catalog?.topics?.length ?? 0)} 条已存 · ${state.drafts.length} 条待核对`,
+                keywords: 'topic 话题 备忘 记忆 新建',
+                run: () => dialog({ kind: 'topics' }),
+            },
+            {
+                id: 'act-tasks',
+                group: '个人助手',
+                icon: 'tasks',
+                title: '查看后台任务与定时提醒',
+                meta: `${tasks.filter(active).length} 进行中 · ${tasks.filter(t => t.unread).length} 未读`,
+                keywords: 'tasks 任务 后台 提醒 定时',
+                run: () => dialog({ kind: 'tasks' }),
+            },
+            {
+                id: 'act-palette',
+                group: '外观与偏好',
+                icon: 'spark',
+                title: state.palette === 'sky' ? '切换至「温润暖纸」风格' : '切换至「清爽晴空」风格',
+                meta: state.palette === 'sky' ? '手账陪伴风 · 象牙暖壳终端' : '清透冷白风 · 冰蓝终端',
+                keywords: 'palette 配色 主题 暖纸 晴空 warm sky',
+                run: () => {
+                    const next = state.palette === 'sky' ? 'warm' : 'sky';
+                    setPalette(next);
+                    notify(next === 'warm' ? '已切换至「温润暖纸」' : '已切换至「清爽晴空」');
+                    dialog(null);
+                },
+            },
+            {
+                id: 'act-dark',
+                group: '外观与偏好',
+                icon: 'theme',
+                title: theme === 'dark' ? '切换为浅色模式' : '切换为深色模式',
+                meta: `当前：${theme === 'system' ? '跟随系统' : theme === 'dark' ? '深色' : '浅色'}`,
+                keywords: 'dark light 明暗 深色 浅色 夜间',
+                run: () => {
+                    const next = document.body.hasAttribute('data-ds-dark-theme') ? 'light' : 'dark';
+                    setTheme(next);
+                    notify(next === 'dark' ? '已切换至深色模式' : '已切换至浅色模式');
+                    dialog(null);
+                },
+            },
+            {
+                id: 'act-models',
+                group: '外观与偏好',
+                icon: 'theme',
+                title: '模型与提供商配置',
+                meta: '管理 API 密钥与默认模型',
+                keywords: 'model 模型 api deepseek 设置',
+                run: () => openModelSettings(),
+            },
+            {
+                id: 'act-pairing',
+                group: '外观与偏好',
+                icon: 'devices',
+                title: '多端扫码与设备配对',
+                meta: '连接手机、平板或远程浏览器',
+                keywords: 'pair 扫码 手机 多端 远程 连接',
+                run: () => openPairing(),
+            },
+        ];
+        return list.filter(a => matchesQuery(query, a.title, a.meta, a.keywords));
+    }, [query, state.dockOpen, state.activeDockTab, state.palette, state.drafts.length, theme, tasks, catalog]);
+    const matchedTasks = useMemo(() => tasks.filter(t => matchesQuery(query, t.label, t.preview)).slice(0, query.trim() ? 6 : 3), [tasks, query]);
+    const matchedTopics = useMemo(() => (catalog?.topics ?? []).filter(t => matchesQuery(query, ...t.aliases, t.decision, t.nextStep)).slice(0, query.trim() ? 6 : 3), [catalog, query]);
+    const entries = useMemo(() => {
+        const all = [];
+        for (const hit of chatHits) {
+            all.push({
+                id: 'chat-' + hit.originSeq,
+                group: '对话历史匹配',
+                icon: 'chat',
+                title: hit.snippet,
+                meta: `${hit.role === 'user' ? '我' : '助手'} · 第 ${hit.originTurn} 轮`,
+                run: () => { void jump(hit); },
+            });
+        }
+        for (const t of matchedTasks) {
+            all.push({
+                id: 'task-' + t.id,
+                group: '后台任务',
+                icon: t.state === 'completed' ? 'check' : 'tasks',
+                title: t.label,
+                meta: states[t.state] + (t.preview ? ' · ' + t.preview.slice(0, 28) : ''),
+                run: () => dialog({ kind: 'detail', id: t.id }),
+            });
+        }
+        for (const topic of matchedTopics) {
+            all.push({
+                id: 'topic-' + topic.id,
+                group: '话题备忘录（回车接着聊）',
+                icon: 'topics',
+                title: topic.aliases[0],
+                meta: topic.decision.slice(0, 40),
+                run: () => { if (!resume(topic.aliases[0]))
+                    dialog({ kind: 'topics' }); },
+            });
+        }
+        for (const act of actions)
+            all.push(act);
+        return all;
+    }, [chatHits, matchedTasks, matchedTopics, actions]);
+    useEffect(() => { setActiveIndex(0); }, [query, entries.length]);
+    useEffect(() => {
+        inputRef.current?.closest(".pa-cmdk")?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
+    }, [activeIndex]);
+    function onKeyDown(e) {
+        if (e.nativeEvent.isComposing)
+            return;
+        if (e.key === "Escape") {
+            e.preventDefault();
+            dialog(null);
+            return;
+        }
+        if (!entries.length)
+            return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActiveIndex(i => (i + 1) % entries.length);
+        }
+        else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActiveIndex(i => (i - 1 + entries.length) % entries.length);
+        }
+        else if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            entries[activeIndex]?.run();
+        }
+    }
+    let cursor = -1;
+    const grouped = [];
+    for (const item of entries) {
+        let bucket = grouped.find(g => g.group === item.group);
+        if (!bucket) {
+            bucket = { group: item.group, rows: [] };
+            grouped.push(bucket);
+        }
+        cursor++;
+        bucket.rows.push({ ...item, idx: cursor });
+    }
+    return (React.createElement("div", { className: "pa-cmdk" },
+        React.createElement("div", { className: "pa-cmdk-bar" },
+            React.createElement(Icon, { name: "search", size: 18 }),
+            React.createElement("input", { ref: inputRef, type: "search", "aria-label": "\u5168\u5C40\u6307\u4EE4\u4E0E\u641C\u7D22", placeholder: "\u641C\u7D22\u5BF9\u8BDD\u3001\u4EFB\u52A1\u3001\u5907\u5FD8\u5F55\uFF0C\u6216\u8F93\u5165\u52A8\u4F5C\uFF08\u5982\uFF1A\u6587\u4EF6\u3001\u7EC8\u7AEF\u3001\u6696\u7EB8\uFF09\u2026", value: query, onChange: e => setQuery(e.target.value), onKeyDown: onKeyDown }),
+            searchingChat && React.createElement("span", { className: "pa-cmdk-spin", "aria-hidden": "true" }),
+            React.createElement("kbd", null, "ESC")),
+        React.createElement("div", { className: "pa-cmdk-list", role: "listbox" },
+            !entries.length && (React.createElement("div", { className: "pa-empty" },
+                React.createElement("p", null, "\u6CA1\u6709\u5339\u914D\u7684\u6307\u4EE4\u6216\u8BB0\u5F55\uFF0C\u8BD5\u8BD5\u66F4\u7B80\u77ED\u7684\u5173\u952E\u8BCD\u3002"))),
+            grouped.map(section => (React.createElement("div", { key: section.group, className: "pa-cmdk-group" },
+                React.createElement("div", { className: "pa-cmdk-group-title" }, section.group),
+                section.rows.map(row => (React.createElement("button", { key: row.id, type: "button", role: "option", "aria-selected": row.idx === activeIndex, className: "pa-cmdk-row", "data-active": row.idx === activeIndex || undefined, onMouseEnter: () => setActiveIndex(row.idx), onClick: row.run },
+                    React.createElement("span", { className: "pa-cmdk-icon" },
+                        React.createElement(Icon, { name: row.icon, size: 16 })),
+                    React.createElement("span", { className: "pa-cmdk-main" },
+                        React.createElement("span", { className: "pa-cmdk-title" }, row.title),
+                        row.meta && React.createElement("small", { className: "pa-cmdk-meta" }, row.meta)),
+                    React.createElement(Icon, { name: "next", size: 14 })))))))),
+        React.createElement("footer", { className: "pa-cmdk-foot" },
+            React.createElement("span", null,
+                React.createElement("kbd", null, "\u2191"),
+                React.createElement("kbd", null, "\u2193"),
+                " \u9009\u62E9"),
+            React.createElement("span", null,
+                React.createElement("kbd", null, "\u21B5"),
+                " \u6267\u884C"),
+            React.createElement("span", null,
+                React.createElement("kbd", null, "Ctrl+Shift+F"),
+                " \u6DF1\u5EA6\u5168\u6587\u641C\u7D22"))));
 }
 function Panel(props) {
-    const { dialog, view, tasks } = props;
+    const { dialog, view, tasks, confirmLeave, cancelLeave } = props;
     const ref = useRef(null);
-    const isModal = ['theme', 'menu', 'status'].includes(view.kind);
+    const isCommand = view.kind === 'command';
+    const isModal = isModalDialog(view);
     const detail = view.kind === 'detail';
     const topics = view.kind === 'topics';
     const theme = props.useTheme(s => s.preference);
     const palette = props.usePersonal(s => s.palette);
     const agentName = props.usePersonal(s => s.agentName);
+    const pendingLeave = props.usePersonal(s => s.pendingLeave);
     function close() {
         dialog(null);
     }
@@ -679,44 +1326,63 @@ function Panel(props) {
     }, [isModal, dialog]);
     return (React.createElement(React.Fragment, null,
         !isModal && React.createElement("div", { className: "pa-sheet-mask", "aria-hidden": "true", onClick: close }),
-        React.createElement("dialog", { ref: ref, open: isModal ? undefined : true, className: isModal ? 'pa-dialog pa-modal' : 'pa-dialog pa-drawer', "data-panel": view.kind, "aria-labelledby": "pa-heading", onCancel: event => { event.preventDefault(); close(); }, onClick: e => {
+        React.createElement("dialog", { ref: ref, open: isModal ? undefined : true, className: isCommand ? 'pa-dialog pa-modal pa-cmdk-dialog' : isModal ? 'pa-dialog pa-modal' : 'pa-dialog pa-drawer', "data-panel": view.kind, "data-layout": view.layout, "aria-labelledby": isCommand ? undefined : 'pa-heading', "aria-label": isCommand ? '快捷指令与搜索' : undefined, onCancel: event => { event.preventDefault(); close(); }, onClick: e => {
                 if (!isModal || e.target !== ref.current)
                     return;
                 const r = e.target.getBoundingClientRect();
                 if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
                     close();
             } },
-            React.createElement("header", null,
-                detail && React.createElement(Control, { name: "back", label: "\u6240\u6709\u4EFB\u52A1", onClick: () => dialog({ kind: 'tasks', filter: view.filter, query: view.query }) }),
-                React.createElement("h2", { id: "pa-heading" }, view.kind === 'menu' ? '个人助手' : view.kind === 'status' ? '助手状态' : view.kind === 'theme' ? '设置' : view.kind === 'search' ? '搜索对话' : topics ? '话题备忘录' : detail ? '任务详情' : '任务与提醒'),
-                React.createElement(Control, { name: "close", label: "\u5173\u95ED", onClick: close })),
-            React.createElement("div", { className: "pa-body" }, ['menu', 'status'].includes(view.kind) ? props.children : view.kind === 'theme' ? (React.createElement("div", { className: "pa-themes" },
-                React.createElement("div", { className: "pa-section-label" }, "\u4F19\u4F34\u79F0\u547C"),
-                React.createElement("div", { className: "pa-name-presets" }, ['个人助手', '小默', 'Dot', 'Muse'].map(preset => (React.createElement("button", { key: preset, type: "button", className: "pa-name-chip", "aria-pressed": agentName === preset, onClick: () => props.setAgentName(preset) }, preset)))),
-                React.createElement("form", { className: "pa-name-form", onSubmit: e => e.preventDefault() },
-                    React.createElement("input", { type: "text", "aria-label": "\u81EA\u5B9A\u4E49\u4F19\u4F34\u79F0\u547C", maxLength: 16, key: agentName, defaultValue: agentName, placeholder: "\u7ED9\u5B83\u8D77\u4E2A\u540D\u5B57\u2026", onBlur: e => props.setAgentName(e.target.value), onKeyDown: e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing)
-                            e.currentTarget.blur(); } })),
-                React.createElement("div", { className: "pa-section-label" }, "\u660E\u6697\u6A21\u5F0F"),
-                Object.entries({ system: '跟随系统', light: '浅色', dark: '深色' }).map(([value, label]) => (React.createElement("button", { className: "pa-item", "aria-pressed": theme === value, key: value, onClick: () => props.setTheme(value) },
-                    label,
-                    theme === value && React.createElement(Icon, { name: "check" })))),
-                React.createElement("div", { className: "pa-section-label" }, "\u8272\u5F69\u98CE\u683C"),
-                React.createElement("div", { className: "pa-palette-grid" }, [
-                    ['warm', '温润暖纸', '手账陪伴风 · 柔和护眼'],
-                    ['sky', '清爽晴空', '清透冷白风 · 明快干练'],
-                ].map(([value, label, desc]) => (React.createElement("button", { key: value, type: "button", className: "pa-palette-card", "data-palette-choice": value, "aria-pressed": palette === value, onClick: () => props.setPalette(value) },
-                    React.createElement("span", { className: "pa-palette-swatch", "aria-hidden": "true" }),
-                    React.createElement("strong", null, label),
-                    React.createElement("small", null, desc))))),
-                React.createElement(AlertSetting, { alerts: props.alerts }),
-                React.createElement("section", { className: "pa-pairing-setting" },
-                    React.createElement("div", { className: "pa-section-label" }, "\u591A\u7AEF\u63A5\u5165"),
-                    React.createElement("button", { type: "button", className: "pa-item pa-pairing-btn", onClick: props.openPairing },
-                        React.createElement("span", { className: "pa-pairing-label" },
-                            React.createElement(Icon, { name: "devices" }),
-                            "\u591A\u7AEF\u626B\u7801\u4E0E\u8BBE\u5907\u914D\u5BF9"),
-                        React.createElement(Icon, { name: "next" })),
-                    React.createElement("p", { className: "pa-subtitle" }, "\u6253\u5F00\u767B\u5F55\u94FE\u63A5\u3001\u624B\u673A\u626B\u7801\u4E0E\u65B0\u8BBE\u5907\u914D\u5BF9\u5BA1\u6279\uFF0C\u8BA9\u624B\u673A\u3001\u5E73\u677F\u4E0E\u7535\u8111\u5171\u4EAB\u540C\u4E00\u6761\u4E3B\u5BF9\u8BDD\u3002")))) : view.kind === 'search' ? (React.createElement(History, { ...props })) : topics ? (React.createElement(Topics, { ...props })) : detail ? (React.createElement(Detail, { key: view.id, ...props, task: tasks.find(t => t.id === view.id) })) : (React.createElement(TaskList, { ...props }))))));
+            isCommand ? (React.createElement(CommandPalette, { ...props })) : (React.createElement(React.Fragment, null,
+                React.createElement("header", null,
+                    detail && React.createElement(Control, { name: "back", label: "\u6240\u6709\u4EFB\u52A1", onClick: () => dialog({ kind: 'tasks', filter: view.filter, query: view.query }) }),
+                    React.createElement("h2", { id: "pa-heading" }, view.kind === 'menu' ? '我的空间' : view.kind === 'space-extension' ? (view.title || '扩展空间') : view.kind === 'status' ? '助手状态' : view.kind === 'theme' ? '设置' : view.kind === 'search' ? '搜索对话' : topics ? '话题备忘录' : detail ? '任务详情' : '任务'),
+                    view.kind === 'search' && (React.createElement("button", { type: "button", className: "pa-header-chip", onClick: () => dialog({ kind: 'command' }) },
+                        React.createElement(Icon, { name: "command", size: 13 }),
+                        "\u6307\u4EE4\u9762\u677F")),
+                    React.createElement(Control, { name: "close", label: "\u5173\u95ED", onClick: close })),
+                pendingLeave && (React.createElement("div", { className: "pa-confirm-bar", role: "alert" },
+                    React.createElement("span", null, "\u6709\u5C1A\u672A\u4FDD\u5B58\u7684\u5907\u5FD8\u5F55\u4FEE\u6539\uFF0C\u786E\u5B9A\u653E\u5F03\u5417\uFF1F"),
+                    React.createElement("div", { className: "pa-confirm-actions" },
+                        React.createElement("button", { type: "button", className: "pa-danger-btn", onClick: confirmLeave }, "\u653E\u5F03\u6539\u52A8"),
+                        React.createElement("button", { type: "button", onClick: cancelLeave }, "\u7EE7\u7EED\u7F16\u8F91")))),
+                React.createElement("div", { className: "pa-body" }, ['menu', 'status', 'space-extension'].includes(view.kind) ? props.children : view.kind === 'theme' ? (React.createElement("div", { className: "pa-themes" },
+                    React.createElement("div", { className: "pa-section-label" }, "\u4F19\u4F34\u79F0\u547C"),
+                    React.createElement("div", { className: "pa-name-presets" }, ['个人助手', '小默', 'Dot', 'Muse'].map(preset => (React.createElement("button", { key: preset, type: "button", className: "pa-name-chip", "aria-pressed": agentName === preset, onClick: () => { props.setAgentName(preset); props.notify('称呼已更新为「' + preset + '」'); } }, preset)))),
+                    React.createElement("form", { className: "pa-name-form", onSubmit: e => e.preventDefault() },
+                        React.createElement("input", { type: "text", "aria-label": "\u81EA\u5B9A\u4E49\u4F19\u4F34\u79F0\u547C", maxLength: 16, key: agentName, defaultValue: agentName, placeholder: "\u7ED9\u5B83\u8D77\u4E2A\u540D\u5B57\u2026", onBlur: e => {
+                                const next = e.target.value.trim();
+                                if (next && next !== agentName)
+                                    props.notify('称呼已更新为「' + next.slice(0, 16) + '」');
+                                props.setAgentName(e.target.value);
+                            }, onKeyDown: e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing)
+                                e.currentTarget.blur(); } })),
+                    React.createElement("div", { className: "pa-section-label" }, "\u660E\u6697\u5916\u89C2"),
+                    React.createElement("div", { className: "pa-segmented", role: "group", "aria-label": "\u660E\u6697\u6A21\u5F0F" }, Object.entries({ system: '跟随系统', light: '浅色', dark: '深色' }).map(([value, label]) => (React.createElement("button", { type: "button", "aria-pressed": theme === value, key: value, onClick: () => props.setTheme(value) }, label)))),
+                    React.createElement("div", { className: "pa-section-label" }, "\u8272\u5F69\u4E0E\u6750\u8D28\u98CE\u683C\uFF08\u5168\u5C40\u7EDF\u4E00\u9002\u7528\u5BF9\u8BDD\u4E0E\u5DE5\u4F5C\u53F0\uFF09"),
+                    React.createElement("div", { className: "pa-palette-grid" }, [
+                        ['warm', '温润暖纸', '手账陪伴风 · 象牙复古机壳'],
+                        ['sky', '清爽晴空', '清透冷白风 · 冰蓝灵动机壳'],
+                    ].map(([value, label, desc]) => (React.createElement("button", { key: value, type: "button", className: "pa-palette-card", "data-palette-choice": value, "aria-pressed": palette === value, onClick: () => props.setPalette(value) },
+                        React.createElement("span", { className: "pa-palette-swatch", "aria-hidden": "true" }),
+                        React.createElement("strong", null, label),
+                        React.createElement("small", null, desc))))),
+                    React.createElement(AlertSetting, { alerts: props.alerts }),
+                    React.createElement("section", { className: "pa-pairing-setting" },
+                        React.createElement("div", { className: "pa-section-label" }, "\u7CFB\u7EDF\u4E0E\u591A\u7AEF"),
+                        React.createElement("div", { className: "pa-setting-links" },
+                            React.createElement("button", { type: "button", className: "pa-item pa-pairing-btn", onClick: props.openPairing },
+                                React.createElement("span", { className: "pa-pairing-label" },
+                                    React.createElement(Icon, { name: "devices", size: 18 }),
+                                    "\u591A\u7AEF\u626B\u7801\u4E0E\u8BBE\u5907\u914D\u5BF9"),
+                                React.createElement(Icon, { name: "next", size: 16 })),
+                            React.createElement("button", { type: "button", className: "pa-item pa-pairing-btn", onClick: props.openModelSettings },
+                                React.createElement("span", { className: "pa-pairing-label" },
+                                    React.createElement(Icon, { name: "spark", size: 18 }),
+                                    "\u6A21\u578B\u4E0E\u670D\u52A1\u8FDE\u63A5\u914D\u7F6E"),
+                                React.createElement(Icon, { name: "next", size: 16 }))),
+                        React.createElement("p", { className: "pa-subtitle" }, "\u624B\u673A\u626B\u7801\u3001\u5E73\u677F\u4E0E\u7535\u8111\u5171\u4EAB\u540C\u4E00\u6761\u4E3B\u5BF9\u8BDD\uFF0C\u5DE5\u4F5C\u53F0\u4E0E\u4E2A\u4EBA\u9875\u5171\u4EAB\u5168\u90E8\u914D\u8272\u4E0E\u4F1A\u8BDD\u3002")))) : view.kind === 'search' ? (React.createElement(History, { ...props })) : topics ? (React.createElement(Topics, { ...props })) : detail ? (React.createElement(Detail, { key: view.id, ...props, task: tasks.find(t => t.id === view.id) })) : (React.createElement(TaskList, { ...props }))))),
+            React.createElement(ToastStack, { toasts: props.toasts, dismissToast: props.dismissToast }))));
 }
 function AlertSetting({ alerts }) {
     const [value, setValue] = useState(() => alerts.status());
@@ -725,7 +1391,7 @@ function AlertSetting({ alerts }) {
     const insecureRemote = typeof window !== 'undefined' && !window.isSecureContext;
     const hint = {
         off: '网页保持打开并切到后台时，提醒你查看新结果。通知不显示任务名称和内容。',
-        on: '网页在后台运行时提醒。关闭页面后无法通知。',
+        on: '网页在后台运行时静默提醒。关闭页面后无法通知。',
         denied: '浏览器已阻止通知。可以在浏览器的网站设置中调整。',
         unavailable: insecureRemote
             ? '当前通过非加密局域网地址访问，浏览器限制了系统通知；改用本机回环或 Tailscale HTTPS 地址即可开启。'
@@ -734,7 +1400,7 @@ function AlertSetting({ alerts }) {
     };
     return (React.createElement("section", { className: "pa-alert-setting" },
         React.createElement("div", { className: "pa-section-label" }, "\u901A\u77E5\u63D0\u9192"),
-        React.createElement("button", { className: "pa-item", role: "switch", "aria-label": "\u684C\u9762\u63D0\u9192", "aria-checked": enabled, disabled: busy || value === 'unavailable' || value === 'denied', onClick: async () => {
+        React.createElement("button", { type: "button", className: "pa-switch-row", role: "switch", "aria-label": "\u684C\u9762\u63D0\u9192", "aria-checked": enabled, disabled: busy || value === 'unavailable' || value === 'denied', onClick: async () => {
                 setBusy(true);
                 try {
                     setValue(await alerts.toggle());
@@ -743,8 +1409,11 @@ function AlertSetting({ alerts }) {
                     setBusy(false);
                 }
             } },
-            "\u684C\u9762\u63D0\u9192",
-            React.createElement("span", null, enabled ? '已开启' : '未开启')),
+            React.createElement("span", { className: "pa-switch-text" },
+                React.createElement("strong", null, "\u684C\u9762\u63D0\u9192"),
+                React.createElement("small", null, enabled ? '已开启' : '未开启')),
+            React.createElement("span", { className: "pa-switch-track", "data-checked": enabled || undefined, "aria-hidden": "true" },
+                React.createElement("span", { className: "pa-switch-thumb" }))),
         React.createElement("p", { className: "pa-subtitle" }, hint[value])));
 }
 function History({ request, jump }) {
@@ -772,12 +1441,12 @@ function History({ request, jump }) {
     }
     return (React.createElement(React.Fragment, null,
         React.createElement("form", { className: "pa-search-form", onSubmit: e => { e.preventDefault(); void search(false); } },
-            React.createElement("input", { ref: input, type: "search", "aria-label": "\u641C\u7D22\u4E3B\u5BF9\u8BDD", placeholder: "\u8F93\u5165\u539F\u8BDD\u4E2D\u7684\u5173\u952E\u8BCD", maxLength: 100, required: true, readOnly: busy, onChange: () => { setPage(null); setError(''); } }),
+            React.createElement("input", { ref: input, type: "search", "aria-label": "\u641C\u7D22\u4E3B\u5BF9\u8BDD", placeholder: "\u8F93\u5165\u539F\u8BDD\u4E2D\u7684\u5173\u952E\u8BCD\u2026", maxLength: 100, required: true, readOnly: busy, onChange: () => { setPage(null); setError(''); } }),
             React.createElement("button", { className: "pa-solid", disabled: busy }, "\u67E5\u627E")),
         error && React.createElement("p", { role: "alert" }, error),
-        !page && !busy && React.createElement("small", null, "\u641C\u7D22\u4F60\u548C\u52A9\u624B\u7684\u6D88\u606F\uFF0C\u6309\u65F6\u95F4\u4ECE\u8FD1\u5230\u8FDC\u6392\u5217\u3002"),
-        page && !page.items.length && !busy && React.createElement("p", null, page.before ? '这一段里没有找到。' : '没有找到相关消息，试试更短的关键词。'),
-        page?.items.map(hit => (React.createElement("button", { className: "pa-item", key: hit.originSeq, disabled: busy, onClick: async () => {
+        !page && !busy && React.createElement("small", { className: "pa-search-tip" }, "\u641C\u7D22\u4F60\u548C\u52A9\u624B\u7684\u6D88\u606F\uFF0C\u6309\u65F6\u95F4\u4ECE\u8FD1\u5230\u8FDC\u6392\u5217\uFF08\u8DF3\u8FC7\u5DE5\u5177\u53C2\u6570\u4E0E\u5185\u90E8\u601D\u8003\uFF09\u3002"),
+        page && !page.items.length && !busy && React.createElement("p", { className: "pa-empty-hint" }, page.before ? '这一段里没有找到。' : '没有找到相关消息，试试更短的关键词。'),
+        React.createElement("div", { className: "pa-card-list" }, page?.items.map(hit => (React.createElement("button", { className: "pa-item pa-hit-card", key: hit.originSeq, disabled: busy, onClick: async () => {
                 setBusy(true);
                 try {
                     if (!await jump(hit))
@@ -796,8 +1465,8 @@ function History({ request, jump }) {
                 hit.originTurn,
                 " \u8F6E \u00B7 ",
                 new Date(hit.time).toLocaleDateString('zh-CN')),
-            React.createElement("div", { className: "pa-hit" }, hit.snippet)))),
-        busy && React.createElement("p", { role: "status" }, "\u6B63\u5728\u8BFB\u53D6\u8BB0\u5F55\u2026"),
+            React.createElement("div", { className: "pa-hit" }, hit.snippet))))),
+        busy && React.createElement("p", { role: "status", className: "pa-shimmer-text" }, "\u6B63\u5728\u8BFB\u53D6\u8BB0\u5F55\u2026"),
         page?.before && React.createElement("div", { className: "pa-actions" },
             React.createElement("button", { disabled: busy, onClick: () => search(true) }, "\u7EE7\u7EED\u67E5\u627E\u66F4\u65E9\u7684\u8BB0\u5F55"))));
 }
@@ -814,19 +1483,21 @@ function Duration({ task }) {
     if (!start)
         return null;
     const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(start)) / 1000));
-    return React.createElement(React.Fragment, null,
+    return React.createElement("span", { className: "pa-duration" },
         " \u00B7 ",
         !live && !seconds ? '不到 1 秒' : seconds < 60 ? seconds + ' 秒' : Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒');
 }
-function Detail({ task, request, jump, worker, dialog }) {
+function Detail({ task, request, jump, worker, dialog, notify }) {
     const [extra, setExtra] = useState('');
     const [delivery, setDelivery] = useState('');
     const submission = useRef(null);
     const [copied, setCopied] = useState('');
+    const copyTimer = useRef(null);
     const [info, setInfo] = useState(null);
     const [message, setMessage] = useState('');
     const [retry, setRetry] = useState(0);
     const [busy, setBusy] = useState(false);
+    useEffect(() => () => clearTimeout(copyTimer.current), []);
     useEffect(() => {
         let live = true;
         if (task) {
@@ -855,38 +1526,50 @@ function Detail({ task, request, jump, worker, dialog }) {
     }, [info, task?.unread, task?.attempt]);
     if (!task)
         return React.createElement("p", null, "\u6682\u65F6\u627E\u4E0D\u5230\u8FD9\u6761\u4EFB\u52A1\u3002");
-    return (React.createElement(React.Fragment, null,
-        React.createElement("h3", null, task.label),
-        React.createElement("small", null,
-            states[task.state],
-            task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行',
-            React.createElement(Duration, { task: task }),
-            " \u00B7 ",
-            new Date(task.updatedAt).toLocaleString('zh-CN')),
+    return (React.createElement("div", { className: "pa-detail-view" },
+        React.createElement("div", { className: "pa-detail-head" },
+            React.createElement("h3", null, task.label),
+            React.createElement("div", { className: "pa-detail-meta" },
+                React.createElement(StatusPill, { state: task.state }),
+                React.createElement("small", null,
+                    states[task.state],
+                    task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行',
+                    React.createElement(Duration, { task: task }),
+                    " \u00B7 ",
+                    new Date(task.updatedAt).toLocaleString('zh-CN')))),
         info?.result && (React.createElement("div", { className: "pa-actions pa-result-tools" },
-            React.createElement("button", { onClick: async () => {
+            React.createElement("button", { type: "button", "data-copied": copied === '已复制' || undefined, onClick: async () => {
                     try {
                         await navigator.clipboard.writeText(info.result);
                         setCopied('已复制');
+                        notify?.('结果已复制到剪贴板');
+                        clearTimeout(copyTimer.current);
+                        copyTimer.current = setTimeout(() => setCopied(''), 2000);
                     }
                     catch {
                         setCopied('请选中文字复制');
                     }
-                } }, copied || (info.truncated ? '复制预览' : '复制结果')),
-            React.createElement("button", { onClick: () => dialog({ kind: 'topics', draft: info.result, taskLabel: task.label, origin: task.originTurn }) }, "\u7ED3\u679C\u5B58\u4E3A\u8BDD\u9898"))),
-        React.createElement("p", { className: "pa-result" }, active(task) ? '可以继续聊天，任务结束后会在这里提醒你。' :
+                } },
+                React.createElement(Icon, { name: copied === '已复制' ? 'check' : 'copy', size: 14 }),
+                React.createElement("span", null, copied || (info.truncated ? '复制预览' : '复制结果'))),
+            React.createElement("button", { type: "button", onClick: () => dialog({ kind: 'topics', draft: info.result, taskLabel: task.label, origin: task.originTurn }) },
+                React.createElement(Icon, { name: "topics", size: 14 }),
+                React.createElement("span", null, "\u7ED3\u679C\u5B58\u4E3A\u8BDD\u9898")))),
+        React.createElement("p", { className: "pa-result", "data-state": task.state }, active(task) ? '后台正在安静处理中，你可以继续在主对话聊别的，完成后会轻提示通知你。' :
             task.state === 'cancelled' ? '已停止这项任务。' :
-                task.state === 'interrupted' ? '服务重启时任务尚未结束。请先查看执行过程，再决定是否重试。' :
+                task.state === 'interrupted' ? '服务重启时任务尚未结束。请先查看执行过程，再决定是否继续或重试。' :
                     task.state === 'failed' ? '这项任务没能完成。可以查看执行过程，了解停在哪一步。' :
                         info?.result || (info && !active(info) ? '暂无文字结果。' : '正在读取…')),
         info?.truncated && React.createElement("small", null, "\u8FD9\u91CC\u53EA\u663E\u793A\u524D 6,000 \u5B57\uFF0C\u5B8C\u6574\u5185\u5BB9\u89C1\u6267\u884C\u8FC7\u7A0B\u3002"),
-        task.state === 'failed' && info?.detail && React.createElement("details", null,
+        task.state === 'failed' && info?.detail && React.createElement("details", { className: "pa-disclosure" },
             React.createElement("summary", null, "\u9519\u8BEF\u8BE6\u60C5"),
-            React.createElement("p", null, info.detail)),
-        info?.previousResult && React.createElement("details", null,
+            React.createElement("div", { className: "pa-disclosure-body" },
+                React.createElement("p", null, info.detail))),
+        info?.previousResult && React.createElement("details", { className: "pa-disclosure" },
             React.createElement("summary", null, "\u4E0A\u4E00\u6B21\u7ED3\u679C"),
-            React.createElement("p", null, info.previousResult)),
-        ['running', 'completed', 'interrupted', 'failed'].includes(task.state) && (React.createElement("form", { onSubmit: async (e) => {
+            React.createElement("div", { className: "pa-disclosure-body" },
+                React.createElement("p", null, info.previousResult))),
+        ['running', 'completed', 'interrupted', 'failed'].includes(task.state) && (React.createElement("form", { className: "pa-followup-form", onSubmit: async (e) => {
                 e.preventDefault();
                 const text = extra.trim();
                 if (!text || busy)
@@ -899,6 +1582,7 @@ function Detail({ task, request, jump, worker, dialog }) {
                     submission.current = null;
                     setExtra('');
                     setDelivery('已发给原 Worker');
+                    notify?.('补充要求已送达原任务');
                 }
                 catch {
                     setDelivery('未确认送达，请保留原文重试或查看执行过程。');
@@ -910,18 +1594,19 @@ function Detail({ task, request, jump, worker, dialog }) {
             React.createElement("label", null,
                 "\u8865\u5145\u8981\u6C42",
                 task.followupCount > 0 && ' · 已追加 ' + task.followupCount + ' 次',
-                React.createElement("textarea", { rows: 2, maxLength: 12000, value: extra, disabled: busy, onChange: e => { setExtra(e.target.value); setDelivery(''); }, placeholder: "\u6CBF\u7528\u8FD9\u9879\u4EFB\u52A1\u7684\u4E0A\u4E0B\u6587\u2026" })),
+                React.createElement("textarea", { rows: 2, maxLength: 12000, value: extra, disabled: busy, onChange: e => { setExtra(e.target.value); setDelivery(''); }, placeholder: "\u6CBF\u7528\u8FD9\u9879\u4EFB\u52A1\u7684\u4E0A\u4E0B\u6587\u7EE7\u7EED\u4EA4\u4EE3\u2026" })),
             React.createElement("div", { className: "pa-actions" },
                 React.createElement("button", { type: "submit", className: "pa-solid", disabled: !extra.trim() || busy }, active(task) ? '追加要求' : '继续任务'),
                 React.createElement("small", { role: "status" }, delivery)))),
-        React.createElement("div", { className: "pa-actions" },
-            task.originTurn != null && React.createElement("button", { onClick: async () => { if (!await jump(task))
+        React.createElement("div", { className: "pa-actions pa-detail-footer" },
+            task.originTurn != null && React.createElement("button", { type: "button", onClick: async () => { if (!await jump(task))
                     setMessage('暂时未找到对应的历史消息'); } }, "\u56DE\u5230\u53D1\u8D77\u5904"),
-            React.createElement("button", { onClick: () => worker(task) }, "\u67E5\u770B\u6267\u884C\u8FC7\u7A0B"),
-            active(task) && (React.createElement("button", { disabled: busy, onClick: async () => {
+            React.createElement("button", { type: "button", onClick: () => worker(task) }, "\u67E5\u770B\u6267\u884C\u8FC7\u7A0B"),
+            active(task) && (React.createElement("button", { type: "button", className: "pa-quiet-danger", disabled: busy, onClick: async () => {
                     setBusy(true);
                     try {
                         await request({ action: 'cancel', id: task.id });
+                        notify?.('正在停止任务…');
                     }
                     catch {
                         setMessage('取消失败，请重试');
@@ -935,9 +1620,10 @@ function Detail({ task, request, jump, worker, dialog }) {
             " ",
             React.createElement("button", { onClick: () => setRetry(retry + 1) }, "\u91CD\u8BD5"))));
 }
-function Topics({ request, resume, view }) {
+function Topics({ request, resume, view, notify, cancelLeave }) {
     const [data, setData] = useState(null);
     const [edit, setEdit] = useState(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
     const [query, setQuery] = useState('');
@@ -948,6 +1634,7 @@ function Topics({ request, resume, view }) {
     function review(draft, catalog) {
         const normalized = text => text.normalize('NFKC').toLowerCase();
         const previous = catalog.topics.find(item => item.aliases.some(a => normalized(a) === normalized(draft.alias)));
+        setConfirmDelete(false);
         setEdit({
             id: previous?.id ?? 'draft-' + draft.id,
             version: previous?.version ?? 1,
@@ -969,19 +1656,34 @@ function Topics({ request, resume, view }) {
                 return;
             }
             setData(result);
-            if (params.action === 'save')
+            if (params.action === 'save') {
                 setQuery('');
+                cancelLeave?.();
+                notify?.('话题备忘录已保存');
+            }
+            else if (params.action === 'remove') {
+                cancelLeave?.();
+                notify?.('话题已从备忘录移除');
+            }
+            else if (params.action === 'dismiss') {
+                notify?.('已忽略该条草稿');
+            }
+            const focus = result.topics.find(t => t.id === view.focusTopic);
             const pending = result.drafts.find(item => item.id === view.draftId);
-            if (!data && pending)
+            if (!data && focus)
+                setEdit(focus);
+            else if (!data && pending)
                 review(pending, result);
             else if (!data && view.draft) {
                 const label = view.taskLabel?.trim();
                 const aliases = label && label.length >= 3 && label.length <= 96 && !/[,，\n]/.test(label) ? [label] : [];
                 const source = label ? '后台任务 · ' + label : '主对话第 ' + view.origin + ' 轮';
-                setEdit({ id: 'topic-' + crypto.randomUUID(), version: 1, aliases, decision: view.draft.slice(0, 600), source: source + '，用户确认' });
+                setEdit({ id: 'topic-' + crypto.randomUUID(), version: 1, aliases, fromReply: true, decision: view.draft.slice(0, 600), source: source + '，用户确认' });
             }
-            else
+            else {
                 setEdit(null);
+                setConfirmDelete(false);
+            }
             setMessage('');
         }
         catch {
@@ -1000,7 +1702,7 @@ function Topics({ request, resume, view }) {
             setMessage('请填写决定，并提供 1 至 8 个触发短语，每个 3 至 96 字。');
             return;
         }
-        const { draftId, previous, ...record } = edit;
+        const { draftId, previous, fromReply, ...record } = edit;
         const topic = { ...record, ...fields, aliases, source: edit.source || '用户手工确认' };
         load({ action: 'save', topic, revision: data.revision, ...(draftId ? { draftId } : {}) });
     }
@@ -1009,14 +1711,14 @@ function Topics({ request, resume, view }) {
             message,
             " ",
             React.createElement("button", { disabled: busy, onClick: () => load() }, "\u91CD\u65B0\u52A0\u8F7D")),
-        !data ? busy && React.createElement("p", null, "\u6B63\u5728\u8BFB\u53D6\u2026") : edit ? (React.createElement("form", { onSubmit: save },
-            edit.draftId && React.createElement("small", null,
+        !data ? busy && React.createElement("p", { className: "pa-shimmer-text" }, "\u6B63\u5728\u8BFB\u53D6\u2026") : edit ? (React.createElement("form", { className: "pa-topic-form", onSubmit: save },
+            edit.draftId && React.createElement("div", { className: "pa-draft-banner" },
                 "\u52A9\u624B\u62DF\u7A3F \u00B7 \u8BF7\u6838\u5BF9\u540E\u4FDD\u5B58\u3002",
                 edit.previous ? '保存会更新已有话题。' : ''),
-            edit.previous && React.createElement("p", null,
+            edit.previous && React.createElement("p", { className: "pa-prev-decision" },
                 "\u539F\u51B3\u5B9A \u00B7 ",
                 edit.previous),
-            view.draft && React.createElement("small", null,
+            edit.fromReply && view.draft && React.createElement("div", { className: "pa-draft-banner" },
                 "\u9009\u81EA",
                 view.taskLabel ? '后台任务「' + view.taskLabel + '」' : '第 ' + view.origin + ' 轮回复',
                 view.draft.length > 600 ? '，已截取前 600 字' : '',
@@ -1024,70 +1726,76 @@ function Topics({ request, resume, view }) {
             React.createElement("label", null,
                 "\u89E6\u53D1\u77ED\u8BED",
                 React.createElement("input", { name: "aliases", required: true, defaultValue: edit.aliases.join('，'), placeholder: "\u4F8B\u5982\uFF1A\u5B58\u50A8\u65B9\u6848\uFF0C\u6811\u8393\u6D3E\u786C\u76D8" })),
-            React.createElement("small", null, "\u804A\u5929\u65F6\u63D0\u5230\u4EFB\u4E00\u77ED\u8BED\uFF0C\u5C31\u80FD\u63A5\u7EED\u8FD9\u6761\u5907\u5FD8\u5F55\u3002"),
+            React.createElement("small", null, "\u804A\u5929\u65F6\u63D0\u5230\u4EFB\u4E00\u77ED\u8BED\uFF0C\u52A9\u624B\u5C31\u80FD\u81EA\u52A8\u53EC\u56DE\u8FD9\u6761\u5907\u5FD8\u5F55\u3002"),
             React.createElement("label", null,
                 "\u5DF2\u786E\u5B9A\u7684\u4E8B",
                 React.createElement("textarea", { name: "decision", required: true, maxLength: 600, defaultValue: edit.decision })),
             React.createElement("label", null,
                 "\u5F85\u786E\u8BA4\u7684\u95EE\u9898",
-                React.createElement("textarea", { name: "openQuestion", maxLength: 400, defaultValue: edit.openQuestion })),
+                React.createElement("textarea", { name: "openQuestion", maxLength: 400, defaultValue: edit.openQuestion, placeholder: "\u9009\u586B\u2026" })),
             React.createElement("label", null,
                 "\u4E0B\u4E00\u6B65",
-                React.createElement("textarea", { name: "nextStep", maxLength: 400, defaultValue: edit.nextStep })),
-            React.createElement("div", { className: "pa-actions" },
+                React.createElement("textarea", { name: "nextStep", maxLength: 400, defaultValue: edit.nextStep, placeholder: "\u9009\u586B\u2026" })),
+            confirmDelete ? (React.createElement("div", { className: "pa-inline-confirm", role: "alert" },
+                React.createElement("span", null, "\u4ECE\u5907\u5FD8\u5F55\u5220\u9664\u8FD9\u4E2A\u8BDD\u9898\uFF1F\uFF08\u5DF2\u6709\u804A\u5929\u8BB0\u5F55\u4F1A\u4FDD\u7559\uFF09"),
+                React.createElement("div", { className: "pa-actions" },
+                    React.createElement("button", { type: "button", className: "pa-danger-btn", disabled: busy, onClick: () => load({ action: 'remove', id: edit.id, revision: data.revision }) }, "\u786E\u8BA4\u5220\u9664"),
+                    React.createElement("button", { type: "button", disabled: busy, onClick: () => setConfirmDelete(false) }, "\u4FDD\u7559\u8BDD\u9898")))) : (React.createElement("div", { className: "pa-actions" },
                 React.createElement("button", { className: "pa-solid", disabled: busy }, "\u4FDD\u5B58"),
-                React.createElement("button", { type: "button", disabled: busy, onClick: () => { setEdit(null); setMessage(''); } }, "\u53D6\u6D88"),
-                !edit.draftId && data.topics.some(t => t.id === edit.id) && (React.createElement("button", { type: "button", disabled: busy, onClick: () => {
-                        if (confirm('从备忘录删除这个话题？已有聊天记录会保留。'))
-                            load({ action: 'remove', id: edit.id, revision: data.revision });
-                    } }, "\u5220\u9664"))))) : (React.createElement(React.Fragment, null,
-            (data.topics.length + data.drafts.length >= 5 || query) && (React.createElement("input", { className: "pa-search", type: "search", "aria-label": "\u641C\u7D22\u8BDD\u9898", placeholder: "\u641C\u7D22\u77ED\u8BED\u3001\u51B3\u5B9A\u6216\u4E0B\u4E00\u6B65", value: query, onChange: e => setQuery(e.target.value) })),
-            React.createElement("button", { className: "pa-solid", onClick: () => setEdit({ id: 'topic-' + crypto.randomUUID(), version: 1, aliases: [] }) }, "\u65B0\u5EFA\u8BDD\u9898"),
-            query && !drafts.length && !visible.length && React.createElement("p", null, "\u6CA1\u627E\u5230\u5339\u914D\u7684\u8BDD\u9898\u3002"),
-            drafts.map(d => (React.createElement("article", { key: d.id },
-                React.createElement("small", null,
+                React.createElement("button", { type: "button", disabled: busy, onClick: () => { cancelLeave?.(); setEdit(null); setConfirmDelete(false); setMessage(''); } }, "\u53D6\u6D88"),
+                !edit.draftId && data.topics.some(t => t.id === edit.id) && (React.createElement("button", { type: "button", className: "pa-quiet-danger", disabled: busy, onClick: () => setConfirmDelete(true) }, "\u5220\u9664")))))) : (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "pa-topics-toolbar" },
+                (data.topics.length + data.drafts.length >= 5 || query) && (React.createElement("input", { className: "pa-search", type: "search", "aria-label": "\u641C\u7D22\u8BDD\u9898", placeholder: "\u641C\u7D22\u77ED\u8BED\u3001\u51B3\u5B9A\u6216\u4E0B\u4E00\u6B65\u2026", value: query, onChange: e => setQuery(e.target.value) })),
+                React.createElement("button", { className: "pa-solid", onClick: () => { setConfirmDelete(false); setEdit({ id: 'topic-' + crypto.randomUUID(), version: 1, aliases: [] }); } }, "\u65B0\u5EFA\u8BDD\u9898")),
+            query && !drafts.length && !visible.length && React.createElement("p", { className: "pa-empty-hint" }, "\u6CA1\u627E\u5230\u5339\u914D\u7684\u8BDD\u9898\u3002"),
+            drafts.map(d => (React.createElement("article", { key: d.id, className: "pa-topic-card pa-topic-draft" },
+                React.createElement("span", { className: "pa-topic-badge pa-badge-amber" },
                     "\u5F85\u6838\u5BF9 \u00B7 \u7B2C ",
                     d.turn,
                     " \u8F6E"),
                 React.createElement("h3", null, d.alias),
                 React.createElement("p", null, d.decision),
                 React.createElement("div", { className: "pa-actions" },
-                    React.createElement("button", { disabled: busy, onClick: () => review(d, data) }, "\u6838\u5BF9\u8349\u7A3F"),
+                    React.createElement("button", { className: "pa-solid", disabled: busy, onClick: () => review(d, data) }, "\u6838\u5BF9\u8349\u7A3F"),
                     React.createElement("button", { disabled: busy, onClick: () => load({ action: 'dismiss', id: d.id }) }, "\u5FFD\u7565"))))),
-            !data.topics.length && !data.drafts.length && React.createElement("p", null, "\u8BB0\u4E0B\u5DF2\u786E\u5B9A\u7684\u4E8B\u3001\u5F85\u786E\u8BA4\u7684\u95EE\u9898\u548C\u4E0B\u4E00\u6B65\u3002\u4E0B\u6B21\u63D0\u5230\u89E6\u53D1\u77ED\u8BED\uFF0C\u52A9\u624B\u5C31\u80FD\u63A5\u7740\u804A\u3002"),
-            recalled.some(item => !data.topics.some(t => t.id === item.id)) && React.createElement("p", null, "\u672C\u8F6E\u5F15\u7528\u7684\u90E8\u5206\u8BDD\u9898\u5DF2\u5220\u9664\u3002"),
-            visible.sort((a, b) => Number(ids.includes(b.id)) - Number(ids.includes(a.id))).map(t => (React.createElement("article", { key: t.id },
-                ids.includes(t.id) && React.createElement("small", null,
+            !data.topics.length && !data.drafts.length && (React.createElement("div", { className: "pa-empty" },
+                React.createElement(Icon, { name: "topics", size: 26 }),
+                React.createElement("p", null, "\u8BB0\u4E0B\u5DF2\u786E\u5B9A\u7684\u4E8B\u3001\u5F85\u786E\u8BA4\u7684\u95EE\u9898\u548C\u4E0B\u4E00\u6B65\u3002\u4E0B\u6B21\u63D0\u5230\u89E6\u53D1\u77ED\u8BED\uFF0C\u52A9\u624B\u5C31\u80FD\u65E0\u7F1D\u63A5\u7740\u804A\u3002"))),
+            recalled.some(item => !data.topics.some(t => t.id === item.id)) && React.createElement("p", { className: "pa-empty-hint" }, "\u672C\u8F6E\u5F15\u7528\u7684\u90E8\u5206\u8BDD\u9898\u5DF2\u5220\u9664\u3002"),
+            visible.sort((a, b) => Number(ids.includes(b.id)) - Number(ids.includes(a.id))).map(t => (React.createElement("article", { key: t.id, className: "pa-topic-card", "data-recalled": ids.includes(t.id) || undefined },
+                ids.includes(t.id) && (React.createElement("span", { className: "pa-topic-badge" },
                     "\u672C\u8F6E\u63A5\u7EED",
                     recalled.find(item => item.id === t.id)?.version < t.version ? ' · 此后已更新' : '',
                     " \u00B7 \u5F53\u524D\u7248\u672C ",
-                    t.version),
+                    t.version)),
                 React.createElement("h3", null, t.aliases[0]),
-                t.aliases.length > 1 && React.createElement("p", { className: "pa-subtitle" }, t.aliases.slice(1).join(' · ')),
-                React.createElement("p", null, t.decision),
-                t.source && React.createElement("small", null,
+                t.aliases.length > 1 && React.createElement("div", { className: "pa-alias-chips" }, t.aliases.slice(1).map(a => React.createElement("span", { key: a, className: "pa-alias-chip" }, a))),
+                React.createElement("p", { className: "pa-topic-decision" }, t.decision),
+                t.openQuestion && React.createElement("p", { className: "pa-topic-sub" },
+                    React.createElement("strong", null, "\u5F85\u786E\u8BA4"),
+                    " \u00B7 ",
+                    t.openQuestion),
+                t.nextStep && React.createElement("p", { className: "pa-topic-sub" },
+                    React.createElement("strong", null, "\u4E0B\u4E00\u6B65"),
+                    " \u00B7 ",
+                    t.nextStep),
+                t.source && React.createElement("small", { className: "pa-topic-source" },
                     "\u6765\u6E90 \u00B7 ",
                     t.source),
-                t.openQuestion && React.createElement("p", null,
-                    "\u5F85\u786E\u8BA4 \u00B7 ",
-                    t.openQuestion),
-                t.nextStep && React.createElement("p", null,
-                    "\u4E0B\u4E00\u6B65 \u00B7 ",
-                    t.nextStep),
                 React.createElement("div", { className: "pa-actions" },
                     React.createElement("button", { onClick: () => { if (!resume(t.aliases[0]))
                             setMessage('输入框暂不可用。'); } }, "\u63A5\u7740\u804A"),
-                    React.createElement("button", { onClick: () => setEdit(t) }, "\u7F16\u8F91")))))))));
+                    React.createElement("button", { onClick: () => { setConfirmDelete(false); setEdit(t); } }, "\u7F16\u8F91")))))))));
 }
 const inject = ['remote', 'layout', 'sessions', 'uiWorkspace', 'slots', 'workspaces', 'conversation', 'theme'];
 const PALETTE_KEY = 'personal-agent:palette:v1';
 const NAME_KEY = 'personal-agent:name:v1';
 function readPalette() {
     try {
-        return localStorage.getItem(PALETTE_KEY) === 'warm' ? 'warm' : 'sky';
+        return localStorage.getItem(PALETTE_KEY) === 'sky' ? 'sky' : 'warm';
     }
     catch {
-        return 'sky';
+        return 'warm';
     }
 }
 function readAgentName() {
@@ -1106,8 +1814,10 @@ async function apply(ctx) {
     const sessions = ctx.sessions.list;
     const workspaces = ctx.workspaces.list;
     const listeners = new Set();
+    let toastSeq = 0;
     let snapshot = {
         mode: 'chat',
+        welcome: true,
         main: null,
         tasks: [],
         drafts: [],
@@ -1120,18 +1830,36 @@ async function apply(ctx) {
         unfoldedTurns: {},
         connection: 'starting',
         dialog: null,
+        pendingLeave: null,
+        toasts: [],
+        dockOpen: false,
+        activeDockTab: null,
         error: '',
     };
     const source = {
         getSnapshot: () => snapshot,
         subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     };
+    function readDockState() {
+        const sr = ctx.get('sidebarRight');
+        if (!sr)
+            return { dockOpen: false, activeDockTab: null };
+        try {
+            const expanded = Boolean(sr.isExpanded());
+            const activeTab = expanded ? (sr.active()?.kind ?? 'dock') : null;
+            return { dockOpen: expanded, activeDockTab: activeTab };
+        }
+        catch {
+            return { dockOpen: false, activeDockTab: null };
+        }
+    }
     // A previously selected workbench session may still be mounted on startup.
     // Never present its composer as the personal conversation during resolution.
     function syncSelection() {
         root.toggleAttribute('data-personal-loading', snapshot.mode === 'chat' && (!snapshot.main || selected() !== snapshot.main));
         root.dataset.personalPalette = snapshot.palette;
-        root.toggleAttribute('data-personal-drawer', Boolean(snapshot.mode === 'chat' && snapshot.dialog && !['theme', 'menu', 'status'].includes(snapshot.dialog.kind)));
+        root.toggleAttribute('data-personal-drawer', Boolean(snapshot.mode === 'chat' && snapshot.dialog && !['theme', 'menu', 'status', 'command'].includes(snapshot.dialog.kind)));
+        root.toggleAttribute('data-personal-dock', Boolean(snapshot.mode === 'chat' && snapshot.dockOpen));
     }
     function update(changes) {
         if (signal.aborted)
@@ -1141,6 +1869,18 @@ async function apply(ctx) {
         syncSelection();
         for (const notify of listeners)
             notify();
+    }
+    function notify(text, tone = 'info') {
+        const id = ++toastSeq;
+        const next = [...snapshot.toasts.slice(-2), { id, text, tone }];
+        update({ toasts: next });
+        setTimeout(() => {
+            if (!signal.aborted)
+                update({ toasts: snapshot.toasts.filter(item => item.id !== id) });
+        }, 2600);
+    }
+    function dismissToast(id) {
+        update({ toasts: snapshot.toasts.filter(item => item.id !== id) });
     }
     function setPalette(next) {
         const value = next === 'sky' ? 'sky' : 'warm';
@@ -1206,8 +1946,11 @@ async function apply(ctx) {
                 const row = saved.key && scroll.querySelector('[data-chat-anchor-key="' + CSS.escape(saved.key) + '"]');
                 const target = saved.bottom ? scroll.scrollHeight - scroll.clientHeight :
                     row ? scroll.scrollTop + row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - saved.offset : saved.top;
-                if (Math.abs(scroll.scrollTop - target) > 1)
+                if (Math.abs(scroll.scrollTop - target) > 1) {
+                    // Publish the restored position before the host measures the next frame.
                     scroll.scrollTop = target;
+                    scroll.dispatchEvent(new Event('scroll'));
+                }
             }
             if (performance.now() < until)
                 requestAnimationFrame(adjust);
@@ -1216,13 +1959,86 @@ async function apply(ctx) {
         }
         requestAnimationFrame(adjust);
     }
+    function closeDockInChat() {
+        const sr = ctx.get('sidebarRight');
+        if (sr && sr.isExpanded()) {
+            try {
+                sr.toggleExpanded();
+            }
+            catch { }
+        }
+    }
     function show(mode) {
         if (mode === 'workbench' && snapshot.mode === 'chat')
             remember();
         if (mode === 'chat' && document.querySelector('#root [data-sidebar-drawer]:not([data-sidebar-collapsed])')) {
             ctx.layout.toggleSidebar();
         }
-        update({ mode, dialog: null, error: '' });
+        update({ mode, dialog: null, pendingLeave: null, error: '', ...readDockState() });
+    }
+    function toggleDockTab(kind) {
+        if (snapshot.mode === 'chat' && snapshot.dialog) {
+            return requestLeave(() => {
+                update({ dialog: null, pendingLeave: null });
+                applyDockTab(kind);
+            });
+        }
+        applyDockTab(kind);
+    }
+    function applyDockTab(kind) {
+        const sr = ctx.get('sidebarRight');
+        if (!sr) {
+            show('workbench');
+            return;
+        }
+        try {
+            if (snapshot.mode === 'chat') {
+                ctx.layout.selectPanel(null);
+            }
+            const isExp = sr.isExpanded();
+            const activeKind = sr.active()?.kind;
+            if (isExp && (!kind || activeKind === kind)) {
+                sr.toggleExpanded();
+            }
+            else if (kind) {
+                sr.openTab(kind);
+            }
+            else {
+                sr.toggleExpanded();
+            }
+            setTimeout(() => update(readDockState()), 20);
+        }
+        catch {
+            show('workbench');
+        }
+    }
+    // Animate explicit navigation only. Reconciliation must stay synchronous.
+    let transition;
+    function switchView(mode, applyView) {
+        if (transition || signal.aborted)
+            return;
+        if (snapshot.mode === mode || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return applyView();
+        }
+        root.dataset.personalSwitch = mode;
+        transition = document.startViewTransition(() => {
+            if (!signal.aborted)
+                applyView();
+        });
+        transition.ready.catch(() => { }); // A hidden tab can skip the animation.
+        transition.finished.finally(() => {
+            transition = null;
+            delete root.dataset.personalSwitch;
+        });
+    }
+    function openWorkbenchPanel(panelId = null) {
+        requestLeave(() => switchView('workbench', () => {
+            show('workbench');
+            try {
+                ctx.layout.selectPanel(panelId);
+            }
+            catch { }
+        }));
     }
     const unmount = await ctx.remote.$mount(personalRemote(z));
     const api = ctx.get('remote.personal');
@@ -1286,25 +2102,57 @@ async function apply(ctx) {
             ctx.layout.selectPanel(null);
             return;
         }
+        closeDockInChat();
         show('chat');
         void openMain();
     }
-    function canLeavePanel() {
+    function isTopicFormDirty() {
         if (snapshot.dialog?.kind !== 'topics')
-            return true;
+            return false;
         const form = document.querySelector('.pa-dialog[data-panel="topics"] form');
-        const dirty = form && Array.from(form.elements).some(el => el.defaultValue != null && el.value !== el.defaultValue);
-        return !dirty || confirm('放弃还没保存的改动？');
+        return Boolean(form && Array.from(form.elements).some(el => el.defaultValue != null && el.value !== el.defaultValue));
+    }
+    function requestLeave(proceed) {
+        if (!isTopicFormDirty()) {
+            update({ pendingLeave: null });
+            proceed();
+            return;
+        }
+        update({ pendingLeave: { proceed } });
+    }
+    function confirmLeave() {
+        const fn = snapshot.pendingLeave?.proceed;
+        update({ pendingLeave: null });
+        if (fn)
+            fn();
+    }
+    function cancelLeave() {
+        update({ pendingLeave: null });
     }
     function dialog(value) {
-        if (canLeavePanel())
-            update({ dialog: value });
+        requestLeave(() => {
+            if (value && !['theme', 'menu', 'status', 'command'].includes(value.kind) && snapshot.dockOpen && innerWidth < 1440) {
+                closeDockInChat();
+            }
+            update({ dialog: value, pendingLeave: null, ...readDockState() });
+        });
     }
     document.addEventListener('keydown', event => {
-        if (snapshot.mode === 'chat' && snapshot.main && !event.isComposing && (!snapshot.dialog || snapshot.dialog.kind === 'search') &&
-            (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
-            event.preventDefault();
-            dialog(snapshot.dialog?.kind === 'search' ? null : { kind: 'search' });
+        if (event.isComposing)
+            return;
+        const primary = event.ctrlKey || event.metaKey;
+        const key = event.key.toLowerCase();
+        if (snapshot.main && primary && ((event.shiftKey && key === 'f') || (!event.shiftKey && !event.altKey && key === 'k'))) {
+            if (snapshot.mode === 'chat' && (!snapshot.dialog || ['search', 'command'].includes(snapshot.dialog.kind))) {
+                event.preventDefault();
+                const targetKind = event.shiftKey && key === 'f' ? 'search' : 'command';
+                dialog(snapshot.dialog?.kind === targetKind ? null : { kind: targetKind });
+            }
+            else if (snapshot.mode === 'workbench' && !event.shiftKey && key === 'k') {
+                event.preventDefault();
+                home();
+                setTimeout(() => update({ dialog: { kind: 'command' } }), 40);
+            }
         }
     }, { signal });
     window.addEventListener('storage', event => {
@@ -1316,6 +2164,10 @@ async function apply(ctx) {
             alerts.sync(snapshot.tasks);
     }, { signal });
     async function jump(task) {
+        if (snapshot.mode !== 'chat') {
+            show('chat');
+            await openMain();
+        }
         const binding = ctx.sessions.binding(snapshot.main);
         const view = snapshot.dialog;
         if (task.originTurn != null)
@@ -1343,11 +2195,14 @@ async function apply(ctx) {
             offset,
             top: scroll.scrollTop + el.getBoundingClientRect().top - scroll.getBoundingClientRect().top - offset,
         };
-        dialog(null);
+        update({ welcome: false, dialog: null, pendingLeave: null });
         restore();
         requestAnimationFrame(() => {
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                el.querySelector('[data-message-bubble]')?.animate([{ outline: '2px solid var(--pa-accent)' }, { outline: '2px solid transparent' }], { duration: 1300 });
+                el.querySelector('[data-message-bubble]')?.animate([
+                    { boxShadow: '0 0 0 3px var(--pa-accent), 0 8px 24px color-mix(in srgb, var(--pa-accent) 22%, transparent)' },
+                    { boxShadow: '0 0 0 0px transparent, 0 0 0 transparent' },
+                ], { duration: 1400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
             }
         });
         return true;
@@ -1361,8 +2216,8 @@ async function apply(ctx) {
             update({ error: '暂时无法打开任务记录' });
         }
     }
-    function openPairing() {
-        dialog(null);
+    function openNativeSettings(tabPattern = null) {
+        update({ dialog: null, pendingLeave: null });
         setTimeout(() => {
             const mac = /Mac|iPhone|iPad/i.test(navigator.platform || '');
             document.dispatchEvent(new KeyboardEvent('keydown', {
@@ -1374,19 +2229,27 @@ async function apply(ctx) {
                 bubbles: true,
                 cancelable: true,
             }));
+            if (!tabPattern)
+                return;
             setTimeout(() => {
                 const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter(d => !d.classList.contains('pa-dialog'));
                 for (const dlg of dialogs) {
                     const tab = [...dlg.querySelectorAll('button, [role="tab"], [role="menuitem"]')]
-                        .find(b => /远程连接|Remote connection/i.test(b.textContent || ''));
+                        .find(b => tabPattern.test(b.textContent || ''));
                     if (tab) {
                         tab.click();
                         return;
                     }
                 }
                 show('workbench');
-            }, 60);
+            }, 65);
         }, 20);
+    }
+    function openPairing() {
+        openNativeSettings(/远程连接|Remote connection/i);
+    }
+    function openModelSettings() {
+        openNativeSettings(/模型|Models/i);
     }
     const alerts = createTaskAlerts(window, () => {
         if (snapshot.mode === 'chat' && !snapshot.dialog)
@@ -1405,18 +2268,54 @@ async function apply(ctx) {
         requestAnimationFrame(() => document.querySelector('[data-conversation-variant="main"] [data-composer-input]')?.focus());
         return true;
     }
+    function watchBlank(id, report) {
+        let current, stop;
+        function check() {
+            const session = ctx.sessions.binding(id)?.session;
+            if (current !== session) {
+                stop?.();
+                current = session;
+                stop = session?.subscribe(check);
+            }
+            const view = session?.getSnapshot();
+            report(view?.openState === 'open' && view.blank === true && !view.hasMore &&
+                !view.running && !view.pendingSubmissions.length && !view.promptError);
+        }
+        const unsubscribe = sessions.subscribe(check);
+        check();
+        return () => { unsubscribe(); stop?.(); };
+    }
+    function beginChat(event) {
+        if (!snapshot.welcome || snapshot.mode !== 'chat' || snapshot.dialog)
+            return;
+        if (event.target.closest?.('[data-composer-card]') && (event.type !== 'click' || event.target.closest('button[aria-busy]')))
+            update({ welcome: false });
+    }
+    document.addEventListener('compositionstart', beginChat, { capture: true, signal });
+    document.addEventListener('beforeinput', beginChat, { capture: true, signal });
+    document.addEventListener('input', beginChat, { capture: true, signal });
+    document.addEventListener('click', beginChat, { capture: true, signal });
     const face = {
+        watchBlank, remember, restore,
         alerts,
         hooks: { personal: source },
         setTheme: value => ctx.theme.setTheme(value),
         setPalette,
         setAgentName,
         toggleTurnFold,
+        toggleDockTab,
+        openWorkbenchPanel,
         openPairing,
+        openModelSettings,
+        openNativeSettings: () => openNativeSettings(null),
+        notify,
+        dismissToast,
+        confirmLeave,
+        cancelLeave,
         fillPrompt,
         home,
-        workbench: () => { if (canLeavePanel())
-            show('workbench'); },
+        returnToAssistant: () => switchView('chat', home),
+        workbench: () => openWorkbenchPanel(null),
         dialog,
         request,
         jump,
@@ -1424,26 +2323,48 @@ async function apply(ctx) {
         resume: alias => {
             const ok = fillPrompt(alias + '，', true);
             if (ok)
-                dialog(null);
+                update({ welcome: false, dialog: null, pendingLeave: null });
             return ok;
         },
     };
     const register = (name, id, component) => ctx.slots.register({ name, id, inject: () => face }, component);
-    update({});
+    update(readDockState());
     const disposers = [
-        register('conversation.session.header.utilities', 'personal.return', ReturnHome),
+        register('sidebar.session.action', 'personal.return', AssistantLink),
+        // Restricted peers without session/create have no New Session row.
+        register('sidebar.footer.action', 'personal.return-fallback', AssistantLink),
         ctx.slots.register({
             name: 'conversation.input.placeholder',
             priority: 100,
             select: ({ sessionId }) => snapshot.mode === 'chat' && sessionId === snapshot.main ? true : null,
-        }, () => '和' + snapshot.agentName + '聊聊，或交代一件事…'),
-        register('shell.overlay', 'personal.navigation', Navigation),
+        }, () => '想说什么，慢慢来…'),
+        ctx.slots.register({
+            name: 'shell.overlay', id: 'personal.navigation', inject: () => face,
+            children: {
+                'personal-agent.space.item': { kind: 'list', scope: 'root' },
+                'personal-agent.space.page': { kind: 'keyed', scope: 'root' },
+            },
+        }, Navigation),
+        register('personal-agent.space.item', 'agenda', AgendaItem),
+        ctx.slots.register({ name: 'personal-agent.space.page', key: 'agenda', inject: () => face }, AgendaPage),
         register('conversation.chat.turnTail', 'personal.task', InlineTasks),
-        register('conversation.input.overlay', 'personal.notice', Notice),
         register('conversation.input.left', 'personal.attach', Attach),
     ];
+    // Observe right-sidebar dock open/close mutations so personal chat layout tracks live files/terminal dock cleanly
+    const dockObserver = new MutationObserver(() => {
+        const next = readDockState();
+        if (next.dockOpen !== snapshot.dockOpen || next.activeDockTab !== snapshot.activeDockTab) {
+            update(next);
+        }
+    });
+    dockObserver.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-rightbar-collapsed', 'data-sidebar-right-open'] });
+    disposers.push(() => dockObserver.disconnect());
     let timer;
     function reconcile() {
+        const dock = readDockState();
+        if (dock.dockOpen !== snapshot.dockOpen || dock.activeDockTab !== snapshot.activeDockTab) {
+            snapshot = { ...snapshot, ...dock };
+        }
         syncSelection();
         if (opening || !snapshot.main || snapshot.mode !== 'chat')
             return;
@@ -1457,6 +2378,13 @@ async function apply(ctx) {
             timer = setTimeout(() => { timer = undefined; reconcile(); }, 30);
     }
     disposers.push(sessions.subscribe(schedule), workspaces.subscribe(schedule));
+    if (ctx.layout?.panelInfo) {
+        disposers.push(ctx.layout.panelInfo.subscribe(() => {
+            const activeId = ctx.layout.panelInfo.getSnapshot()?.activePanelId;
+            if (activeId && snapshot.mode === 'chat')
+                show('workbench');
+        }));
+    }
     async function follow() {
         let delay = 800;
         while (!signal.aborted) {
@@ -1497,6 +2425,7 @@ async function apply(ctx) {
     return async () => {
         alerts.close();
         controller.abort();
+        transition?.skipTransition();
         clearTimeout(timer);
         for (const dispose of disposers.reverse())
             dispose();
@@ -1504,6 +2433,7 @@ async function apply(ctx) {
         delete root.dataset.personalLoading;
         delete root.dataset.personalPalette;
         delete root.dataset.personalDrawer;
+        delete root.dataset.personalDock;
         await unmount();
     };
 }

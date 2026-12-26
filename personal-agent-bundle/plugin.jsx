@@ -4,9 +4,9 @@ const NAME_KEY = 'personal-agent:name:v1'
 
 function readPalette() {
   try {
-    return localStorage.getItem(PALETTE_KEY) === 'warm' ? 'warm' : 'sky'
+    return localStorage.getItem(PALETTE_KEY) === 'sky' ? 'sky' : 'warm'
   } catch {
-    return 'sky'
+    return 'warm'
   }
 }
 
@@ -26,8 +26,10 @@ async function apply(ctx) {
   const sessions = ctx.sessions.list
   const workspaces = ctx.workspaces.list
   const listeners = new Set()
+  let toastSeq = 0
   let snapshot = {
     mode: 'chat',
+    welcome: true,
     main: null,
     tasks: [],
     drafts: [],
@@ -40,18 +42,36 @@ async function apply(ctx) {
     unfoldedTurns: {},
     connection: 'starting',
     dialog: null,
+    pendingLeave: null,
+    toasts: [],
+    dockOpen: false,
+    activeDockTab: null,
     error: '',
   }
   const source = {
     getSnapshot: () => snapshot,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn) },
   }
+
+  function readDockState() {
+    const sr = ctx.get('sidebarRight')
+    if (!sr) return { dockOpen: false, activeDockTab: null }
+    try {
+      const expanded = Boolean(sr.isExpanded())
+      const activeTab = expanded ? (sr.active()?.kind ?? 'dock') : null
+      return { dockOpen: expanded, activeDockTab: activeTab }
+    } catch {
+      return { dockOpen: false, activeDockTab: null }
+    }
+  }
+
   // A previously selected workbench session may still be mounted on startup.
   // Never present its composer as the personal conversation during resolution.
   function syncSelection() {
     root.toggleAttribute('data-personal-loading', snapshot.mode === 'chat' && (!snapshot.main || selected() !== snapshot.main))
     root.dataset.personalPalette = snapshot.palette
-    root.toggleAttribute('data-personal-drawer', Boolean(snapshot.mode === 'chat' && snapshot.dialog && !['theme', 'menu', 'status'].includes(snapshot.dialog.kind)))
+    root.toggleAttribute('data-personal-drawer', Boolean(snapshot.mode === 'chat' && snapshot.dialog && !['theme', 'menu', 'status', 'command'].includes(snapshot.dialog.kind)))
+    root.toggleAttribute('data-personal-dock', Boolean(snapshot.mode === 'chat' && snapshot.dockOpen))
   }
   function update(changes) {
     if (signal.aborted) return
@@ -59,6 +79,17 @@ async function apply(ctx) {
     root.dataset.personalView = snapshot.mode
     syncSelection()
     for (const notify of listeners) notify()
+  }
+  function notify(text, tone = 'info') {
+    const id = ++toastSeq
+    const next = [...snapshot.toasts.slice(-2), { id, text, tone }]
+    update({ toasts: next })
+    setTimeout(() => {
+      if (!signal.aborted) update({ toasts: snapshot.toasts.filter(item => item.id !== id) })
+    }, 2600)
+  }
+  function dismissToast(id) {
+    update({ toasts: snapshot.toasts.filter(item => item.id !== id) })
   }
   function setPalette(next) {
     const value = next === 'sky' ? 'sky' : 'warm'
@@ -115,19 +146,85 @@ async function apply(ctx) {
         const row = saved.key && scroll.querySelector('[data-chat-anchor-key="' + CSS.escape(saved.key) + '"]')
         const target = saved.bottom ? scroll.scrollHeight - scroll.clientHeight :
           row ? scroll.scrollTop + row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - saved.offset : saved.top
-        if (Math.abs(scroll.scrollTop - target) > 1) scroll.scrollTop = target
+        if (Math.abs(scroll.scrollTop - target) > 1) {
+          // Publish the restored position before the host measures the next frame.
+          scroll.scrollTop = target
+          scroll.dispatchEvent(new Event('scroll'))
+        }
       }
       if (performance.now() < until) requestAnimationFrame(adjust)
       else stop.abort()
     }
     requestAnimationFrame(adjust)
   }
+  function closeDockInChat() {
+    const sr = ctx.get('sidebarRight')
+    if (sr && sr.isExpanded()) {
+      try { sr.toggleExpanded() } catch {}
+    }
+  }
   function show(mode) {
     if (mode === 'workbench' && snapshot.mode === 'chat') remember()
     if (mode === 'chat' && document.querySelector('#root [data-sidebar-drawer]:not([data-sidebar-collapsed])')) {
       ctx.layout.toggleSidebar()
     }
-    update({ mode, dialog: null, error: '' })
+    update({ mode, dialog: null, pendingLeave: null, error: '', ...readDockState() })
+  }
+  function toggleDockTab(kind) {
+    if (snapshot.mode === 'chat' && snapshot.dialog) {
+      return requestLeave(() => {
+        update({ dialog: null, pendingLeave: null })
+        applyDockTab(kind)
+      })
+    }
+    applyDockTab(kind)
+  }
+  function applyDockTab(kind) {
+    const sr = ctx.get('sidebarRight')
+    if (!sr) {
+      show('workbench')
+      return
+    }
+    try {
+      if (snapshot.mode === 'chat') {
+        ctx.layout.selectPanel(null)
+      }
+      const isExp = sr.isExpanded()
+      const activeKind = sr.active()?.kind
+      if (isExp && (!kind || activeKind === kind)) {
+        sr.toggleExpanded()
+      } else if (kind) {
+        sr.openTab(kind)
+      } else {
+        sr.toggleExpanded()
+      }
+      setTimeout(() => update(readDockState()), 20)
+    } catch {
+      show('workbench')
+    }
+  }
+  // Animate explicit navigation only. Reconciliation must stay synchronous.
+  let transition
+  function switchView(mode, applyView) {
+    if (transition || signal.aborted) return
+    if (snapshot.mode === mode || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return applyView()
+    }
+    root.dataset.personalSwitch = mode
+    transition = document.startViewTransition(() => {
+      if (!signal.aborted) applyView()
+    })
+    transition.ready.catch(() => {}) // A hidden tab can skip the animation.
+    transition.finished.finally(() => {
+      transition = null
+      delete root.dataset.personalSwitch
+    })
+  }
+  function openWorkbenchPanel(panelId = null) {
+    requestLeave(() => switchView('workbench', () => {
+      show('workbench')
+      try { ctx.layout.selectPanel(panelId) } catch {}
+    }))
   }
   const unmount = await ctx.remote.$mount(personalRemote(z))
   const api = ctx.get('remote.personal')
@@ -173,23 +270,53 @@ async function apply(ctx) {
       ctx.layout.selectPanel(null)
       return
     }
+    closeDockInChat()
     show('chat')
     void openMain()
   }
-  function canLeavePanel() {
-    if (snapshot.dialog?.kind !== 'topics') return true
+  function isTopicFormDirty() {
+    if (snapshot.dialog?.kind !== 'topics') return false
     const form = document.querySelector('.pa-dialog[data-panel="topics"] form')
-    const dirty = form && Array.from(form.elements).some(el => el.defaultValue != null && el.value !== el.defaultValue)
-    return !dirty || confirm('放弃还没保存的改动？')
+    return Boolean(form && Array.from(form.elements).some(el => el.defaultValue != null && el.value !== el.defaultValue))
+  }
+  function requestLeave(proceed) {
+    if (!isTopicFormDirty()) {
+      update({ pendingLeave: null })
+      proceed()
+      return
+    }
+    update({ pendingLeave: { proceed } })
+  }
+  function confirmLeave() {
+    const fn = snapshot.pendingLeave?.proceed
+    update({ pendingLeave: null })
+    if (fn) fn()
+  }
+  function cancelLeave() {
+    update({ pendingLeave: null })
   }
   function dialog(value) {
-    if (canLeavePanel()) update({ dialog: value })
+    requestLeave(() => {
+      if (value && !['theme', 'menu', 'status', 'command'].includes(value.kind) && snapshot.dockOpen && innerWidth < 1440) {
+        closeDockInChat()
+      }
+      update({ dialog: value, pendingLeave: null, ...readDockState() })
+    })
   }
   document.addEventListener('keydown', event => {
-    if (snapshot.mode === 'chat' && snapshot.main && !event.isComposing && (!snapshot.dialog || snapshot.dialog.kind === 'search') &&
-      (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
-      event.preventDefault()
-      dialog(snapshot.dialog?.kind === 'search' ? null : { kind: 'search' })
+    if (event.isComposing) return
+    const primary = event.ctrlKey || event.metaKey
+    const key = event.key.toLowerCase()
+    if (snapshot.main && primary && ((event.shiftKey && key === 'f') || (!event.shiftKey && !event.altKey && key === 'k'))) {
+      if (snapshot.mode === 'chat' && (!snapshot.dialog || ['search', 'command'].includes(snapshot.dialog.kind))) {
+        event.preventDefault()
+        const targetKind = event.shiftKey && key === 'f' ? 'search' : 'command'
+        dialog(snapshot.dialog?.kind === targetKind ? null : { kind: targetKind })
+      } else if (snapshot.mode === 'workbench' && !event.shiftKey && key === 'k') {
+        event.preventDefault()
+        home()
+        setTimeout(() => update({ dialog: { kind: 'command' } }), 40)
+      }
     }
   }, { signal })
   window.addEventListener('storage', event => {
@@ -198,6 +325,10 @@ async function apply(ctx) {
     if (event.key === 'personal-agent:alerts:v1' && snapshot.connection === 'ready') alerts.sync(snapshot.tasks)
   }, { signal })
   async function jump(task) {
+    if (snapshot.mode !== 'chat') {
+      show('chat')
+      await openMain()
+    }
     const binding = ctx.sessions.binding(snapshot.main)
     const view = snapshot.dialog
     if (task.originTurn != null) toggleTurnFold(task.originTurn, true)
@@ -216,13 +347,16 @@ async function apply(ctx) {
       offset,
       top: scroll.scrollTop + el.getBoundingClientRect().top - scroll.getBoundingClientRect().top - offset,
     }
-    dialog(null)
+    update({ welcome:false, dialog: null, pendingLeave: null })
     restore()
     requestAnimationFrame(() => {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         el.querySelector('[data-message-bubble]')?.animate(
-          [{ outline: '2px solid var(--pa-accent)' }, { outline: '2px solid transparent' }],
-          { duration: 1300 },
+          [
+            { boxShadow: '0 0 0 3px var(--pa-accent), 0 8px 24px color-mix(in srgb, var(--pa-accent) 22%, transparent)' },
+            { boxShadow: '0 0 0 0px transparent, 0 0 0 transparent' },
+          ],
+          { duration: 1400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
         )
       }
     })
@@ -233,8 +367,8 @@ async function apply(ctx) {
     try { ctx.uiWorkspace.openSession({ parentSessionId: snapshot.main, childSessionId: task.childSessionId, mode: 'unknown' }) }
     catch { update({ error: '暂时无法打开任务记录' }) }
   }
-  function openPairing() {
-    dialog(null)
+  function openNativeSettings(tabPattern = null) {
+    update({ dialog: null, pendingLeave: null })
     setTimeout(() => {
       const mac = /Mac|iPhone|iPad/i.test(navigator.platform || '')
       document.dispatchEvent(new KeyboardEvent('keydown', {
@@ -246,16 +380,23 @@ async function apply(ctx) {
         bubbles: true,
         cancelable: true,
       }))
+      if (!tabPattern) return
       setTimeout(() => {
         const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter(d => !d.classList.contains('pa-dialog'))
         for (const dlg of dialogs) {
           const tab = [...dlg.querySelectorAll('button, [role="tab"], [role="menuitem"]')]
-            .find(b => /远程连接|Remote connection/i.test(b.textContent || ''))
+            .find(b => tabPattern.test(b.textContent || ''))
           if (tab) { tab.click(); return }
         }
         show('workbench')
-      }, 60)
+      }, 65)
     }, 20)
+  }
+  function openPairing() {
+    openNativeSettings(/远程连接|Remote connection/i)
+  }
+  function openModelSettings() {
+    openNativeSettings(/模型|Models/i)
   }
   const alerts = createTaskAlerts(window, () => {
     if (snapshot.mode === 'chat' && !snapshot.dialog) dialog({ kind: 'tasks' })
@@ -271,43 +412,101 @@ async function apply(ctx) {
     requestAnimationFrame(() => document.querySelector('[data-conversation-variant="main"] [data-composer-input]')?.focus())
     return true
   }
+  function watchBlank(id, report) {
+    let current, stop
+    function check() {
+      const session = ctx.sessions.binding(id)?.session
+      if (current !== session) {
+        stop?.()
+        current = session
+        stop = session?.subscribe(check)
+      }
+      const view = session?.getSnapshot()
+      report(view?.openState === 'open' && view.blank === true && !view.hasMore &&
+        !view.running && !view.pendingSubmissions.length && !view.promptError)
+    }
+    const unsubscribe = sessions.subscribe(check)
+    check()
+    return () => { unsubscribe(); stop?.() }
+  }
+  function beginChat(event) {
+    if (!snapshot.welcome || snapshot.mode !== 'chat' || snapshot.dialog) return
+    if (event.target.closest?.('[data-composer-card]') && (event.type !== 'click' || event.target.closest('button[aria-busy]'))) update({welcome:false})
+  }
+  document.addEventListener('compositionstart', beginChat, {capture:true,signal})
+  document.addEventListener('beforeinput', beginChat, {capture:true,signal})
+  document.addEventListener('input', beginChat, {capture:true,signal})
+  document.addEventListener('click', beginChat, {capture:true,signal})
   const face = {
+    watchBlank, remember, restore,
     alerts,
     hooks: { personal: source },
     setTheme: value => ctx.theme.setTheme(value),
     setPalette,
     setAgentName,
     toggleTurnFold,
+    toggleDockTab,
+    openWorkbenchPanel,
     openPairing,
+    openModelSettings,
+    openNativeSettings: () => openNativeSettings(null),
+    notify,
+    dismissToast,
+    confirmLeave,
+    cancelLeave,
     fillPrompt,
     home,
-    workbench: () => { if (canLeavePanel()) show('workbench') },
+    returnToAssistant: () => switchView('chat', home),
+    workbench: () => openWorkbenchPanel(null),
     dialog,
     request,
     jump,
     worker,
     resume: alias => {
       const ok = fillPrompt(alias + '，', true)
-      if (ok) dialog(null)
+      if (ok) update({ welcome:false, dialog: null, pendingLeave: null })
       return ok
     },
   }
   const register = (name, id, component) => ctx.slots.register({ name, id, inject: () => face }, component)
-  update({})
+  update(readDockState())
   const disposers = [
-    register('conversation.session.header.utilities', 'personal.return', ReturnHome),
+    register('sidebar.session.action', 'personal.return', AssistantLink),
+    // Restricted peers without session/create have no New Session row.
+    register('sidebar.footer.action', 'personal.return-fallback', AssistantLink),
     ctx.slots.register({
       name: 'conversation.input.placeholder',
       priority: 100,
       select: ({ sessionId }) => snapshot.mode === 'chat' && sessionId === snapshot.main ? true : null,
-    }, () => '和' + snapshot.agentName + '聊聊，或交代一件事…'),
-    register('shell.overlay', 'personal.navigation', Navigation),
+    }, () => '想说什么，慢慢来…'),
+    ctx.slots.register({
+      name: 'shell.overlay', id: 'personal.navigation', inject: () => face,
+      children: {
+        'personal-agent.space.item': { kind: 'list', scope: 'root' },
+        'personal-agent.space.page': { kind: 'keyed', scope: 'root' },
+      },
+    }, Navigation),
+    register('personal-agent.space.item', 'agenda', AgendaItem),
+    ctx.slots.register({name:'personal-agent.space.page', key:'agenda', inject: () => face}, AgendaPage),
     register('conversation.chat.turnTail', 'personal.task', InlineTasks),
-    register('conversation.input.overlay', 'personal.notice', Notice),
     register('conversation.input.left', 'personal.attach', Attach),
   ]
+  // Observe right-sidebar dock open/close mutations so personal chat layout tracks live files/terminal dock cleanly
+  const dockObserver = new MutationObserver(() => {
+    const next = readDockState()
+    if (next.dockOpen !== snapshot.dockOpen || next.activeDockTab !== snapshot.activeDockTab) {
+      update(next)
+    }
+  })
+  dockObserver.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-rightbar-collapsed', 'data-sidebar-right-open'] })
+  disposers.push(() => dockObserver.disconnect())
+
   let timer
   function reconcile() {
+    const dock = readDockState()
+    if (dock.dockOpen !== snapshot.dockOpen || dock.activeDockTab !== snapshot.activeDockTab) {
+      snapshot = { ...snapshot, ...dock }
+    }
     syncSelection()
     if (opening || !snapshot.main || snapshot.mode !== 'chat') return
     if (selected() && selected() !== snapshot.main) show('workbench')
@@ -317,6 +516,12 @@ async function apply(ctx) {
     if (timer === undefined) timer = setTimeout(() => { timer = undefined; reconcile() }, 30)
   }
   disposers.push(sessions.subscribe(schedule), workspaces.subscribe(schedule))
+  if (ctx.layout?.panelInfo) {
+    disposers.push(ctx.layout.panelInfo.subscribe(() => {
+      const activeId = ctx.layout.panelInfo.getSnapshot()?.activePanelId
+      if (activeId && snapshot.mode === 'chat') show('workbench')
+    }))
+  }
   async function follow() {
     let delay = 800
     while (!signal.aborted) {
@@ -353,12 +558,14 @@ async function apply(ctx) {
   return async () => {
     alerts.close()
     controller.abort()
+    transition?.skipTransition()
     clearTimeout(timer)
     for (const dispose of disposers.reverse()) dispose()
     delete root.dataset.personalView
     delete root.dataset.personalLoading
     delete root.dataset.personalPalette
     delete root.dataset.personalDrawer
+    delete root.dataset.personalDock
     await unmount()
   }
 }

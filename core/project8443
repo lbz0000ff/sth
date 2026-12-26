@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$HOME/pa/.runtime/node/bin/node" "$HOME/pa/.runtime/project8443/core/cli.mjs" "$@"

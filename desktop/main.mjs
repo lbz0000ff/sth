@@ -1,0 +1,254 @@
+import {app,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain} from 'electron'
+import {join} from 'node:path'
+import {readFile,writeFile} from 'node:fs/promises'
+import {writeFileSync,existsSync} from 'node:fs'
+import {shell,dialog} from 'electron'
+import {coreLink} from './core-link.mjs'
+import {loadDeployment} from '../personal-agent-config.mjs'
+import {monitor} from './service.mjs'
+
+const id='Local.Telemono.Desktop'
+const smoke=process.env.TELEMONO_TEST_HOME || process.env.LIUSHENG_TEST_HOME
+const verifyPi=smoke && process.argv.includes('--verify-pi')
+const previous=join(app.getPath('appData'),'留声')
+if(smoke) app.setPath('userData',smoke)
+else if(existsSync(join(previous,'host.json'))||existsSync(join(previous,'window.json')))app.setPath('userData',previous)
+app.setAppUserModelId(id)
+if(!app.requestSingleInstanceLock()) app.exit()
+else {
+  let win,tray,quitting=false,current,loaded,status='正在连接',lastNotice=0
+  let pi=true,tunnel,latency
+  const choice=join(app.getPath('userData'),'host.json')
+  async function switchHost(next){
+    if(next===pi)return menu()
+    const {response}=await dialog.showMessageBox(win,{type:'question',title:'Telemono',
+      message:'切换到'+(next?'树莓派':'Windows 本机')+'？',detail:'桌面窗口将重新打开。两台主机的历史独立，请先保存草稿。后台任务会留在原主机上继续运行。',
+      buttons:['切换主机','取消'],defaultId:1,cancelId:1})
+    if(response!==0)return menu()
+    await writeFile(choice,JSON.stringify({host:next?'pi':'local'}))
+    app.relaunch()
+    app.quit()
+  }
+  const preferences=join(app.getPath('userData'),'window.json')
+  const started=performance.now()
+  function pin(){win.setAlwaysOnTop(!win.isAlwaysOnTop());menu()}
+  const show=()=>{if(!win)return; if(win.isMinimized())win.restore();win.show();win.focus()}
+  app.on('second-instance',()=>{if(!smoke)show()})
+  app.on('before-quit',()=>{
+    quitting=true
+    tunnel?.close()
+    if(!smoke && win && !win.isDestroyed()){
+      const {width,height}=win.getNormalBounds()
+      try{writeFileSync(preferences,JSON.stringify({width,height,zoom:win.webContents.getZoomFactor()}))}catch{}
+    }
+  })
+  app.on('will-quit',()=>globalShortcut.unregisterAll())
+  function menu(){
+    if(!tray)return
+    tray.setContextMenu(Menu.buildFromTemplate([
+      {label:(pi?'树莓派':'Windows 本机')+' · '+status+(pi&&latency!=null?' · '+latency+' ms':''),enabled:false},
+      {label:'切换主机',submenu:[
+        {label:'树莓派 · SSH',type:'radio',checked:pi,click:()=>switchHost(true)},
+        {label:'Windows 本机',type:'radio',checked:!pi,click:()=>switchHost(false)}
+      ]},
+      {label:'打开Telemono',click:show,accelerator:globalShortcut.isRegistered('Ctrl+Alt+L')?'Ctrl+Alt+L':undefined},
+      {label:'窗口置顶',type:'checkbox',checked:win.isAlwaysOnTop(),accelerator:'Ctrl+Shift+T',click:pin},
+      {label:'登录时后台启动',type:'checkbox',checked:app.getLoginItemSettings({args:['--hidden']}).openAtLogin,
+        click:item=>{app.setLoginItemSettings({openAtLogin:item.checked,args:['--hidden']});menu()}},
+      {label:'退出桌面端（保留服务）',click:()=>app.quit()}
+    ]))
+  }
+  async function start(){
+    await app.whenReady()
+    pi=smoke?!!verifyPi:(await readFile(choice,'utf8').then(JSON.parse).catch(()=>null))?.host!=='local'
+    const icon=join(import.meta.dirname,'icon.png')
+    const styles=readFile(join(import.meta.dirname,'window.css'),'utf8')
+    const prefs=await readFile(preferences,'utf8').then(JSON.parse).catch(()=>null)
+    const size=(v,d)=>Number.isInteger(v)&&v>=420&&v<=7680?v:d
+    win=new BrowserWindow({width:size(prefs?.width,1180),height:size(prefs?.height,820),minWidth:380,minHeight:420,show:false,title:'Telemono',icon,backgroundColor:'#f6f1e6',
+      webPreferences:{partition:pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,pi?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
+    win.removeMenu()
+    win.on('close',e=>{if(!quitting){e.preventDefault();win.hide()}})
+    win.on('page-title-updated',e=>e.preventDefault())
+    const wc=win.webContents
+    wc.on('dom-ready',async()=>{
+      if(current && new URL(wc.getURL()).origin===current)await wc.insertCSS(await styles).catch(()=>{})
+    })
+    const splash=win.loadFile(join(import.meta.dirname,'start.html')).catch(()=>{})
+    wc.on('before-input-event',(event,key)=>{
+      if(key.type!=='keyDown'||key.isComposing||!key.control||key.alt||key.meta)return
+      if(key.shift && key.code==='KeyT'){
+        event.preventDefault()
+        if(!key.isAutoRepeat)pin()
+      }else if(['Equal','Minus','Digit0','NumpadAdd','NumpadSubtract','Numpad0'].includes(key.code)){
+        event.preventDefault()
+        const step=['Minus','NumpadSubtract'].includes(key.code)?-1:1
+        wc.setZoomFactor(key.code.endsWith('0')?1:Math.max(.7,Math.min(1.6,(Math.round(wc.getZoomFactor()*10)+step)/10)))
+      }
+    })
+    wc.on('context-menu',(_,p)=>{
+      const items=p.isEditable?[{role:'undo',label:'撤销'},{role:'redo',label:'重做'},{type:'separator'},
+        {role:'cut',label:'剪切'},{role:'copy',label:'复制'},{role:'paste',label:'粘贴'},{role:'selectAll',label:'全选'}]:
+        p.selectionText?[{role:'copy',label:'复制'}]:[]
+      if(items.length)Menu.buildFromTemplate(items).popup({window:win})
+    })
+    wc.setWindowOpenHandler(()=>({action:'deny'}))
+    wc.on('will-navigate',e=>e.preventDefault())
+    wc.on('will-redirect',(e,url)=>{if(new URL(url).origin!==current)e.preventDefault()})
+    wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false))
+    wc.on('render-process-gone',()=>{loaded=undefined})
+    ipcMain.on('task-update',e=>{
+      if(smoke || e.sender!==wc || !current || e.senderFrame?.origin!==current || win.isFocused() || Date.now()-lastNotice<3000)return
+      lastNotice=Date.now()
+      const note=new Notification({title:'Telemono',body:'有任务更新，点击查看。',icon})
+      note.on('click',show)
+      note.show()
+    })
+    if(!smoke){
+      if(app.isPackaged){
+        const shortcut=join(app.getPath('appData'),'Microsoft/Windows/Start Menu/Programs/Telemono.lnk')
+        shell.writeShortcutLink(shortcut,'update',{target:process.execPath,appUserModelId:id})
+      }
+      tray=new Tray(icon)
+      tray.setToolTip('Telemono')
+      tray.on('click',show)
+      globalShortcut.register('Ctrl+Alt+L',show)
+      menu()
+      if(!process.argv.includes('--hidden'))show()
+    }
+    const state=msg=>{
+      if(status===msg)return
+      status=msg
+      menu()
+      win.setTitle('Telemono · '+msg)
+      if(wc.getURL().endsWith('/start.html'))void wc.executeJavaScript('document.querySelector("p").textContent='+JSON.stringify(msg)).catch(()=>{})
+    }
+    let node=process.env.TELEMONO_NODE || process.env.LIUSHENG_NODE || 'node.exe'
+    if(!pi && app.isPackaged && !smoke){
+      const local=JSON.parse(await readFile(join(process.resourcesPath,'local.json'),'utf8'))
+      process.env.PERSONAL_AGENT_CONFIG=local.config
+      node=local.node
+    }
+    let poll
+    if(pi){
+      const source=join(import.meta.dirname,'core.html')
+      await splash
+      await win.loadFile(source)
+      const url=wc.getURL()
+      ipcMain.handle('core:call',(event,method,params)=>{
+        if(event.sender!==wc||event.senderFrame!==wc.mainFrame||event.senderFrame.url!==url)throw Error('Unknown caller')
+        return tunnel.call(method,params)
+      })
+      const test=verifyPi && process.env.P8443_FIXTURE==='1'
+      const fixture=test?{home:smoke,node:process.env.P8443_NODE,bridge:process.env.P8443_BRIDGE}:null
+      let verified=false,unread,backend
+      const connectCore=()=>coreLink((type,value)=>{
+        if(quitting||wc.isDestroyed())return
+        if(type==='backend'){backend=value;return}
+        wc.send('core:event',type,value)
+        if(type==='tasks'){
+          const next=new Set(value.tasks.filter(t=>t.unread).map(t=>t.id))
+          if(!smoke&&unread&&!win.isFocused()&&[...next].some(id=>!unread.has(id))){
+            const note=new Notification({title:'Telemono',body:'树莓派上有新的任务结果。',icon})
+            note.on('click',show)
+            note.show()
+          }
+          unread=next
+        }
+        if(type==='offline'){latency=undefined;state('Core 连接中断，正在重试')}
+        if(type==='online'){
+          latency=value
+          state('Core 已连接')
+          menu()
+          if(verifyPi&&!verified){
+            verified=true
+            void verify().catch(()=>app.exit(4))
+          }
+        }
+      },fixture)
+      tunnel=connectCore()
+      wc.on('render-process-gone',()=>{
+        if(quitting||smoke)return
+        tunnel.close()
+        setTimeout(async()=>{
+          if(quitting||wc.isDestroyed())return
+          await win.loadFile(source)
+          if(!quitting)tunnel=connectCore()
+        },1000)
+      })
+      async function verify(){
+        const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+        await wait(300)
+        if(!await wc.executeJavaScript("document.body.dataset.ready==='true' && location.protocol==='file:' && !!window.p8443"))throw Error()
+        if(test){
+          await wc.executeJavaScript("input.value='再聊别的';input.dispatchEvent(new Event('input'));document.querySelector('form').requestSubmit()")
+          for(let i=0;i<60;i++){
+            if(await wc.executeJavaScript("!!document.querySelector('#feed .assistant')"))break
+            await wait(250)
+          }
+          if(!await wc.executeJavaScript("document.querySelector('#feed .assistant')?.textContent==='换个话题继续。' && document.querySelectorAll('#feed .user').length===1"))throw Error()
+          await wc.capturePage()
+          await wait(450)
+          await writeFile(join(smoke,'ui.png'),(await wc.capturePage()).resize({width:850}).toPNG())
+        }
+        await writeFile(join(smoke,'pi-check.json'),JSON.stringify({ready:true,backend,localUI:true,latency,test}))
+        tunnel.close()
+        app.exit(0)
+      }
+      return
+    }else{
+      const config=await loadDeployment()
+      if(smoke && config.dshHome!==smoke)throw Error()
+      poll=monitor(config,node)
+    }
+    let wait=350
+    async function tick(){
+      if(quitting)return
+      try{
+        const service=await poll(!loaded)
+        if(quitting)return
+        if(!service)state('等待本地服务')
+        else {
+          if(loaded!==service.pid){
+            current=new URL(service.url).origin
+            await splash
+            await wc.loadURL(service.url)
+            if(prefs?.zoom>=.7 && prefs.zoom<=1.6)wc.setZoomFactor(prefs.zoom)
+            loaded=service.pid
+          }
+          state('已连接')
+          if(smoke && await wc.executeJavaScript("!document.querySelector('[data-dsh-boot]') && !!document.querySelector('.pa-presence[data-ready=true]') && !!document.querySelector('[data-chat-flow]')")){
+            const readyMs=Math.round(performance.now()-started)
+            await wc.capturePage()
+            await new Promise(resolve=>setTimeout(resolve,1200))
+            await wc.executeJavaScript("document.querySelector('.pa-library [aria-label=搜索对话]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
+            await new Promise(resolve=>setTimeout(resolve,1250))
+            const tooltip=await wc.executeJavaScript("document.getElementById('ls-tip')?.textContent.includes('搜索对话') && getComputedStyle(document.querySelector('.pa-library')).transitionDuration==='0s'")
+            await wc.capturePage()
+            await new Promise(resolve=>setTimeout(resolve,400))
+            const snapshot=await wc.capturePage()
+            await writeFile(join(smoke,'design-preview/desktop.png'),snapshot.resize({width:1100}).toPNG())
+            await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,throttled:wc.getBackgroundThrottling()}))
+            win.close()
+            if(!win.isDestroyed() && !win.isVisible())return app.exit(0)
+          }
+        }
+      }catch{latency=undefined;tray?.setToolTip("Telemono · 连接失败");state(pi?'树莓派连接失败，正在重试':'连接失败，请检查服务和端口')}
+      if(!quitting)setTimeout(tick,smoke?250:loaded?5000:wait)
+      wait=Math.min(5000,wait*1.6)
+    }
+    await tick()
+  }
+  if(smoke)setTimeout(()=>app.exit(2),90000)
+  start().catch(async()=>{
+    if(smoke || !win)return app.exit(3)
+    status='请检查个人实例配置'
+    win.setTitle(status)
+    menu()
+    await win.loadFile(join(import.meta.dirname,'start.html'))
+    await win.webContents.executeJavaScript("document.querySelector('p').textContent='无法读取个人实例配置，请检查安装路径后重启Telemono。'")
+  })
+}
+
+
+

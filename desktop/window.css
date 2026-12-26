@@ -1,0 +1,49 @@
+/* Desktop reading surface. Keep host controls and conversation geometry intact. */
+html[data-personal-view="chat"] #root,
+html[data-personal-view="chat"] :is(.pa-home-nav,.pa-library) {transition:none}
+.pa-library .pa-space-item[data-current] {
+  background:color-mix(in srgb,var(--pa-accent) 11%,var(--pa-paper));
+  box-shadow:inset 3px 0 var(--pa-accent);
+  font-weight:600;
+}
+.pa-library button:focus-visible,.pa-home-nav .pa-brand:focus-visible {outline:2px solid var(--pa-accent);outline-offset:2px}
+.pa-library[data-rail] .pa-space-item[data-current] {border-radius:13px}
+.pa-library[data-rail] .pa-space-count {font-variant-numeric:tabular-nums}
+.pa-library[data-rail] .pa-space-sep {margin-block:11px}
+.pa-library button:hover .pa-space-icon {color:var(--pa-accent)}
+html[data-personal-view="chat"] [data-conversation-scroll],.pa-side,.pa-dialog {scrollbar-width:thin;scrollbar-color:var(--pa-edge) transparent}
+html[data-personal-view="chat"] ::selection {background:color-mix(in srgb,var(--pa-accent) 23%,transparent)}
+html[data-personal-view="chat"] [data-composer-card]:focus-within {box-shadow:0 0 0 3px color-mix(in srgb,var(--pa-accent) 10%,transparent),0 7px 22px #2518060a}
+#ls-tip {position:fixed;pointer-events:none;z-index:10000;background:var(--pa-panel);color:var(--pa-ink);font:13px var(--pa-font-ui);border:1px solid var(--pa-edge);padding:7px 12px;border-radius:10px;box-shadow:0 4px 16px #231b1215;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .pa-library .pa-space-icon {transition:transform 140ms ease-out}
+  .pa-library button:hover .pa-space-icon {transform:translateY(-1px)}
+  .pa-library button:active .pa-space-icon {transform:scale(.94)}
+  .pa-library:not([data-rail]) :is(.pa-space-label,.pa-space-title) {animation:ls-enter 160ms ease-out both}
+  @keyframes ls-enter {from{opacity:0;transform:translateX(-5px)}}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.pa-side,.pa-home-nav,.pa-dialog,.pa-toast),:is(.pa-side,.pa-home-nav,.pa-dialog) * {transition:none!important;animation:none!important}
+}
+
+/* Only style active loading. DSH failure reports retain their original markup. */
+[data-dsh-boot]:has([data-dsh-boot-spinner]) {
+  background:#f6f1e6!important;color:#493729!important;
+}
+[data-dsh-boot] > div:has(> [data-dsh-boot-spinner]) > :first-child,
+[data-dsh-boot-spinner] + div {font-size:0!important}
+[data-dsh-boot] > div:has(> [data-dsh-boot-spinner]) > :first-child::after {
+  content:"Telemono";font:600 26px SimSun,serif;letter-spacing:.18em;color:#493729
+}
+[data-dsh-boot-spinner] + div::after {content:"正在准备对话…";font:14px "Microsoft YaHei UI",sans-serif;color:#655847}
+[data-dsh-boot-spinner] {filter:brightness(.45) sepia(.6)}
+@media(prefers-color-scheme:dark){
+  [data-dsh-boot]:has([data-dsh-boot-spinner]) {background:#272420!important}
+  [data-dsh-boot] > div > :first-child::after,[data-dsh-boot-spinner] + div::after {color:#f2e6cf!important}
+  [data-dsh-boot-spinner] {filter:none}
+}
+@media(prefers-reduced-motion:reduce){[data-dsh-boot-spinner]{animation:none!important}}
+@media(min-width:960px){
+  html[data-personal-view="chat"] .pa-library {animation:none}
+}
+

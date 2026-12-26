@@ -55,13 +55,14 @@ if (!live) {
     .replace('let startup','let startup; installModel(this.ctx)')
     .replace('void this.ensureMain().catch','void this.ensureMain().then(id=>fixture(this,id)).catch(e=>{ console.error(e); console.log("FIXTURE_FAILED") }).catch'))
 }
-const env={PERSONAL_TEST_TURNS:process.argv.includes('long')?'280':'24',...deploymentEnv({dshHome,workspace}),PERSONAL_AGENT_CONFIG:config}
+const env={PERSONAL_TEST_TURNS:process.argv.includes('empty')?'0':process.argv.includes('long')?'280':'24',...deploymentEnv({dshHome,workspace}),PERSONAL_AGENT_CONFIG:config,
+  DSH_PERSONAL_ROLLING:process.argv.includes('rolling')?'task-aware':'off'}
 const log=join(dshHome,'web.stdout.log')
 console.log('Isolated previews:',preview)
 let server
 async function launch(phase) {
   const fd=await open(log,'w')
-  const entry=phase==='compaction'||phase.startsWith('continuity')||process.argv.includes('worker-ui')?cliArgs:dshCliArgs
+  const entry=['compaction','rolling'].includes(phase)||phase.startsWith('continuity')||process.argv.includes('worker-ui')?cliArgs:dshCliArgs
   server=spawn(process.execPath,[...entry,'web','--no-open','--host',web.host,'--port',String(web.port)],{
     env:{...env,PERSONAL_TEST_PHASE:phase},cwd:dshSource,windowsHide:true,stdio:['ignore',fd.fd,'pipe']})
   await fd.close()
@@ -111,7 +112,27 @@ async function checkRestart() {
   console.log('PASS two restarts, interrupted worker, preserved main, read receipt, confirmed note and unapproved draft')
 }
 try {
-  if (!live && process.argv.includes('continuity')) {
+  if (!live && process.argv.includes('mobile-gateway')) {
+    await launch('initial')
+    const {verify}=await import('../../mobile/verify.mjs')
+    await verify({web,dshHome,dshSource})
+  } else if (!live && process.argv.includes('desktop')) {
+    await launch('initial')
+    await writeFile(join(dshHome,'web-'+web.port+'.pid'),String(server.pid))
+    const shell=spawn(process.env.TELEMONO_ELECTRON || process.env.LIUSHENG_ELECTRON || join(source,'../desktop/node_modules/electron/dist/electron.exe'),
+      [join(source,'../desktop')],{env:{...env,TELEMONO_TEST_HOME:dshHome,LIUSHENG_TEST_HOME:dshHome},windowsHide:true,stdio:'ignore'})
+    const [code]=await once(shell,'exit')
+    assert.equal(code,0)
+    const metrics=JSON.parse(await readFile(join(dshHome,'desktop-metrics.json'),'utf8'))
+    assert.equal(metrics.throttled,true)
+    assert.equal(metrics.tooltip,true)
+    console.log('Desktop ready (ms)',metrics.readyMs)
+    assert.equal(server.exitCode,null)
+    console.log('PASS hidden desktop, personal UI ready, close to background, original service alive')
+  } else if (!live && process.argv.includes('rolling')) {
+    await launch('rolling')
+    console.log('PASS early rolling checkpoint, recent raw messages and original log')
+  } else if (!live && process.argv.includes('continuity')) {
     await launch('continuity')
     await stop()
     await launch('continuity-restart')
