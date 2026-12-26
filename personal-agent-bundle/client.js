@@ -938,13 +938,44 @@ const activityText = {
     schedule_list: '正在查看计划…',
     schedule_view: '正在查看计划…',
 };
-function LiveBusy({ activity, progress }) {
+// Share a clock across running tasks. No timer while hidden or idle.
+const clockListeners = new Set();
+let clockTimer;
+function syncClock() {
+    clearInterval(clockTimer);
+    if (!clockListeners.size || document.hidden)
+        return;
+    const tick = () => {
+        const now = Date.now();
+        for (const listener of clockListeners)
+            listener(now);
+    };
+    tick();
+    clockTimer = setInterval(tick, 1000);
+}
+function useVisibleNow(enabled) {
     const [now, setNow] = useState(Date.now);
-    const startedAt = progress?.startedAt;
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 1000);
-        return () => clearInterval(timer);
-    }, [startedAt]);
+        if (!enabled)
+            return;
+        clockListeners.add(setNow);
+        if (clockListeners.size === 1) {
+            document.addEventListener('visibilitychange', syncClock);
+            syncClock();
+        }
+        return () => {
+            clockListeners.delete(setNow);
+            if (!clockListeners.size) {
+                clearInterval(clockTimer);
+                document.removeEventListener('visibilitychange', syncClock);
+            }
+        };
+    }, [enabled]);
+    return now;
+}
+function LiveBusy({ activity, progress }) {
+    const startedAt = progress?.startedAt;
+    const now = useVisibleNow(Boolean(startedAt));
     const label = activityText[activity] ?? '正在思考与整理回复…';
     const seconds = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
     const steps = progress?.steps ?? 0;
@@ -1472,14 +1503,8 @@ function History({ request, jump }) {
 }
 function Duration({ task }) {
     const start = task.resumedAt ?? task.createdAt;
-    const [now, setNow] = useState(Date.now);
     const live = active(task);
-    useEffect(() => {
-        if (!live || !start)
-            return;
-        const timer = setInterval(() => setNow(Date.now()), 1000);
-        return () => clearInterval(timer);
-    }, [live, start]);
+    const now = useVisibleNow(Boolean(live && start));
     if (!start)
         return null;
     const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(start)) / 1000));
@@ -1857,7 +1882,8 @@ async function apply(ctx) {
     // Never present its composer as the personal conversation during resolution.
     function syncSelection() {
         root.toggleAttribute('data-personal-loading', snapshot.mode === 'chat' && (!snapshot.main || selected() !== snapshot.main));
-        root.dataset.personalPalette = snapshot.palette;
+        if (root.dataset.personalPalette !== snapshot.palette)
+            root.dataset.personalPalette = snapshot.palette;
         root.toggleAttribute('data-personal-drawer', Boolean(snapshot.mode === 'chat' && snapshot.dialog && !['theme', 'menu', 'status', 'command'].includes(snapshot.dialog.kind)));
         root.toggleAttribute('data-personal-dock', Boolean(snapshot.mode === 'chat' && snapshot.dockOpen));
     }
@@ -1865,7 +1891,8 @@ async function apply(ctx) {
         if (signal.aborted)
             return;
         snapshot = { ...snapshot, ...changes };
-        root.dataset.personalView = snapshot.mode;
+        if (root.dataset.personalView !== snapshot.mode)
+            root.dataset.personalView = snapshot.mode;
         syncSelection();
         for (const notify of listeners)
             notify();
@@ -1916,13 +1943,21 @@ async function apply(ctx) {
         if (!scroll || selected() !== snapshot.main)
             return;
         const edge = scroll.getBoundingClientRect().top;
-        const element = [...scroll.querySelectorAll('[data-chat-flow-kind="user"],[data-chat-group-part="response"]')]
-            .find(row => row.offsetHeight && row.getBoundingClientRect().bottom > edge);
+        const bottom = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop < 6;
+        let element;
+        if (!bottom)
+            for (const row of scroll.querySelectorAll('[data-chat-flow-kind="user"],[data-chat-group-part="response"]')) {
+                const box = row.getBoundingClientRect();
+                if (box.height && box.bottom > edge) {
+                    element = row;
+                    break;
+                }
+            }
         bookmark = {
             key: element?.dataset.chatAnchorKey,
             offset: element ? element.getBoundingClientRect().top - edge : 0,
             top: scroll.scrollTop,
-            bottom: scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop < 6,
+            bottom,
         };
     }
     function restore() {
@@ -1938,12 +1973,15 @@ async function apply(ctx) {
             document.addEventListener(event, () => stop.abort(), { once: true, capture: true, signal: lifetime });
         }
         const until = performance.now() + 550;
+        let row;
+        const selector = saved.key && '[data-chat-anchor-key="' + CSS.escape(saved.key) + '"]';
         function adjust() {
             if (lifetime.aborted || snapshot.mode !== 'chat')
                 return stop.abort();
             const scroll = scrollport();
             if (scroll && selected() === snapshot.main) {
-                const row = saved.key && scroll.querySelector('[data-chat-anchor-key="' + CSS.escape(saved.key) + '"]');
+                if (selector && (!row || !scroll.contains(row) || row.dataset.chatAnchorKey !== saved.key))
+                    row = scroll.querySelector(selector);
                 const target = saved.bottom ? scroll.scrollHeight - scroll.clientHeight :
                     row ? scroll.scrollTop + row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - saved.offset : saved.top;
                 if (Math.abs(scroll.scrollTop - target) > 1) {

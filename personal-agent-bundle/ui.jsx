@@ -694,13 +694,41 @@ const activityText = {
   schedule_view: '正在查看计划…',
 }
 
-function LiveBusy({ activity, progress }) {
-  const [now, setNow] = useState(Date.now)
-  const startedAt = progress?.startedAt
+// Share a clock across running tasks. No timer while hidden or idle.
+const clockListeners=new Set()
+let clockTimer
+function syncClock(){
+  clearInterval(clockTimer)
+  if(!clockListeners.size||document.hidden)return
+  const tick=()=>{
+    const now=Date.now()
+    for(const listener of clockListeners)listener(now)
+  }
+  tick()
+  clockTimer=setInterval(tick,1000)
+}
+function useVisibleNow(enabled){
+  const [now,setNow]=useState(Date.now)
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [startedAt])
+    if(!enabled)return
+    clockListeners.add(setNow)
+    if(clockListeners.size===1){
+      document.addEventListener('visibilitychange',syncClock)
+      syncClock()
+    }
+    return ()=>{
+      clockListeners.delete(setNow)
+      if(!clockListeners.size){
+        clearInterval(clockTimer)
+        document.removeEventListener('visibilitychange',syncClock)
+      }
+    }
+  },[enabled])
+  return now
+}
+function LiveBusy({ activity, progress }) {
+  const startedAt = progress?.startedAt
+  const now=useVisibleNow(Boolean(startedAt))
   const label = activityText[activity] ?? '正在思考与整理回复…'
   const seconds = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0
   const steps = progress?.steps ?? 0
@@ -1394,13 +1422,8 @@ function History({ request, jump }) {
 
 function Duration({ task }) {
   const start = task.resumedAt ?? task.createdAt
-  const [now, setNow] = useState(Date.now)
   const live = active(task)
-  useEffect(() => {
-    if (!live || !start) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [live, start])
+  const now=useVisibleNow(Boolean(live&&start))
   if (!start) return null
   const seconds = Math.max(0, Math.floor(((live ? now : Date.parse(task.updatedAt)) - Date.parse(start)) / 1000))
   return <span className="pa-duration"> · {!live && !seconds ? '不到 1 秒' : seconds < 60 ? seconds + ' 秒' : Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒'}</span>
