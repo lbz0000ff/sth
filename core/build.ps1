@@ -6,7 +6,7 @@ try {
   foreach($name in 'host','api','runtime','remote','tools','history','rolling','schedules','topics'){$files+="personal-agent-bundle/$name.mjs"}
   $files+=@('protocol/bridge.mjs','protocol/client.mjs','protocol/README.md','plugins/inspect.mjs','plugins/inspect.test.mjs','docs/ARCHITECTURE.md')
   $files+='core/ui.mjs'
-  foreach($name in 'gateway.mjs','start.mjs','manifest.webmanifest','mobile.js','choice.js','mobile.css','sw.js','icon.png','pair.html'){$files+="mobile/$name"}
+  foreach($name in 'gateway.mjs','start.mjs','lan.mjs','pairing.mjs','manifest.webmanifest','mobile.js','choice.js','mobile.css','sw.js','icon.png','pair.html'){$files+="mobile/$name"}
   tar.exe -czf core/out/telemono-core-0.7.0.tgz @files
   if($LASTEXITCODE){throw 'Archive failed'}
 } finally {Pop-Location}

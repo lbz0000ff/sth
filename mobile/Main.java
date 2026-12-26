@@ -9,6 +9,11 @@ import android.widget.*;
 import java.util.ArrayList;
 
 public class Main extends Activity {
+  static final String LAN="https://192.168.0.105:8444";
+  boolean supportsLan(){return getResources().getIdentifier("telemono_lan","raw",getPackageName())!=0;}
+  boolean allowed(String url){
+    return (LAN.equals(url)&&supportsLan())||url.matches("https://[a-z0-9-]+[.][a-z0-9.-]+[.]ts[.]net:8443");
+  }
   WebView web;
   ValueCallback<Uri[]> files;
   String origin;
@@ -20,7 +25,7 @@ public class Main extends Activity {
     origin=prefs.getString("origin","");
     getWindow().setStatusBarColor(0xff47392c);
     getWindow().setNavigationBarColor(0xff47392c);
-    if(origin.isEmpty())setup("");else open();
+    if(!allowed(origin))setup("");else open();
   }
   void setup(String message){
     LinearLayout box=new LinearLayout(this);
@@ -32,14 +37,16 @@ public class Main extends Activity {
     icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
     box.addView(icon,dp(74),dp(74));
     TextView title=new TextView(this);
-    title.setText(message.isEmpty()?"连接Telemono":message);
+    title.setText(message.isEmpty()?"Telemono":message);
     title.setTextSize(23);
     title.setTextColor(0xff46372a);
     title.setPadding(0,dp(16),0,dp(16));
     box.addView(title);
     EditText address=new EditText(this);
     address.setSingleLine();
-    address.setHint("粘贴电脑显示的 HTTPS 地址");
+    address.setHint("粘贴主机显示的 HTTPS 地址");
+    address.setTextColor(0xff46372a);
+    address.setHintTextColor(0xff776a5d);
     address.setText(origin);
     address.setInputType(17);
     box.addView(address,-1,-2);
@@ -47,15 +54,26 @@ public class Main extends Activity {
     button.setText("连接");
     button.setOnClickListener(v->{
       String url=address.getText().toString().trim().replaceFirst("/$","");
-      if(!url.matches("https://[a-z0-9-]+[.][a-z0-9.-]+[.]ts[.]net:8443")){
-        address.setError("请输入自己的 Tailscale 地址，包含 :8443");return;
+      if(!allowed(url)){
+        address.setError(supportsLan()?"请使用已绑定的树莓派，或 Tailscale HTTPS 地址":"请输入自己的 Tailscale 地址，包含 :8443");return;
       }
       origin=url;
       prefs.edit().putString("origin",origin).apply();
       open();
     });
+    if(supportsLan()){
+      Button local=new Button(this);
+      local.setText("通过家庭局域网连接");
+      local.setOnClickListener(v->{address.setText(LAN);button.performClick();});
+      box.addView(local,-1,dp(56));
+      button.setText("连接上方地址");
+    }
     box.addView(button,-1,dp(56));
-    setContentView(box);
+    ScrollView scroll=new ScrollView(this);
+    scroll.setFillViewport(true);
+    scroll.addView(box);
+    setContentView(scroll);
+    if(files!=null){files.onReceiveValue(null);files=null;}
     if(web!=null){web.destroy();web=null;}
   }
   void open(){
@@ -73,7 +91,7 @@ public class Main extends Activity {
         return !req.getUrl().toString().startsWith(origin+"/");
       }
       public void onReceivedError(WebView view,WebResourceRequest req,WebResourceError err){
-        if(req.isForMainFrame() && web==view)view.post(()->{if(web==view)setup("请检查电脑和私网连接");});
+        if(req.isForMainFrame() && web==view)view.post(()->{if(web==view)setup("暂时无法连接，请检查主机和网络");});
       }
       public void onReceivedHttpError(WebView view,WebResourceRequest req,WebResourceResponse res){
         if(req.isForMainFrame() && web==view)view.post(()->{if(web==view)setup("连接失败，请检查地址或配对码");});

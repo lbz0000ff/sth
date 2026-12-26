@@ -1,4 +1,5 @@
 import http from 'node:http'
+import https from 'node:https'
 import {randomBytes} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -8,8 +9,9 @@ for(const [name,type] of Object.entries({'manifest.webmanifest':'application/man
   assets.set('/ls/'+name,[type,await readFile(new URL(name,import.meta.url))])
 }
 const head='<link rel="manifest" href="/ls/manifest.webmanifest"><link rel="apple-touch-icon" href="/ls/icon.png"><link rel="stylesheet" href="/ls/mobile.css"><script defer src="/ls/mobile.js"></script>'
-export function gateway({web,dshHome,entry},origin,login,{desktop=false}={}){
+export function gateway({web,dshHome,entry},origin,login,{desktop=false,tls}={}){
   if(web.host!=='127.0.0.1'||!login)throw Error('需要本机服务和用户身份')
+  if(tls&&(desktop||!tls.key||!tls.cert||new URL(origin).protocol!=='https:'))throw Error('Invalid LAN configuration')
   const target='http://127.0.0.1:'+web.port
   const devices=new Map()
   const tunnel={id:'desktop',streams:new Set()}
@@ -33,7 +35,7 @@ export function gateway({web,dshHome,entry},origin,login,{desktop=false}={}){
   }
   function allowed(req){
     const h=req.headers
-    return h.host===host && h['tailscale-user-login']===login &&
+    return h.host===host && (tls?req.socket.encrypted===true:h['tailscale-user-login']===login) &&
       (!h.origin || h.origin===origin) && h['sec-fetch-site']!=='cross-site' &&
       /^\/(?![\/\\])/.test(req.url) && !req.url.includes('\\')
   }
@@ -71,15 +73,16 @@ export function gateway({web,dshHome,entry},origin,login,{desktop=false}={}){
     h.cookie=await auth
     return http.request({host:web.host,port:web.port,path:req.url,method:req.method,headers:h})
   }
-  const server=http.createServer((req,res)=>{
+  const server=tls?https.createServer({...tls,minVersion:'TLSv1.2'}):http.createServer()
+  server.on('request',(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','same-origin')
     res.setHeader('X-Frame-Options','SAMEORIGIN')
     const fail=status=>{
       if(res.headersSent)return res.end()
       res.writeHead(status,{'content-type':'text/plain; charset=utf-8'})
-      res.end(status===403?'无法连接。请确认使用电脑同一 Tailscale 账户，返回首页并输入新配对码。':
-        status===401?'配对已过期，请重新打开首页。':'电脑上的Telemono暂时不可用，请稍后重试。')
+      res.end(status===403?'无法连接，请核对地址和配对码。':
+        status===401?'配对已过期，请重新打开首页。':'Telemono 主机暂时不可用，请稍后重试。')
     }
     const asset=path=>{
       const [type,body]=assets.get(path)

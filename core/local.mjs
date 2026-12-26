@@ -96,9 +96,9 @@ export async function cli([command,...args]){
     const {desktopGateway}=await import('./ui.mjs')
     return desktopGateway(root,Number(args[0]))
   }
-  if(command==='mobile'){
+  if(command==='mobile'||command==='lan'){
     const {uiConfig}=await import('./ui.mjs')
-    const {start}=await import('../mobile/start.mjs')
+    const {start}=await import(command==='lan'?'../mobile/lan.mjs':'../mobile/start.mjs')
     return start(await uiConfig(root))
   }
   if(command==='serve'){
@@ -138,6 +138,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve [--ui [port]] | mobile | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }
