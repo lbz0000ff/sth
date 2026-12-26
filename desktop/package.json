@@ -1,7 +1,7 @@
 {
   "name":"telemono-desktop",
   "productName":"Telemono",
-  "version":"0.7.1",
+  "version":"0.7.2",
   "main":"main.mjs",
   "type":"module",
   "devDependencies":{"electron":"42.5.0"}
