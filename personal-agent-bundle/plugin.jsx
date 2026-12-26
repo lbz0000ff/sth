@@ -536,6 +536,14 @@ async function apply(ctx) {
       if (activeId && snapshot.mode === 'chat') show('workbench')
     }))
   }
+  // A verified carrier is reachable again. Interrupt only a failed generation.
+  let wakeFollow
+  window.addEventListener('telemono:transport-ready',()=>{
+    const connection=ctx.get('connection')
+    const phase=connection?.state?.getSnapshot()
+    if(phase==='disconnected'||phase==='connecting')connection.reconnect()
+    wakeFollow?.()
+  },{signal})
   async function follow() {
     let delay = 800
     while (!signal.aborted) {
@@ -560,7 +568,8 @@ async function apply(ctx) {
       if (signal.aborted) return
       update({ connection: 'offline', activity: null, progress: null })
       await new Promise(resolve => {
-        const finish = () => { clearTimeout(handle); signal.removeEventListener('abort', finish); resolve() }
+        const finish = () => { wakeFollow=undefined;clearTimeout(handle); signal.removeEventListener('abort', finish); resolve() }
+        wakeFollow=finish
         const handle = setTimeout(finish, delay)
         signal.addEventListener('abort', finish, { once: true })
       })

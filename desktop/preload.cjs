@@ -1,5 +1,6 @@
 const {ipcRenderer}=require('electron')
 if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
+  ipcRenderer.on('telemono:transport-ready',()=>window.dispatchEvent(new Event('telemono:transport-ready')))
   // Watch the notice only, never the conversation's streaming text.
   let previous,nav
   function readNotice(){

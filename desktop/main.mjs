@@ -1,4 +1,4 @@
-import {app,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain} from 'electron'
+import {app,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain,nativeTheme} from 'electron'
 import {join} from 'node:path'
 import {readFile,writeFile} from 'node:fs/promises'
 import {writeFileSync,existsSync} from 'node:fs'
@@ -70,7 +70,7 @@ else {
     const styles=readFile(join(import.meta.dirname,'window.css'),'utf8')
     const prefs=await readFile(preferences,'utf8').then(JSON.parse).catch(()=>null)
     const size=(v,d)=>Number.isInteger(v)&&v>=420&&v<=7680?v:d
-    win=new BrowserWindow({width:size(prefs?.width,1180),height:size(prefs?.height,820),minWidth:380,minHeight:420,show:false,title:'Telemono',icon,backgroundColor:'#f6f1e6',
+    win=new BrowserWindow({width:size(prefs?.width,1180),height:size(prefs?.height,820),minWidth:380,minHeight:420,show:false,title:'Telemono',icon,backgroundColor:nativeTheme.shouldUseDarkColors?'#272420':'#f6f1e6',
       webPreferences:{partition:full?'persist:telemono-full':pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,pi&&!full?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
     win.removeMenu()
     win.on('close',e=>{if(!quitting){e.preventDefault();win.hide()}})
@@ -136,7 +136,18 @@ else {
     }
     let poll
     if(full){
-      tunnel=piTunnel(wc.session,smoke?process.env.TELEMONO_FULL_TEST:null)
+      tunnel=piTunnel(wc.session,smoke?process.env.TELEMONO_FULL_TEST:null,()=>{
+        latency=undefined
+        if(!quitting)state('连接中断，正在重连')
+      },(path,ms)=>{
+        if(quitting||wc.isDestroyed())return
+        route=path
+        latency=ms
+        if(loaded){
+          state(path+' · 已连接')
+          wc.send('telemono:transport-ready')
+        }
+      })
       poll=tunnel.poll
     }else if(pi){
       const source=join(import.meta.dirname,'core.html')
@@ -211,6 +222,32 @@ else {
       poll=monitor(config,node)
     }
     let wait=350
+    async function verifyReconnect(){
+      const session=`(async()=>{
+        const method='personal/main'
+        const result=await fetch('/api/'+method,{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({type:'client-request',rpcId:crypto.randomUUID(),method,payload:{args:{}}})})
+        return (await result.json()).result.value.sessionId
+      })()`
+      const before=await wc.executeJavaScript(session)
+      const page=await wc.executeJavaScript("document.querySelector('[data-composer-input]').focus();performance.timeOrigin")
+      await wc.insertText('本地未发送草稿')
+      const cut=performance.now()
+      tunnel.interruptTestTransport()
+      await new Promise(resolve=>setTimeout(resolve,900))
+      for(let i=0;i<80;i++){
+        await new Promise(resolve=>setTimeout(resolve,150))
+        const ready=await wc.executeJavaScript("!!document.querySelector('.pa-presence[data-ready=true]')")
+        if(!ready)continue
+        const intact=await wc.executeJavaScript("document.querySelector('[data-composer-input]')?.innerText.includes('本地未发送草稿') && performance.timeOrigin==="+page)
+        if(!intact||!before)throw Error('Draft or session lost')
+        const after=await wc.executeJavaScript(session).catch(()=>null)
+        if(!after)continue
+        if(before!==after)throw Error('Session changed')
+        return Math.round(performance.now()-cut)
+      }
+      throw Error('No recovery')
+    }
     async function tick(){
       if(quitting)return
       try{
@@ -239,7 +276,9 @@ else {
             await new Promise(resolve=>setTimeout(resolve,400))
             const snapshot=await wc.capturePage()
             await writeFile(join(smoke,'design-preview/desktop.png'),snapshot.resize({width:1100}).toPNG())
-            await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,route,latency,throttled:wc.getBackgroundThrottling()}))
+            const recoveryMs=full?await verifyReconnect().catch(()=>null):undefined
+            if(full&&!recoveryMs)return app.exit(5)
+            await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,route,latency,recoveryMs,throttled:wc.getBackgroundThrottling()}))
             win.close()
             if(!win.isDestroyed() && !win.isVisible())return app.exit(0)
           }

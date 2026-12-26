@@ -28,6 +28,7 @@ async function check(){
     }
     if(!r.ok||!(await r.json()).id)throw Error()
     if(current!==generation)return
+    if(failures||banner.isConnected)window.dispatchEvent(new Event('telemono:transport-ready'))
     failures=0
     banner.remove()
     schedule()
