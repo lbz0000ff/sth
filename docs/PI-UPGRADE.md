@@ -6,7 +6,7 @@
 
 1. 确认当前主机仍有原 DSH checkout、Node 24 和 apps/web/dist/index.html。确认 4383、Windows 14381 及选用的 8444 或 8443 无冲突。
 2. 在私有终端核对旧 project8443-core status、tasks 及当前主会话。不要复制输出到工单。确认没有生成中对话、进行中的任务、待决授权和临近提醒。若已有 telemono-core 目录或 telemono 单元，先检查版本，不覆盖。
-3. 上传 core/out/telemono-core-0.7.0.tgz 到仅本人可读的临时目录，校验 SHA-256。压缩包依赖原 checkout。停旧 Core 后离线备份 ~/.project8443，保留符号链接和权限。先验证备份，再继续。
+3. 上传 core/out/telemono-core-0.7.1.tgz 到仅本人可读的临时目录，校验 SHA-256。压缩包依赖原 checkout。停旧 Core 后离线备份 ~/.project8443，保留符号链接和权限。先验证备份，再继续。
 
 ## 切换独立 Core
 
@@ -22,7 +22,7 @@
     test ! -e "$HOME/.config/systemd/user/telemono.service.d"
     if systemctl --user is-active --quiet project8443-core.service; then echo '旧 Core 仍活跃，未切换'; exit 1; fi
     mkdir "$dir"
-    tar -xzf telemono-core-0.7.0.tgz -C "$dir"
+    tar -xzf telemono-core-0.7.1.tgz -C "$dir"
     install -Dm755 "$dir/core/telemono" "$HOME/.local/bin/telemono"
     install -Dm644 "$dir/core/telemono.service" "$HOME/.config/systemd/user/telemono.service"
     mkdir "$HOME/.config/systemd/user/telemono.service.d"

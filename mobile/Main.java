@@ -9,7 +9,7 @@ import android.widget.*;
 import java.util.ArrayList;
 
 public class Main extends Activity {
-  static final String LAN="https://192.168.0.105:8444";
+  static final String LAN="https://lbzpi.local:8444";
   boolean supportsLan(){return getResources().getIdentifier("telemono_lan","raw",getPackageName())!=0;}
   boolean allowed(String url){
     return (LAN.equals(url)&&supportsLan())||url.matches("https://[a-z0-9-]+[.][a-z0-9.-]+[.]ts[.]net:8443");
@@ -25,7 +25,11 @@ public class Main extends Activity {
     origin=prefs.getString("origin","");
     getWindow().setStatusBarColor(0xff47392c);
     getWindow().setNavigationBarColor(0xff47392c);
-    if(!allowed(origin))setup("");else open();
+    if(!allowed(origin)){
+      origin="";
+      prefs.edit().remove("origin").apply();
+      setup("");
+    }else open();
   }
   void setup(String message){
     LinearLayout box=new LinearLayout(this);

@@ -16,7 +16,7 @@ if($LanCertificate){
 <network-security-config>
   <base-config cleartextTrafficPermitted="false"><trust-anchors><certificates src="system"/></trust-anchors></base-config>
   <domain-config cleartextTrafficPermitted="false">
-    <domain includeSubdomains="false">192.168.0.105</domain>
+    <domain includeSubdomains="false">lbzpi.local</domain>
     <trust-anchors><certificates src="@raw/telemono_lan"/></trust-anchors>
   </domain-config>
 </network-security-config>

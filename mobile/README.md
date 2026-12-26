@@ -29,8 +29,8 @@ Windows 保持个人 DSH 服务运行。手机和 iPad 都要登录与这台电�
 
 部署新版 Core 后启用 telemono serve --ui 4383，在同一用户、同一 TELEMONO_HOME 下运行 telemono mobile（Windows 端也可用 Connect-Core.cmd）。保留 Connect-Pi.cmd 连接旧 Web Host。二者使用同一个私网端口，不能并行启动。网关从本机 IPC 获取短期入口，仅代理到指定回环地址，不需要复制登录日志。运行 node core/mobile.test.mjs 进行隔离验证。
 
-## Android 0.3 局域网专用包
+## Android 0.3.1 局域网专用包
 
-mobile/build-lan.ps1 经已验证的 SSH 在树莓派 ~/.config/telemono/lan 首次生成有效期一年的 TLS 证书和私钥。仅取回公开证书，编译进 Telemono-LAN-debug.apk 的 Android Network Security Config，仅对 192.168.0.105 生效。普通包只支持受信任的 Tailscale HTTPS。两包共用签名与应用 ID，选一个安装。LAN 包也支持原 Tailscale 入口，切换地址需重新配对。不要分发私钥或把证书安装成系统根。当前地址针对这台设备，证书到期、主机更换或地址变化需重新配置并构建。手机和系统 WebView 的证书兼容性仍需真机验收。
+mobile/build-lan.ps1 经已验证的 SSH 在树莓派 ~/.config/telemono/lan-mdns 首次生成有效期一年的 TLS 证书和私钥。仅取回公开证书，编译进 Telemono-LAN-debug.apk 的 Android Network Security Config，仅对 lbzpi.local 生效。普通包只支持受信任的 Tailscale HTTPS。两包共用签名与应用 ID，选一个安装。LAN 包也支持原 Tailscale 入口，切换地址需重新配对。不要分发私钥或把证书安装成系统根。网络和手机需支持 mDNS。DHCP 换址后重开配对终端即可，无需重签。证书到期或主机名变更需重新配置并构建。无法解析时使用 Tailscale HTTPS。手机和系统 WebView 的证书兼容性仍需真机验收。
 
-在信任的家庭网络中，运行新版 Core --ui 后打开 Connect-LAN.cmd，或在树莓派交互终端执行 telemono lan。只有这个命令会在 192.168.0.105:8444 监听 HTTPS，保留配对码、单设备撤销与主机检查。配对页面对同一局域网其他设备可见，不做公网端口映射。关闭终端后重新配对。手机打开 LAN 包选“通过家庭局域网连接”。只读测试用 node --test mobile/lan.test.mjs，要求 OpenSSL，不读取实际私钥。
+在信任的家庭网络中，运行新版 Core --ui 后打开 Connect-LAN.cmd，或在树莓派交互终端执行 telemono lan。启动时选择 wlan 或 eth 的唯一私网 IPv4，多网卡时在树莓派执行 TELEMONO_LAN_INTERFACE=wlan0 telemono lan 指定网卡。通过 https://lbzpi.local:8444 访问，保留配对码、单设备撤销与主机检查。配对页面对同一局域网其他设备可见，不做公网端口映射。关闭终端后重新配对。手机打开 LAN 包选“通过家庭局域网连接”。只读测试用 node --test mobile/lan.test.mjs，要求 OpenSSL，不读取实际私钥。

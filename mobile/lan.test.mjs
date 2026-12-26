@@ -50,3 +50,17 @@ test('LAN client rejects untrusted server and requires pairing',async()=>{
     assert.equal((await call('/ls/status',{cookie})).statusCode,401)
   }finally{server.closeAllConnections();server.close()}
 })
+import {lanAddress} from './lan.mjs'
+
+test('LAN follows DHCP without exposing a second interface',()=>{
+  const nic=address=>[{address,family:'IPv4',internal:false}]
+  const network={wlan0:nic('192.168.1.12'),tailscale0:nic('100.64.0.1'),docker0:nic('172.17.0.1')}
+  assert.equal(lanAddress(network),'192.168.1.12')
+  network.wlan0=nic('10.1.2.3')
+  assert.equal(lanAddress(network),'10.1.2.3')
+  network.eth0=nic('172.16.0.3')
+  assert.throws(()=>lanAddress(network))
+  assert.equal(lanAddress(network,'wlan0'),'10.1.2.3')
+  assert.throws(()=>lanAddress(network,'missing'))
+  assert.throws(()=>lanAddress({eth0:nic('203.0.113.3')}))
+})
