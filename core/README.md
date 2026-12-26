@@ -45,3 +45,7 @@ dsh-base 默认包含进程级工具。boot.mjs 禁用全局工具，交给 pers
 - chat 使用原生请求 ID 匹配用户事件，按回合读取已提交文本。没有 token 级流式渲染。超时不自动重发。
 
 桌面 0.6 通过[客户端协议 v1](../protocol/README.md)和 SSH 标准流接入。构建包内 protocol/ 与 core/ 同级，需一并解压。移动网关仍指向旧主机。
+
+## 可选完整界面
+
+telemono serve --ui 4383 在同一个 Core profile 装配 DSH 官方 Web App。仅监听 127.0.0.1，无浏览器自动启动。省略 --ui 继续纯 IPC。切换模式需正常停服后重启，保留主会话与第三方 bundle 顺序。安装前需提供已构建的 DSH Web dist。完整模式引入 DSH Web 的工作台权限，仅用于受信任设备。登录入口只在受本机密钥保护的 IPC 内提供，禁止记录或转发至渲染器。运行 node core/ui.test.mjs 验证双向收发、插件、附件选择器及切回无界面模式。

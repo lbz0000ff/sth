@@ -16,7 +16,8 @@ function address(root){
   if(process.platform==='linux')return '\0project8443-'+hash
   return join(root,'local.sock')
 }
-export async function serve(root,source,fixture=false){
+export async function serve(root,source,fixture=false,uiPort){
+  if(uiPort!==undefined&&(!Number.isInteger(uiPort)||uiPort<1024||uiPort>65535))throw Error('Invalid UI port')
   await mkdir(root,{recursive:true,mode:0o700})
   root=await realpath(root)
   const key=randomBytes(32).toString('hex')
@@ -53,8 +54,8 @@ export async function serve(root,source,fixture=false){
     await api?.close()
   }
   try{
-    child=await launch(root,source,fixture)
-    api=connect(child)
+    child=await launch(root,source,fixture,uiPort)
+    api=connect(child,uiPort)
     child.once('exit',()=>{if(!closing){process.exitCode=1;void close()}})
     const timeout=setTimeout(()=>child.kill(),60000)
     try{await api.ready}finally{clearTimeout(timeout)}
@@ -93,7 +94,8 @@ export async function cli([command,...args]){
   const call=(method,params)=>request(root,method,params)
   if(command==='serve'){
     const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||join(import.meta.dirname,'../deepseek-harness'))
-    const service=await serve(root,source)
+    if(args.length&&(args[0]!=='--ui'||args.length>2))throw Error('serve [--ui [port]]')
+    const service=await serve(root,source,false,args.length?Number(args[1]??4383):undefined)
     for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void service.close())
     console.log('Telemono Core ready')
     return

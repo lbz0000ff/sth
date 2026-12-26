@@ -41,7 +41,7 @@ async function dispatch(method,p){
   if(method==='hello'){
     if(sessionId||p.version!==1)throw Error()
     const status=await call('status')
-    if(status.web!==false)throw Error()
+    if(typeof status.web!=='boolean')throw Error()
     const after=p.sessionId===status.sessionId&&Number.isSafeInteger(p.cursor)&&p.cursor>=0&&p.cursor<=status.seq?p.cursor:undefined
     const page=await call('history',{after})
     sessionId=status.sessionId

@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto'
 export const inject=['llm','typert']
 export async function apply(ctx){
   if(process.env.TELEMONO_FIXTURE==='1')(await import('./fixture.mjs')).installModel(ctx)
-  ctx.provide('fileUploads',{
+  if(process.env.TELEMONO_UI!=='1')ctx.provide('fileUploads',{
     registerAgentResolver:()=>()=>{}, resolve:()=>undefined,retirePrompt(){},
     bindPrompt(agent,ids){
       if(ids.length)throw Error('Text only')
@@ -19,7 +19,7 @@ export async function apply(ctx){
     const reply=value=>process.stdout.write(JSON.stringify(value)+'\n')
     const input=createInterface({input:process.stdin})
     async function call(method,params={}){
-      if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webserver'),model:agent.model.current()}
+      if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webServer'),model:agent.model.current()}
       if(method==='model'){
         const {provider,model}=params
         if(![provider,model].every(v=>typeof v==='string'&&v.trim()&&v.length<=200))throw Error()

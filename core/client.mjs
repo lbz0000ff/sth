@@ -1,15 +1,25 @@
 import {createInterface} from 'node:readline'
 import {once} from 'node:events'
-export function connect(child){
+export function connect(child,uiPort){
+  let entry,driverReady=false
   const pending=new Map(),ready=Promise.withResolvers()
   const lines=createInterface({input:child.stdout})
   let next=0
-  child.stderr.pipe(process.stderr,{end:false})
+  createInterface({input:child.stderr}).on('line',line=>{
+    if(!uiPort&&!/https?:|token|secret|password|credential/i.test(line))console.error(line.slice(0,240))
+  })
   lines.on('line',line=>{
+    if(uiPort&&line.startsWith('dsh web: ')){
+      const url=URL.parse(line.slice(9))
+      if(url?.origin!=='http://127.0.0.1:'+uiPort||url.username||url.password)return ready.reject(Error('Invalid Web listener'))
+      entry=url.href
+      if(driverReady)ready.resolve()
+      return
+    }
     let r
     try{r=JSON.parse(line)}catch{return}
     if(r.jsonrpc!=='2.0')return
-    if(r.method==='ready')return ready.resolve()
+    if(r.method==='ready'){driverReady=true;if(!uiPort||entry)ready.resolve();return}
     const waiter=pending.get(r.id)
     if(!waiter)return
     pending.delete(r.id)
@@ -28,6 +38,10 @@ export function connect(child){
   return {
     ready:ready.promise,
     call(method,params={}){
+      if(method==='ui-entry'){
+        if(!entry)throw Error('UI disabled')
+        return entry
+      }
       const id=++next
       const w=Promise.withResolvers()
       pending.set(id,w)
