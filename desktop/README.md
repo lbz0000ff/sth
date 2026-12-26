@@ -1,4 +1,4 @@
-# Telemono Windows 桌面端 0.7.0
+# Telemono Windows 桌面端 0.7.1
 
 [安装与主机选择](../README.md) · [客户端协议](../protocol/README.md)
 

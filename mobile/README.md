@@ -1,5 +1,9 @@
 # Telemono · 移动端预览版
 
+使用树莓派独立 Core 0.7 时先看[切换指南](../docs/PI-UPGRADE.md)，启用完整界面后选择 Connect-LAN.cmd（Android 局域网专用包）或 Connect-Core.cmd（Tailscale HTTPS）。两种 Android 包沿用同一应用 ID，安装其一即可。
+
+## 旧 Windows Web Host 接入
+
 Windows 保持个人 DSH 服务运行。手机和 iPad 都要登录与这台电脑相同的 Tailscale 账户。设备配对后具备当前助手的工具权限，只在自己的设备上使用。电脑休眠、断网或停止服务时无法执行新请求。
 
 1. 在电脑上双击 Connect.cmd。它只监听 127.0.0.1:4382，通过前台 Tailscale Serve 使用私网 HTTPS 8443。不启用 Funnel，不修改现有 4381 实例。首次使用可能需要管理员在浏览器授权 HTTPS，签发证书会公开设备完整域名到证书透明度日志。不要公开分享地址或配对码。

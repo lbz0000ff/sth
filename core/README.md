@@ -1,8 +1,8 @@
-# Telemono Core 0.6.0
+# Telemono Core 0.7.0
 
 ## 运行边界
 
-这是独立于 Web 的个人助手进程。它通过 DSH CLI 的自定义 telemono profile（升级时沿用已有 project8443 profile） 启动，不挂载 dsh-web-app、网页静态资源、浏览器连接插件或 HTTP 服务。依赖已经构建的 DSH 0.2.3-alpha.4 checkout、Node 24.22.3 和该 checkout 的工作区依赖。发布包不是内含整个 DSH 的单文件可执行程序。
+telemono serve --ui 4383 可在同一进程启用回环 Web 服务，供桌面 SSH 和移动配对网关使用。纯 CLI 模式仍是默认值。它通过 DSH CLI 的自定义 telemono profile（升级时沿用已有 project8443 profile） 启动，默认不挂载 dsh-web-app、网页静态资源、浏览器连接插件或 HTTP 服务。依赖已经构建的 DSH 0.2.3-alpha.4 checkout、Node 24.22.3 和该 checkout 的工作区依赖。发布包不是内含整个 DSH 的单文件可执行程序。
 
 当前树莓派路径为 ~/pa/.runtime/project8443-core，数据在 ~/.project8443，用户单元为 project8443-core.service。原有 project8443 status / mobile / desktop 管理的是旧 Web 服务。现役独立主机仍用 project8443-core 命令。下列命令供新版安装，脚本 core/telemono 需赋予执行权限并放入 ~/.local/bin。新部署解压到 ~/pa/.runtime/telemono-core，安装 core/telemono.service 前先阅读迁移说明。绝对不要让两个进程共同写入一个 DSH_HOME。
 
