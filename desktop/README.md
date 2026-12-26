@@ -1,8 +1,8 @@
-# Telemono Windows 桌面端 0.6.0
+# Telemono Windows 桌面端 0.7.0
 
 [安装与主机选择](../README.md) · [客户端协议](../protocol/README.md)
 
-树莓派模式使用独立 Core，支持主会话文本、历史分页、搜索、任务和提醒摘要、后台通知与断线补齐。尚无附件、工具授权、逐字流式输出或完整工作台。Windows 本机模式保留原 Web 界面。下方为旧版本记录。
+托盘 → 切换主机 → 树莓派 · 完整界面需要 Core 0.7 以 --ui 启动，安装 ~/.local/bin/telemono，并保留本机回环端口 14381。复用 DSH 工作台、输入框与插件。SSH 中断时保留页面，重新连接同一主机。树莓派精简模式兼容旧版独立 Core，支持主会话文本、历史分页、搜索、任务和提醒摘要、后台通知与断线补齐。尚无附件、工具授权、逐字流式输出或完整工作台。Windows 本机模式保留原 Web 界面。下方为旧版本记录。
 ## Windows 桌面端 0.2.0
 
 [安装包](out/LiuSheng-0.2.0-win-x64.zip) 面向已配好个人实例和 Node 的 Windows x64 电脑。完整解压后双击 Install.cmd，安装到当前用户目录，然后从开始菜单打开 LiuSheng。未签名。默认读取 E:\something\.personal-agent.local.json，其他位置可运行 `./install.ps1 -ConfigPath <配置路径>`。安装器只记录配置文件和 Node 的路径，不搬迁 DSH、工作区或凭据。

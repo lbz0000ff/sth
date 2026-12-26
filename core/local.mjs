@@ -92,6 +92,10 @@ export async function cli([command,...args]){
   }
   const root=dataRoot()
   const call=(method,params)=>request(root,method,params)
+  if(command==='desktop'){
+    const {desktopGateway}=await import('./ui.mjs')
+    return desktopGateway(root,Number(args[0]))
+  }
   if(command==='mobile'){
     const {uiConfig}=await import('./ui.mjs')
     const {start}=await import('../mobile/start.mjs')

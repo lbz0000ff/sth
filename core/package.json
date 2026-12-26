@@ -1,1 +1,1 @@
-{"name":"telemono-core","private":true,"version":"0.6.0","type":"module","bin":{"telemono":"index.mjs","telemono-core":"index.mjs"},"scripts":{"test":"node test.mjs"}}
+{"name":"telemono-core","private":true,"version":"0.7.0","type":"module","bin":{"telemono":"index.mjs","telemono-core":"index.mjs"},"scripts":{"test":"node test.mjs"}}

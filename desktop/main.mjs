@@ -3,6 +3,7 @@ import {join} from 'node:path'
 import {readFile,writeFile} from 'node:fs/promises'
 import {writeFileSync,existsSync} from 'node:fs'
 import {shell,dialog} from 'electron'
+import {piTunnel} from './pi.mjs'
 import {coreLink} from './core-link.mjs'
 import {loadDeployment} from '../personal-agent-config.mjs'
 import {monitor} from './service.mjs'
@@ -17,15 +18,15 @@ app.setAppUserModelId(id)
 if(!app.requestSingleInstanceLock()) app.exit()
 else {
   let win,tray,quitting=false,current,loaded,status='正在连接',lastNotice=0
-  let pi=true,tunnel,latency
+  let pi=true,full=false,tunnel,latency
   const choice=join(app.getPath('userData'),'host.json')
   async function switchHost(next){
-    if(next===pi)return menu()
+    if(next===(full?'full':pi?'pi':'local'))return menu()
     const {response}=await dialog.showMessageBox(win,{type:'question',title:'Telemono',
-      message:'切换到'+(next?'树莓派':'Windows 本机')+'？',detail:'桌面窗口将重新打开。两台主机的历史独立，请先保存草稿。后台任务会留在原主机上继续运行。',
+      message:'切换到'+(next==='local'?'Windows 本机':next==='full'?'树莓派完整界面':'树莓派精简界面')+'？',detail:'桌面窗口将重新打开。两台主机的历史独立，请先保存草稿。后台任务会留在原主机上继续运行。',
       buttons:['切换主机','取消'],defaultId:1,cancelId:1})
     if(response!==0)return menu()
-    await writeFile(choice,JSON.stringify({host:next?'pi':'local'}))
+    await writeFile(choice,JSON.stringify({host:next}))
     app.relaunch()
     app.quit()
   }
@@ -48,8 +49,9 @@ else {
     tray.setContextMenu(Menu.buildFromTemplate([
       {label:(pi?'树莓派':'Windows 本机')+' · '+status+(pi&&latency!=null?' · '+latency+' ms':''),enabled:false},
       {label:'切换主机',submenu:[
-        {label:'树莓派 · SSH',type:'radio',checked:pi,click:()=>switchHost(true)},
-        {label:'Windows 本机',type:'radio',checked:!pi,click:()=>switchHost(false)}
+        {label:'树莓派 · 完整界面',type:'radio',checked:full,click:()=>switchHost('full')},
+        {label:'树莓派 · 精简界面',type:'radio',checked:pi&&!full,click:()=>switchHost('pi')},
+        {label:'Windows 本机',type:'radio',checked:!pi,click:()=>switchHost('local')}
       ]},
       {label:'打开Telemono',click:show,accelerator:globalShortcut.isRegistered('Ctrl+Alt+L')?'Ctrl+Alt+L':undefined},
       {label:'窗口置顶',type:'checkbox',checked:win.isAlwaysOnTop(),accelerator:'Ctrl+Shift+T',click:pin},
@@ -60,13 +62,16 @@ else {
   }
   async function start(){
     await app.whenReady()
-    pi=smoke?!!verifyPi:(await readFile(choice,'utf8').then(JSON.parse).catch(()=>null))?.host!=='local'
+    const host=smoke?(verifyPi?'pi':process.env.TELEMONO_FULL_TEST?'full':'local'):
+      (await readFile(choice,'utf8').then(JSON.parse).catch(()=>null))?.host
+    full=host==='full'||(!smoke&&process.argv.includes('--full'))
+    pi=full||host!=='local'
     const icon=join(import.meta.dirname,'icon.png')
     const styles=readFile(join(import.meta.dirname,'window.css'),'utf8')
     const prefs=await readFile(preferences,'utf8').then(JSON.parse).catch(()=>null)
     const size=(v,d)=>Number.isInteger(v)&&v>=420&&v<=7680?v:d
     win=new BrowserWindow({width:size(prefs?.width,1180),height:size(prefs?.height,820),minWidth:380,minHeight:420,show:false,title:'Telemono',icon,backgroundColor:'#f6f1e6',
-      webPreferences:{partition:pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,pi?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
+      webPreferences:{partition:full?'persist:telemono-full':pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,pi&&!full?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
     win.removeMenu()
     win.on('close',e=>{if(!quitting){e.preventDefault();win.hide()}})
     win.on('page-title-updated',e=>e.preventDefault())
@@ -130,7 +135,10 @@ else {
       node=local.node
     }
     let poll
-    if(pi){
+    if(full){
+      tunnel=piTunnel(wc.session,smoke?process.env.TELEMONO_FULL_TEST:null)
+      poll=tunnel.poll
+    }else if(pi){
       const source=join(import.meta.dirname,'core.html')
       await splash
       await win.loadFile(source)
@@ -206,6 +214,7 @@ else {
       if(quitting)return
       try{
         const service=await poll(!loaded)
+        if(full)latency=service.latency
         if(quitting)return
         if(!service)state('等待本地服务')
         else {

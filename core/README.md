@@ -49,3 +49,7 @@ dsh-base 默认包含进程级工具。boot.mjs 禁用全局工具，交给 pers
 ## 可选完整界面
 
 telemono serve --ui 4383 在同一个 Core profile 装配 DSH 官方 Web App。仅监听 127.0.0.1，无浏览器自动启动。省略 --ui 继续纯 IPC。切换模式需正常停服后重启，保留主会话与第三方 bundle 顺序。安装前需提供已构建的 DSH Web dist。完整模式引入 DSH Web 的工作台权限，仅用于受信任设备。登录入口只在受本机密钥保护的 IPC 内提供，禁止记录或转发至渲染器。运行 node core/ui.test.mjs 验证双向收发、插件、附件选择器及切回无界面模式。
+
+## 桌面网关
+
+telemono desktop 是受信任 SSH 子进程内部命令。临时授权通过子进程管道交付，禁止手动运行、保存或打印输出。网关随 SSH 标准输入关闭而退出，桌面仅使用本机回环 14381。core/pi-fixture.mjs 只用于 /tmp 中隔离验收，不包含在发行包内。

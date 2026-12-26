@@ -7,7 +7,7 @@ foreach($file in Get-ChildItem -LiteralPath $Electron){
   if($file.Name -ne 'resources'){Copy-Item -LiteralPath $file.FullName -Destination "$stage/runtime" -Recurse}
 }
 Rename-Item -LiteralPath "$stage/runtime/electron.exe" -NewName Telemono.exe
-foreach($name in 'main.mjs','core-link.mjs','core.html','core.css','core-ui.js','core-preload.cjs','service.mjs','preload.cjs','icon.png','package.json','window.css','start.html'){
+foreach($name in 'main.mjs','core-link.mjs','pi.mjs','core.html','core.css','core-ui.js','core-preload.cjs','service.mjs','preload.cjs','icon.png','package.json','window.css','start.html'){
   Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $app
 }
 New-Item -ItemType Directory "$stage/runtime/resources/protocol" | Out-Null
