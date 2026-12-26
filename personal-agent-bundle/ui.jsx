@@ -869,7 +869,7 @@ function TaskList({ tasks, dialog, view, usePersonal, request, notify }) {
                   <StatusPill state={t.state} />
                 </div>
                 {t.preview && <div className="pa-item-preview">{t.preview}</div>}
-                <small>{states[t.state]} · {new Date(t.updatedAt).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small>
+                <small>更新于 {new Date(t.updatedAt).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small>
               </button>
             ))}
           </div>
@@ -1472,7 +1472,7 @@ function Detail({ task, request, jump, worker, dialog, notify }) {
         <h3>{task.label}</h3>
         <div className="pa-detail-meta">
           <StatusPill state={task.state} />
-          <small>{states[task.state]}{task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行'}<Duration task={task} /> · {new Date(task.updatedAt).toLocaleString('zh-CN')}</small>
+          <small>更新于 {new Date(task.updatedAt).toLocaleString('zh-CN')}{task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行'}<Duration task={task} /></small>
         </div>
       </div>
       {info?.result && (

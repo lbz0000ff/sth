@@ -1070,8 +1070,7 @@ function TaskList({ tasks, dialog, view, usePersonal, request, notify }) {
                 React.createElement(StatusPill, { state: t.state })),
             t.preview && React.createElement("div", { className: "pa-item-preview" }, t.preview),
             React.createElement("small", null,
-                states[t.state],
-                " \u00B7 ",
+                "\u66F4\u65B0\u4E8E ",
                 new Date(t.updatedAt).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))))))))));
 }
 function CommandPalette(props) {
@@ -1557,11 +1556,10 @@ function Detail({ task, request, jump, worker, dialog, notify }) {
             React.createElement("div", { className: "pa-detail-meta" },
                 React.createElement(StatusPill, { state: task.state }),
                 React.createElement("small", null,
-                    states[task.state],
+                    "\u66F4\u65B0\u4E8E ",
+                    new Date(task.updatedAt).toLocaleString('zh-CN'),
                     task.attempt > 1 && ' · 第 ' + task.attempt + ' 次执行',
-                    React.createElement(Duration, { task: task }),
-                    " \u00B7 ",
-                    new Date(task.updatedAt).toLocaleString('zh-CN')))),
+                    React.createElement(Duration, { task: task })))),
         info?.result && (React.createElement("div", { className: "pa-actions pa-result-tools" },
             React.createElement("button", { type: "button", "data-copied": copied === '已复制' || undefined, onClick: async () => {
                     try {
