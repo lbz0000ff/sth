@@ -1,16 +1,53 @@
 const key='ls.offline.v1'
-const options=document.createElement('label')
-options.style='display:block;margin:16px 0;font-size:14px'
-const enabled=document.createElement('input')
-enabled.type='checkbox'
-enabled.style='width:auto;display:inline;margin-right:8px'
-options.append(enabled,'仅在本机保存最近 12 条可见消息的纯文本（未加密，24 小时内可查看）。撤销连接无法远程删除副本。')
-document.querySelector('form').after(options)
-try{
-  enabled.checked=localStorage.getItem(key)==='on'
-  enabled.onchange=()=>{
+const form=document.querySelector('form'),code=form.elements.code
+const enabled=document.querySelector('#remember'),button=form.querySelector('button')
+const notice=document.querySelector('#notice')
+try{enabled.checked=localStorage.getItem(key)==='on'}catch{enabled.disabled=true}
+enabled.onchange=()=>{
+  try{
     localStorage.setItem(key,enabled.checked?'on':'off')
     if(!enabled.checked)localStorage.removeItem(key+'.data')
+  }catch{
+    enabled.checked=false
+    notice.textContent='本机存储不可用，无法更改离线设置。'
   }
-}catch{enabled.disabled=true}
-
+}
+code.oninput=()=>{
+  notice.textContent=''
+  code.removeAttribute('aria-invalid')
+}
+function correction(message){
+  notice.textContent=message
+  code.setAttribute('aria-invalid','true')
+  code.select()
+}
+form.onsubmit=async event=>{
+  event.preventDefault()
+  if(button.disabled)return
+  const value=code.value.replace(/[\s-]/g,'').toLowerCase()
+  if(!/^[0-9a-f]{12}$/.test(value))return correction('请核对配对码，共 12 位数字或字母 A–F。')
+  button.disabled=true
+  code.readOnly=true
+  button.textContent='正在连接…'
+  notice.textContent=''
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),10000)
+  try{
+    const result=await fetch(form.action,{method:'POST',body:new URLSearchParams({code:value}),
+      redirect:'manual',signal:controller.signal,cache:'no-store'})
+    if(result.type==='opaqueredirect'){
+      code.value=''
+      location.replace('/')
+      return
+    }
+    if(result.status===403)return correction('配对码有误或已过期，请在主机按回车换码。')
+    notice.textContent='主机暂不可用，请稍后再试。'
+  }catch{
+    notice.textContent='未能确认连接，请检查网络后刷新。'
+  }finally{
+    clearTimeout(timer)
+    button.disabled=false
+    code.readOnly=false
+    button.textContent='连接这台设备'
+  }
+}

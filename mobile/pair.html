@@ -1,16 +1,47 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Telemono · 连接设备</title><link rel="manifest" href="/ls/manifest.webmanifest"><link rel="apple-touch-icon" href="/ls/icon.png">
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>连接设备 · Telemono</title>
+<link rel="manifest" href="/ls/manifest.webmanifest"><link rel="apple-touch-icon" href="/ls/icon.png">
 <style>
-body{margin:0;display:grid;place-items:center;min-height:100svh;background:#f6f1e6;color:#46372a;font:16px/1.7 system-ui}
-main{width:min(82vw,340px);padding:24px 0}img{border-radius:22px}h1{font:600 31px serif;margin:22px 0 12px}
-input,button{display:block;width:100%;box-sizing:border-box;border-radius:16px;font:inherit;padding:14px 16px}
-input{background:#fffaf4;border:1px solid #d6cbbb;letter-spacing:.11em}button{margin-top:12px;background:#934124;color:white;border:none}
-small{display:block;margin-top:24px;opacity:.8}
-@media(prefers-color-scheme:dark){body{background:#211f1d;color:#efe7da}input{background:#302d29;color:inherit;border-color:#655949}}
+:root{--paper:#f6f1e6;--ink:#392f27;--muted:#716456;--line:#d8ccba;--field:#fffdf8;--accent:#913f27;--on:#fffaf3;--error:#a9301b}
+@media(prefers-color-scheme:dark){:root{--paper:#1c1b19;--ink:#f3eade;--muted:#bfb3a5;--line:#514941;--field:#282521;--accent:#f4b091;--on:#352118;--error:#ffa28c}}
+*{box-sizing:border-box}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{width:min(100% - 44px,356px);padding:max(28px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:34px;font:600 24px Georgia,serif;letter-spacing:.02em}
+img{border-radius:14px}
+h1{font:600 27px/1.3 "Songti SC",serif;margin:0}
+p{color:var(--muted);margin:10px 0 22px;font-size:15px}
+input[type=text],button{width:100%;border:1px solid var(--line);border-radius:15px;height:54px}
+input[type=text]{background:var(--field);color:inherit;text-align:center;font:500 clamp(17px,5vw,21px) ui-monospace,monospace;letter-spacing:.16em}
+input::placeholder{font:400 15px system-ui;letter-spacing:.04em;color:var(--muted)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{background:var(--accent);border:0;color:var(--on);font:600 16px system-ui;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.72}
+label{display:flex;align-items:center;gap:10px;min-height:46px;font-size:14px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none;margin:0}
+small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+#privacy{padding-left:28px;margin:-3px 0 22px}
+#notice{font-size:14px;color:var(--error);margin:8px 0}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-height:550px){header{margin-bottom:16px}header img{width:34px;height:34px}footer{margin-top:14px}}
+@media(prefers-reduced-motion:no-preference){button:active{transform:scale(.985)}button{transition:transform .13s ease-out}main{animation:arrive .18s ease-out}@keyframes arrive{from{opacity:.78;transform:translateY(4px)}}}
 </style>
-<main><img width="76" height="76" src="/ls/icon.png" alt=""><h1>连接Telemono</h1>
-<p>输入电脑上显示的一次性配对码，接着上次的对话。</p>
-<form action="/ls/pair" method="post"><input name="code" aria-label="配对码" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12" pattern="[a-fA-F0-9]{12}" required placeholder="12 位配对码"><button>连接这台设备</button></form>
-<small>仅在自己的设备上配对。连接后可使用电脑上的助手及其工具。iPad 建议先添加到主屏幕，再打开配对。</small></main><script src="/ls/choice.js"></script></html>
-
-
+<main>
+<header><img width="54" height="54" src="/ls/icon.png" alt="">Telemono</header>
+<h1>连接你的主机</h1>
+<p>输入主机终端显示的配对码。配对码只用一次，5 分钟内有效。</p>
+<form action="/ls/pair" method="post" novalidate>
+<input type="text" name="code" aria-label="配对码" aria-describedby="notice" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="32" required placeholder="12 位配对码">
+<div id="notice" role="alert"></div>
+<label><input type="checkbox" id="remember" aria-describedby="privacy">离线时保留最近 12 条消息</label>
+<small id="privacy">明文保存在本机，24 小时内可查看。主机撤销授权后，已保存的副本仍在。</small>
+<button>连接这台设备</button>
+</form>
+<footer><small>配对后可使用主机上的助手和工具，请只连接自己的设备。iPad 建议先添加到主屏幕再配对。</small></footer>
+</main>
+<script src="/ls/choice.js"></script>
+</html>
