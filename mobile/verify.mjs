@@ -61,6 +61,7 @@ export async function verify(config){
     const id=await mainId(page)
     console.log('session response')
     assert(id && id===await mainId(tablet))
+    if(config.expectedSession)assert.equal(id,config.expectedSession)
     assert.equal(list().length,2)
     await context.setOffline(true)
     await page.waitForSelector('#ls-offline')

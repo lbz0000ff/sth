@@ -92,6 +92,11 @@ export async function cli([command,...args]){
   }
   const root=dataRoot()
   const call=(method,params)=>request(root,method,params)
+  if(command==='mobile'){
+    const {uiConfig}=await import('./ui.mjs')
+    const {start}=await import('../mobile/start.mjs')
+    return start(await uiConfig(root))
+  }
   if(command==='serve'){
     const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||join(import.meta.dirname,'../deepseek-harness'))
     if(args.length&&(args[0]!=='--ui'||args.length>2))throw Error('serve [--ui [port]]')
@@ -129,6 +134,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve [--ui [port]] | mobile | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

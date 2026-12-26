@@ -19,7 +19,7 @@ async function main(){
     console.log('Telemono legacy Web Host',process.platform,process.arch,process.version)
     console.log(system('show','-p','ActiveState,SubState,MemoryCurrent,NRestarts,UnitFileState'))
   }else if(command==='mobile'){
-    await import('../mobile/start.mjs')
+    await (await import('../mobile/start.mjs')).start(await loadDeployment())
   }else if(command==='desktop' && !process.stdin.isTTY && !process.stdout.isTTY){
     if(system('is-active')!=='active')throw Error()
     const secret=randomBytes(32).toString('hex')

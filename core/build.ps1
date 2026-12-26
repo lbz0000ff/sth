@@ -5,6 +5,8 @@ try {
   $files=@('core/README.md','core/telemono','core/telemono.service','core/index.mjs','core/local.mjs','core/client.mjs','core/boot.mjs','core/driver.mjs','core/package.json','core/test.mjs','personal-agent-bundle/tests/fixture.mjs','personal-agent-bundle/package.json','personal-agent-bundle/client.js','personal-agent-bundle/icon.svg','personal-agent-bundle/cordis.patch.yml','personal-agent-bundle/locale/zh.json','personal-agent-bundle/locale/en.json')
   foreach($name in 'host','api','runtime','remote','tools','history','rolling','schedules','topics'){$files+="personal-agent-bundle/$name.mjs"}
   $files+=@('protocol/bridge.mjs','protocol/client.mjs','protocol/README.md','plugins/inspect.mjs','plugins/inspect.test.mjs','docs/ARCHITECTURE.md')
+  $files+='core/ui.mjs'
+  foreach($name in 'gateway.mjs','start.mjs','manifest.webmanifest','mobile.js','choice.js','mobile.css','sw.js','icon.png','pair.html'){$files+="mobile/$name"}
   tar.exe -czf core/out/telemono-core-0.6.0.tgz @files
   if($LASTEXITCODE){throw 'Archive failed'}
 } finally {Pop-Location}

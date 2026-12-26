@@ -2,14 +2,13 @@ import http from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {localUrl} from '../desktop/service.mjs'
 
 const assets=new Map()
 for(const [name,type] of Object.entries({'manifest.webmanifest':'application/manifest+json','mobile.js':'text/javascript','choice.js':'text/javascript','mobile.css':'text/css','sw.js':'text/javascript','icon.png':'image/png','pair.html':'text/html'})){
   assets.set('/ls/'+name,[type,await readFile(new URL(name,import.meta.url))])
 }
 const head='<link rel="manifest" href="/ls/manifest.webmanifest"><link rel="apple-touch-icon" href="/ls/icon.png"><link rel="stylesheet" href="/ls/mobile.css"><script defer src="/ls/mobile.js"></script>'
-export function gateway({web,dshHome},origin,login,{desktop=false}={}){
+export function gateway({web,dshHome,entry},origin,login,{desktop=false}={}){
   if(web.host!=='127.0.0.1'||!login)throw Error('需要本机服务和用户身份')
   const target='http://127.0.0.1:'+web.port
   const devices=new Map()
@@ -23,9 +22,10 @@ export function gateway({web,dshHome},origin,login,{desktop=false}={}){
     return code
   }
   async function session(){
-    const raw=await readFile(join(dshHome,'web.stdout.log'),'utf8')
-    const url=localUrl(raw,target)
-    if(!url)throw Error()
+    const url=entry?await entry():(await import('../desktop/service.mjs')).localUrl(
+      await readFile(join(dshHome,'web.stdout.log'),'utf8'),target)
+    const parsed=URL.parse(url)
+    if(!parsed||parsed.origin!==target||parsed.username||parsed.password)throw Error()
     const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(5000)})
     const value=r.headers.get('set-cookie')?.split(';')[0]
     if(r.status!==303||!value)throw Error()
@@ -55,11 +55,16 @@ export function gateway({web,dshHome},origin,login,{desktop=false}={}){
   }
   function track(d,stream){
     d.streams.add(stream)
-    stream.once('close',()=>d.streams.delete(stream))
+    const forget=()=>d.streams.delete(stream)
+    stream.once('close',forget)
+    if(stream.destroyed)forget()
   }
   async function upstream(req,upgrade=false){
     const h={...req.headers,host:web.host+':'+web.port}
     for(const k in h)if(/^(tailscale-|x-forwarded-|forwarded|authorization|cookie|referer|proxy-|connection|upgrade|accept-encoding)/i.test(k))delete h[k]
+    // Preserve compression for DSH bundles. Only the mobile document is rewritten.
+    if(!upgrade&&(desktop||req.url!=='/')&&req.headers['accept-encoding'])
+      h['accept-encoding']=req.headers['accept-encoding']
     if(h.origin)h.origin=target
     if(upgrade)Object.assign(h,{connection:'Upgrade',upgrade:'websocket'})
     auth??=session().catch(e=>{auth=null;throw e})
@@ -109,7 +114,7 @@ export function gateway({web,dshHome},origin,login,{desktop=false}={}){
       if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return fail(403)
       const proxy=await upstream(req)
       proxy.on('error',e=>{console.warn('upstream',e.code);fail(502)})
-      if(device(req)!==d){proxy.destroy();return fail(401)}
+      if(res.destroyed||device(req)!==d){proxy.destroy();return fail(401)}
       track(d,res)
       res.on('close',()=>{if(!res.writableEnded)proxy.destroy()})
       proxy.on('response',r=>{
