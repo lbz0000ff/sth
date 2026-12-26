@@ -71,7 +71,9 @@ export function gateway({web,dshHome,entry},origin,login,{desktop=false,tls}={})
     if(upgrade)Object.assign(h,{connection:'Upgrade',upgrade:'websocket'})
     auth??=session().catch(e=>{auth=null;throw e})
     h.cookie=await auth
-    return http.request({host:web.host,port:web.port,path:req.url,method:req.method,headers:h})
+    // Keep the client transport alive, but never reuse a half-closed DSH
+    // loopback socket across devices. Retrying a failed POST could duplicate work.
+    return http.request({agent:false,host:web.host,port:web.port,path:req.url,method:req.method,headers:h})
   }
   const server=tls?https.createServer({...tls,minVersion:'TLSv1.2'}):http.createServer()
   server.on('request',(req,res)=>{
@@ -116,13 +118,19 @@ export function gateway({web,dshHome,entry},origin,login,{desktop=false,tls}={})
       }
       if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return fail(403)
       const proxy=await upstream(req)
-      proxy.on('error',e=>{console.warn('upstream',e.code);fail(502)})
+      proxy.on('error',e=>{
+        if(res.destroyed||res.writableEnded)return
+        console.warn('upstream',e.code)
+        fail(502)
+      })
       if(res.destroyed||device(req)!==d){proxy.destroy();return fail(401)}
       track(d,res)
       res.on('close',()=>{if(!res.writableEnded)proxy.destroy()})
       proxy.on('response',r=>{
         if(r.statusCode===401)auth=null
         const headers={...r.headers}
+        // The outer HTTPS connection has its own lifetime and framing.
+        for(const key of ['connection','keep-alive','transfer-encoding'])delete headers[key]
         delete headers['set-cookie']
         const html=!desktop && req.url==='/' && headers['content-type']?.includes('text/html')
         if(html){delete headers['content-length'];delete headers.etag;headers['cache-control']='no-store'}
