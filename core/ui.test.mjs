@@ -1,5 +1,6 @@
 import {serve,request} from './local.mjs'
-import {mkdtemp} from 'node:fs/promises'
+import {mkdtemp,cp,readFile,writeFile} from 'node:fs/promises'
+import {prepare} from './boot.mjs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {createServer} from 'node:net'
@@ -14,6 +15,16 @@ const socket=createServer().listen(0,'127.0.0.1')
 await once(socket,'listening')
 const port=socket.address().port
 await new Promise(r=>socket.close(r))
+const {bundle}=await prepare(root,source,true,port)
+const profile=resolve(bundle,'../../..')
+const meta=join(profile,'package.json')
+const manifest=JSON.parse(await readFile(meta,'utf8'))
+const fixture='@fixture/telemono-space'
+const dest=join(profile,'node_modules',fixture)
+await cp('plugins/fixtures/space',dest,{recursive:true})
+manifest.dependencies[fixture]='file:'+dest
+manifest.dsh.profile.bundles.push(fixture)
+await writeFile(meta,JSON.stringify(manifest))
 const service=await serve(root,source,true,port)
 const call=(m,p)=>request(root,m,p)
 let browser,id
@@ -52,6 +63,38 @@ try{
   const history=await call('history')
   assert.deepEqual(history.items.map(r=>r.text),['再聊别的','换个话题继续。','紧接着问','收到后续消息。'])
   console.log('PASS plugin page, attachment picker, UI reply in CLI history')
+  for(const kind of ['page','drawer','preview']){
+    await button('fixture-'+kind).click()
+    const body=button('Close body '+kind)
+    await body.waitFor()
+    const bounds=await page.locator('.pa-dialog[open]').boundingBox()
+    assert(bounds.width>240&&bounds.height>60)
+    assert.equal(Math.round(bounds.width)===page.viewportSize().width,kind==='page')
+    if(kind==='page')assert.equal(Math.round(bounds.height),page.viewportSize().height)
+    await body.click()
+    await page.locator('.pa-dialog').waitFor({state:'detached'})
+  }
+  console.log('PASS external keyed page, drawer and preview')
+  const startTime=await page.evaluate(()=>performance.timeOrigin)
+  const toggle=async enabled=>page.evaluate(async enabled=>{
+    const method='pluginManager/setPluginEnabled'
+    const args={id:'include:telemono-space-fixture',enabled}
+    const res=await fetch('/api/'+method,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({type:'client-request',rpcId:crypto.randomUUID(),method,payload:{args}})})
+    const {result}=await res.json()
+    return result.ok||result.error?.code
+  },enabled)
+  await button('fixture-page').click()
+  await button('Close body page').waitFor()
+  assert.equal(await toggle(false),true)
+  await page.locator('.pa-dialog').waitFor({state:'detached'})
+  assert.equal(await button('fixture-page').count(),0)
+  assert.equal(await toggle(true),true)
+  await button('fixture-page').waitFor()
+  assert.equal(await page.getByRole('button',{name:'fixture-page'}).count(),1)
+  assert.equal(await page.getByText('收到后续消息。',{exact:true}).count(),1)
+  assert.equal(await page.evaluate(()=>performance.timeOrigin),startTime)
+  console.log('PASS unload while open and reload without duplication')
 }finally{await browser?.close();await service.close()}
 const plain=await serve(root,source,true)
 try{

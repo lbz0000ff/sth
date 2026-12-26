@@ -815,7 +815,7 @@ function Navigation(props) {
             React.createElement(AssistantJournal, { state: state, mood: mood, label: label, dialog: props.dialog })),
         error && React.createElement("button", { className: "pa-error", role: "alert", onClick: props.home }, error),
         (!chat || !dialog) && React.createElement(ToastStack, { toasts: toasts, dismissToast: props.dismissToast }),
-        chat && dialog && (React.createElement(Panel, { ...props, toasts: toasts, key: dialog.id ?? dialog.kind, view: dialog, tasks: tasks }, dialog.kind === 'space-extension' && props.renderSlot('personal-agent.space.page', {
+        chat && dialog && (React.createElement(Panel, { ...props, toasts: toasts, key: dialog.extensionId ?? dialog.id ?? dialog.kind, view: dialog, tasks: tasks }, dialog.kind === 'space-extension' && props.renderSlot('personal-agent.space.page', {
             onClose: () => props.dialog(null),
         }, { entryKey: dialog.extensionId })))));
 }
@@ -2130,6 +2130,8 @@ async function apply(ctx) {
         update({ pendingLeave: null });
     }
     function dialog(value) {
+        if (value?.kind === 'space-extension' && !hasExtension(value.extensionId))
+            return;
         requestLeave(() => {
             if (value && !['theme', 'menu', 'status', 'command'].includes(value.kind) && snapshot.dockOpen && innerWidth < 1440) {
                 closeDockInChat();
@@ -2328,6 +2330,9 @@ async function apply(ctx) {
         },
     };
     const register = (name, id, component) => ctx.slots.register({ name, id, inject: () => face }, component);
+    function hasExtension(id) {
+        return ctx.slots.entriesOfSlot('personal-agent.space.page').some(entry => entry.options.key === id);
+    }
     update(readDockState());
     const disposers = [
         register('sidebar.session.action', 'personal.return', AssistantLink),
@@ -2347,6 +2352,11 @@ async function apply(ctx) {
         }, Navigation),
         register('personal-agent.space.item', 'agenda', AgendaItem),
         ctx.slots.register({ name: 'personal-agent.space.page', key: 'agenda', inject: () => face }, AgendaPage),
+        ctx.slots.subscribe('personal-agent.space.page', () => {
+            const current = snapshot.dialog;
+            if (current?.kind === 'space-extension' && !hasExtension(current.extensionId))
+                dialog(null);
+        }),
         register('conversation.chat.turnTail', 'personal.task', InlineTasks),
         register('conversation.input.left', 'personal.attach', Attach),
     ];

@@ -133,3 +133,5 @@ npm --prefix personal-agent-bundle run test:ui -- long parallel restart
 以下仅在专用测试配置使用，会写主会话并可能产生费用。进入 `personal-agent-bundle`，运行 `node tests/smoke.mjs before-restart`，从 PowerShell 运行 `.\tests\restart.ps1`，再运行 `node tests/smoke.mjs after-restart` 和 `node tests/smoke.mjs replay-request` 检查恢复与去重。
 
 `node tests/smoke.mjs topics` 需要空话题目录。它用四组独立话题按 AB/BA 顺序交叉比较基线和按需召回，输出 `personal-agent-topic-benchmark.json`，分别记录主会话和 Worker 用量。测试仍共享历史，缓存预热和上下文增长会影响结果。离线测试只验证实验逻辑，不能用来推断真实缓存命中率。
+
+扩展生命周期回归见 core/ui.test.mjs 和 plugins/fixtures/space。页面条目必须在 personal-agent.space.page 以同一 key 注册。当前页面的注册被释放时，宿主关闭该扩展并保留对话。完整 Core 模式已验证真实独立插件的 page / drawer / preview、通过 DSH PluginManager 禁用和重新启用、页面没有刷新且入口没有重复。

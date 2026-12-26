@@ -543,7 +543,7 @@ function Navigation(props) {
       {error && <button className="pa-error" role="alert" onClick={props.home}>{error}</button>}
       {(!chat || !dialog) && <ToastStack toasts={toasts} dismissToast={props.dismissToast} />}
       {chat && dialog && (
-        <Panel {...props} toasts={toasts} key={dialog.id ?? dialog.kind} view={dialog} tasks={tasks}>
+        <Panel {...props} toasts={toasts} key={dialog.extensionId ?? dialog.id ?? dialog.kind} view={dialog} tasks={tasks}>
           {dialog.kind === 'space-extension' && props.renderSlot('personal-agent.space.page', {
             onClose: () => props.dialog(null),
           }, { entryKey: dialog.extensionId })}
