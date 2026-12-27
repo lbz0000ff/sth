@@ -22,6 +22,24 @@ class LocalModel extends LlmAdapter {
   }
   async *stream({signal,tools=[],messages}) {
     const names=tools.map(tool=>tool.name)
+    if(process.env.TELEMONO_FIXTURE==='1'&&JSON.stringify(messages).includes('CHECK_ROUTED_READ')){
+      assert(!names.includes('change_host'))
+      if(messages.at(-1)?.role!=='tool'){
+        const args=JSON.stringify({file_path:'marker.txt'})
+        const call={id:'marker-'+messages.length,name:'read'}
+        yield {type:'block-start',index:0,blockType:'tool-call'}
+        yield {type:'tool-call-delta',index:0,...call,argumentsDelta:args}
+        yield {type:'block-end',index:0,block:{type:'tool-call',...call,arguments:args}}
+        yield {type:'finish',reason:{kind:'tool-calls'}}
+        return
+      }
+      const text=JSON.stringify(messages.at(-1)).match(/MARKER_(REMOTE|LOCAL)/)?.[0]||'NO_MARKER'
+      yield {type:'block-start',index:0,blockType:'text'}
+      yield {type:'text-delta',index:0,text}
+      yield {type:'block-end',index:0,block:{type:'text',text}}
+      yield {type:'finish',reason:{kind:'stop'}}
+      return
+    }
     if(rolling){
       const body=JSON.stringify(messages)
       if(body.includes('HOLD_WORKER')){

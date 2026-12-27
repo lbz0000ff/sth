@@ -43,6 +43,17 @@ export async function apply(ctx){
           id:workspaceId,path,title,main:sessionIds.includes(id),sessions:sessionIds.length
         }))
       }
+      if(method==='target'){
+        const router=c.get('toolEnvironments')
+        if(!router)throw Error('Environment routing not enabled')
+        if((params.local===true||params.host!==undefined)&&c.get('agents').turnBoundaryOf(session).openTurnStartSeq!=null)throw Error('Session busy')
+        if(params.local===true)await router.set(session,undefined)
+        else if(params.host!==undefined){
+          if(typeof params.host!=='string'||typeof params.cwd!=='string')throw Error()
+          await router.set(session,{host:params.host,cwd:params.cwd})
+        }
+        return {selected:router.selectionOf(session)??null,hosts:router.hosts(),ui:!!c.get('environmentOption')}
+      }
       if(method==='environments'){
         const registry=c.get('environments')
         return {available:!!registry,items:registry?registry.list().map(({handle,displayName})=>({handle,displayName})):[]}

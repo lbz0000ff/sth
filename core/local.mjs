@@ -123,6 +123,12 @@ export async function cli([command,...args]){
     console.log('Telemono Core ready')
     return
   }
+  if(command==='target'){
+    const params=args.length===0?{}:args.length===1&&args[0]==='local'?{local:true}:args.length===2?{host:args[0],cwd:args[1]}:null
+    if(!params)throw Error('target [local | HANDLE ABSOLUTE_DIRECTORY]')
+    console.log(JSON.stringify(await call('target',params),null,2))
+    return
+  }
   if(command==='workspace'){
     if(args.length===2&&args[0]==='add'&&args[1].trim()){
       console.log(JSON.stringify(await call('workspaces',{path:resolve(args[1])}),null,2))
@@ -194,6 +200,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | plugin enable/disable NAME | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] [--ssh ALIAS] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono target [local | HANDLE DIRECTORY] | workspace list | workspace add DIRECTORY | workspace environments | plugin list | plugin enable/disable NAME | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] [--ssh ALIAS] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

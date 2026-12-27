@@ -8,11 +8,13 @@ export const testedRevision='da0d9842537f4ce472691d53ad9467eaa5a0b0a8'
 export const sourcePath=()=>resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||join(import.meta.dirname,'../deepseek-harness'))
 export const profileFor=root=>existsSync(join(root,'home/profiles/project8443'))?'project8443':'telemono'
 export const modules={'dsh-workspace':'workspace/workspace','dsh-api-session-controller':'api/session-controller'}
-export function runtimePackages(ssh=[]){
+export function runtimePackages(ssh=[],ui=false,fixture=false,active=ssh.length>0){
   if(!Array.isArray(ssh)||new Set(ssh).size!==ssh.length||ssh.some(host=>typeof host!=='string'||!/^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$/.test(host)))throw Error('Expected distinct SSH aliases')
-  return ssh.length?{...modules,'dsh-environment':'experimental/environment','dsh-environment-ssh':'experimental/environment-ssh'}:modules
+  return active?{...modules,'dsh-tool-environment':'experimental/tool-environment',
+    ...(ui?{'dsh-client-ui-environment':'experimental/client-ui-environment'}:{}),
+    ...(fixture?{'dsh-environment-local':'experimental/environment-local'}:{}),'dsh-environment':'experimental/environment','dsh-environment-ssh':'experimental/environment-ssh'}:modules
 }
-export async function compatibility(source,ui=false,ssh=[]){
+export async function compatibility(source,ui=false,ssh=[],fixture=false,active=ssh.length>0){
   const json=async file=>JSON.parse(await readFile(file,'utf8'))
   const expected=(await json(join(import.meta.dirname,'../personal-agent-bundle/package.json'))).engines.dsh
   const issues=[]
@@ -22,7 +24,7 @@ export async function compatibility(source,ui=false,ssh=[]){
   for(const file of ['apps/cli/lib/bin.js',...(ui?['apps/web/dist/index.html']:[])]){
     if(!existsSync(join(source,file)))issues.push('Missing build: '+file)
   }
-  for(const [name,path] of Object.entries(runtimePackages(ssh))){
+  for(const [name,path] of Object.entries(runtimePackages(ssh,ui,fixture,active))){
     const dir=join(source,'packages',path)
     try{
       if((await json(join(dir,'package.json'))).name!=='@deepseek-ai/'+name||!existsSync(join(dir,'lib/index.js')))throw Error()

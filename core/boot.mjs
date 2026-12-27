@@ -1,4 +1,5 @@
 import {mkdir,readFile,writeFile,copyFile,symlink,realpath,rename} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {spawn} from 'node:child_process'
 
@@ -10,8 +11,9 @@ const scoped = ('tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-
   'tool-subagent tool-subagent-fork workflow-ptc tool-workflow agent-instructions tool-todo tool-web').split(' ')
 export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
   const home=join(root,'home'),workspace=join(root,'workspace')
-  const {issues}=await compatibility(source,!!uiPort,ssh)
-  const packages=runtimePackages(ssh)
+  const active=ssh.length>0||existsSync(join(root,'environment-routing'))
+  const {issues}=await compatibility(source,!!uiPort,ssh,fixture,active)
+  const packages=runtimePackages(ssh,!!uiPort,fixture,active)
   if(issues.length)throw Error(issues.join(', '))
   const profileName=profileFor(root)
   const profile=join(home,'profiles',profileName)
@@ -61,8 +63,17 @@ export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
     await rename(tmp,manifestPath)
   }
   const patch=await readFile(join(src,'cordis.patch.yml'),'utf8')
-  const environments=ssh.length?'\n- insert:\n    - id: telemono-environments\n      name: "@deepseek-ai/dsh-environment"\n'+ssh.map((host,i)=>
-    '    - id: telemono-ssh-'+i+'\n      name: "@deepseek-ai/dsh-environment-ssh"\n      config: '+JSON.stringify({host,handle:'ssh-'+host,displayName:host})+'\n').join(''):''
+  // Keep the selector mounted after restart even if a previously chosen host is absent.
+  if(active)await writeFile(join(root,'environment-routing'),'1')
+  const rows=active?[
+    {id:'telemono-environments',name:'@deepseek-ai/dsh-environment'},
+    ...ssh.map((host,i)=>fixture&&host==='fixture-local'
+      ?{id:'telemono-local-test',name:'@deepseek-ai/dsh-environment-local',config:{handle:'fixture-local',cwd:workspace}}
+      :{id:'telemono-ssh-'+i,name:'@deepseek-ai/dsh-environment-ssh',config:{host,handle:'ssh-'+host,displayName:host}}),
+    {id:'telemono-tool-environment',name:'@deepseek-ai/dsh-tool-environment',config:{style:'switch',allowHostSwitch:false}},
+    ...(uiPort?[{id:'telemono-client-environment',name:'@deepseek-ai/dsh-client-ui-environment'}]:[])
+  ]:[]
+  const environments=active?'\n- insert: '+JSON.stringify(rows)+'\n':''
   await writeFile(join(bundle,'cordis.patch.yml'),patch+environments+(uiPort?`
 - insert:
     - id: telemono-driver
