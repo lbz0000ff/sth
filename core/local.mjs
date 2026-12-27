@@ -17,7 +17,7 @@ function address(root){
   if(process.platform==='linux')return '\0project8443-'+hash
   return join(root,'local.sock')
 }
-export async function serve(root,source,fixture=false,uiPort){
+export async function serve(root,source,fixture=false,uiPort,ssh=[]){
   if(uiPort!==undefined&&(!Number.isInteger(uiPort)||uiPort<1024||uiPort>65535))throw Error('Invalid UI port')
   await mkdir(root,{recursive:true,mode:0o700})
   root=await realpath(root)
@@ -55,7 +55,7 @@ export async function serve(root,source,fixture=false,uiPort){
     await api?.close()
   }
   try{
-    child=await launch(root,source,fixture,uiPort)
+    child=await launch(root,source,fixture,uiPort,ssh)
     api=connect(child,uiPort)
     child.once('exit',()=>{if(!closing){process.exitCode=1;void close()}})
     const timeout=setTimeout(()=>child.kill(),60000)
@@ -110,8 +110,15 @@ export async function cli([command,...args]){
   }
   if(command==='serve'){
     const source=sourcePath()
-    if(args.length&&(args[0]!=='--ui'||args.length>2))throw Error('serve [--ui [port]]')
-    const service=await serve(root,source,false,args.length?Number(args[1]??4383):undefined)
+    const ssh=[]
+    let port
+    while(args.length){
+      const flag=args.shift()
+      if(flag==='--ssh'&&args.length)ssh.push(args.shift())
+      else if(flag==='--ui'&&port===undefined)port=Number(args.length&&!args[0].startsWith('--')?args.shift():4383)
+      else throw Error('serve [--ui [port]] [--ssh ALIAS] ...')
+    }
+    const service=await serve(root,source,false,port,ssh)
     for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void service.close())
     console.log('Telemono Core ready')
     return
@@ -183,6 +190,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] [--ssh ALIAS] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

@@ -2,15 +2,16 @@ import {mkdir,readFile,writeFile,copyFile,symlink,realpath,rename} from 'node:fs
 import {join} from 'node:path'
 import {spawn} from 'node:child_process'
 
-import {compatibility,modules as packages,profileFor} from './adapter.mjs'
+import {compatibility,runtimePackages,profileFor} from './adapter.mjs'
 const here=import.meta.dirname
 // dsh-base enables process-wide TUI tools. Only the personal presets own tools here.
 const scoped = ('tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-fs-search skill-filesystem tool-skill '+
   'command-goal tool-goal plan-mode compaction-basic command-compact tool-result-pruner tool-subagent-control '+
   'tool-subagent tool-subagent-fork workflow-ptc tool-workflow agent-instructions tool-todo tool-web').split(' ')
-export async function prepare(root,source,fixture=false,uiPort){
+export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
   const home=join(root,'home'),workspace=join(root,'workspace')
-  const {issues}=await compatibility(source,!!uiPort)
+  const {issues}=await compatibility(source,!!uiPort,ssh)
+  const packages=runtimePackages(ssh)
   if(issues.length)throw Error(issues.join(', '))
   const profileName=profileFor(root)
   const profile=join(home,'profiles',profileName)
@@ -60,7 +61,9 @@ export async function prepare(root,source,fixture=false,uiPort){
     await rename(tmp,manifestPath)
   }
   const patch=await readFile(join(src,'cordis.patch.yml'),'utf8')
-  await writeFile(join(bundle,'cordis.patch.yml'),patch+(uiPort?`
+  const environments=ssh.length?'\n- insert:\n    - id: telemono-environments\n      name: "@deepseek-ai/dsh-environment"\n'+ssh.map((host,i)=>
+    '    - id: telemono-ssh-'+i+'\n      name: "@deepseek-ai/dsh-environment-ssh"\n      config: '+JSON.stringify({host,handle:'ssh-'+host,displayName:host})+'\n').join(''):''
+  await writeFile(join(bundle,'cordis.patch.yml'),patch+environments+(uiPort?`
 - insert:
     - id: telemono-driver
       name: '@local/dsh-personal-agent/driver'
@@ -86,8 +89,8 @@ ${scoped.map(id=>'- id: '+id+'\n  disabled: true').join('\n')}
   }
   return {home,workspace,bundle,profileName}
 }
-export async function launch(root,source,fixture=false,uiPort){
-  const {home,workspace,profileName}=await prepare(root,source,fixture,uiPort)
+export async function launch(root,source,fixture=false,uiPort,ssh=[]){
+  const {home,workspace,profileName}=await prepare(root,source,fixture,uiPort,ssh)
   const args=uiPort?['--no-open','--host','127.0.0.1','--port',String(uiPort)]:[]
   return spawn(process.execPath,['apps/cli/lib/bin.js','--profile',profileName,...args],{cwd:source,windowsHide:true,
     env:{...process.env,DSH_HOME:home,DSH_PERSONAL_WORKSPACE:workspace,DSH_PERMISSION_MODE:'read-only',TELEMONO_UI:uiPort?'1':'0',TELEMONO_FIXTURE:fixture?'1':'0'},

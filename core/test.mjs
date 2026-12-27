@@ -11,7 +11,7 @@ const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||'dee
 let id
 const requestId=randomUUID()
 for(let run=0;run<2;run++){
-  const service=await serve(root,source,true)
+  const service=await serve(root,source,true,undefined,run?['build-box','lab-box']:[])
   const api={call:(method,params)=>request(root,method,params)}
   
   try{
@@ -28,7 +28,9 @@ for(let run=0;run<2;run++){
     const bundles=await api.call('bundles')
     assert(bundles.some(b=>b.name==='@local/dsh-personal-agent'&&b.enabled))
     assert(!bundles.some(b=>b.name==='@deepseek-ai/dsh-web-app'&&b.enabled))
-    assert.equal(typeof (await api.call('environments')).available,'boolean')
+    const envs=await api.call('environments')
+    assert.equal(envs.available,!!run)
+    assert.deepEqual(envs.items.map(item=>item.handle).sort(),run?['ssh-build-box','ssh-lab-box']:[])
     console.log('PASS workspace registration, pinned session, DSH bundle inventory')
     if(!run)id=info.sessionId
     else assert.equal(info.sessionId,id)
