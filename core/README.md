@@ -31,6 +31,10 @@ telemono key status 只返回 DSH 识别的 DEEPSEEK_API_KEY 配置状态，不�
 - --ui 与 --ssh 一起启动时，工作台的新会话提供 DSH 原生环境选择器。只有支持执行环境的工具会随目标变化，文件树、交互终端和 diff 仍指向原工作区。不要把 SSH 环境当作受限文件共享，首次调用可能在目标机器安装 DSH daemon，只有可信主机和可信 owner 可以使用。
 - telemono plugin list 读取 DSH PluginManager 的已启用或已安装包，不输出安装源、私有配置及原始错误。telemono plugin enable NAME 或 telemono plugin disable NAME 切换已安装的第三方 bundle。返回 restart-required 时改动已持久化，需安排重启。CLI 不允许关闭基础包、个人助手或 Web 模式包。
 
+## 设备提供方原型
+
+telemono device id 创建或读取当前数据目录的稳定标识。它随数据目录保留，不依赖 IP，不能用于认证。复制数据目录也会复制标识。core/device.mjs 只在隔离测试通过父子进程通道验证了临时授权、固定目录的前 100 个名字、撤销和双端审计。审计仅记录设备、操作、关联 ID、时间和结果。调用方必须从已认证的通道取得对端身份。尚未开放网络或通用代码执行，目录检查不能替代系统沙箱。
+
 ## 开发与测试
 
 在仓库根目录运行 node core/index.mjs serve，在第二个终端运行 node core/index.mjs status。可用 TELEMONO_DSH 指定已构建的 checkout，用 TELEMONO_HOME 指定独立私有目录。旧 PROJECT8443_DSH 和 PROJECT8443_HOME 仍可用，优先新变量。默认沿用已有 ~/.project8443，否则使用 ~/.telemono。telemono inspect PATH [host] [device] 在不启动服务的情况下检查插件清单。运行 node core/test.mjs 测试两次启动、去重、游标、查询、CLI 聊天、三个并行 worker 和重复启动拒绝。测试使用临时目录与本地模型适配器。执行 ./core/build.ps1 生成白名单压缩包。包内 tests/fixture.mjs 仅供隔离测试使用。Linux 用户服务模板及启动脚本按当前树莓派目录布局编写。
