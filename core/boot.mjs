@@ -2,7 +2,7 @@ import {mkdir,readFile,writeFile,copyFile,symlink,realpath,rename} from 'node:fs
 import {join} from 'node:path'
 import {spawn} from 'node:child_process'
 
-import {existsSync} from 'node:fs'
+import {compatibility,modules as packages,profileFor} from './adapter.mjs'
 const here=import.meta.dirname
 // dsh-base enables process-wide TUI tools. Only the personal presets own tools here.
 const scoped = ('tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-fs-search skill-filesystem tool-skill '+
@@ -10,7 +10,9 @@ const scoped = ('tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-
   'tool-subagent tool-subagent-fork workflow-ptc tool-workflow agent-instructions tool-todo tool-web').split(' ')
 export async function prepare(root,source,fixture=false,uiPort){
   const home=join(root,'home'),workspace=join(root,'workspace')
-  const profileName=existsSync(join(home,'profiles','project8443'))?'project8443':'telemono'
+  const {issues}=await compatibility(source,!!uiPort)
+  if(issues.length)throw Error(issues.join(', '))
+  const profileName=profileFor(root)
   const profile=join(home,'profiles',profileName)
   const modules=join(profile,'node_modules')
   const bundle=join(modules,'@local/dsh-personal-agent')
@@ -18,8 +20,6 @@ export async function prepare(root,source,fixture=false,uiPort){
   await mkdir(join(bundle,'locale'),{recursive:true,mode:0o700})
   await mkdir(workspace,{recursive:true})
   const pkg=JSON.parse(await readFile(join(src,'package.json'),'utf8'))
-  const cli=JSON.parse(await readFile(join(source,'apps/cli/package.json'),'utf8'))
-  if(cli.version!==pkg.engines.dsh)throw Error('DSH version mismatch: expected '+pkg.engines.dsh)
   const files=['host','api','remote','runtime','tools','topics','history','rolling','schedules']
   for(const name of files)await copyFile(join(src,name+'.mjs'),join(bundle,name+'.mjs'))
   for(const lang of ['zh','en'])await copyFile(join(src,'locale',lang+'.json'),join(bundle,'locale',lang+'.json'))
@@ -37,9 +37,9 @@ export async function prepare(root,source,fixture=false,uiPort){
   pkg.exports['./driver']='./driver.mjs'
   await writeFile(join(bundle,'package.json'),JSON.stringify(pkg))
   await mkdir(join(modules,'@deepseek-ai'),{recursive:true})
-  for(const name of ['dsh-workspace','dsh-api-session-controller']){
+  for(const name of Object.keys(packages)){
     const link=join(modules,'@deepseek-ai',name)
-    const dir=await realpath(join(source,'packages',name==='dsh-workspace'?'workspace/workspace':'api/session-controller'))
+    const dir=await realpath(join(source,'packages',packages[name]))
     try{await symlink(dir,link,process.platform==='win32'?'junction':'dir')}
     catch(e){if(e.code!=='EEXIST'||await realpath(link)!==dir)throw e}
   }

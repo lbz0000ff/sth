@@ -7,6 +7,7 @@ import {homedir} from 'node:os'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
 import {setTimeout as sleep} from 'node:timers/promises'
+import {sourcePath,doctor} from './adapter.mjs'
 import {launch} from './boot.mjs'
 import {connect} from './client.mjs'
 
@@ -84,6 +85,12 @@ export function dataRoot(env=process.env,home=homedir()){
   return resolve(env.TELEMONO_HOME||env.PROJECT8443_HOME||(existsSync(legacy)?legacy:join(home,'.telemono')))
 }
 export async function cli([command,...args]){
+  if(command==='doctor'){
+    const report=await doctor(sourcePath(),args.includes('--ui'))
+    console.log(JSON.stringify(report,null,2))
+    if(report.issues.length)process.exitCode=1
+    return
+  }
   if(command==='inspect'){
     if(!args[0])throw Error('telemono inspect PATH_TO_PACKAGE_JSON [host] [device]')
     const {inspect}=await import('../plugins/inspect.mjs')
@@ -102,7 +109,7 @@ export async function cli([command,...args]){
     return start(await uiConfig(root))
   }
   if(command==='serve'){
-    const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||join(import.meta.dirname,'../deepseek-harness'))
+    const source=sourcePath()
     if(args.length&&(args[0]!=='--ui'||args.length>2))throw Error('serve [--ui [port]]')
     const service=await serve(root,source,false,args.length?Number(args[1]??4383):undefined)
     for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void service.close())
@@ -138,6 +145,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }
