@@ -16,6 +16,12 @@ telemono serve --ui 4383 可在同一进程启用回环 Web 服务，供桌面 S
 
 chat 每行一条，/exit 退出客户端；prompt TEXT 只等接收回执。敏感内容优先通过 chat 输入，避免 shell 历史。Core 没有内置密钥，使用 DSH 的独立数据根下的 home 目录 或其支持的服务环境。模型选择不会自动授权。模型请求可能向外部服务发送上下文。未配置模型时只使用 status、history、tasks 等本地操作。
 
+## 无界面问答与授权
+
+在运行 serve 的同一用户下使用 telemono run "问题" 等待主会话完成，失败或超时退出码非零。run 的参数可能出现在进程列表和 shell 历史中，私密问题请使用 chat。两种方式都使用现有主会话，可能共享同一轮回复。超时不重发。
+
+telemono key status 只返回 DSH 识别的 DEEPSEEK_API_KEY 配置状态，不能证明额度、有效性或其他账号登录状态。telemono key set 仅从非交互标准输入接收一行，覆盖当前 Core 的 DSH 托管 DeepSeek API Key。请用本机密码管理器的安全输出管道，不要把密钥写进参数或脚本。托管存储沿用 DSH 的本地文件权限，未增加加密。命令仅开放给本地 IPC，不在远程会话桥暴露。
+
 ## 工作区和上游适配
 
 - telemono doctor [--ui] 在不启动服务的情况下检查构建、版本和 Git 提交。requiresRegression 表示需要重跑兼容测试，不能仅靠版本字符串判断。

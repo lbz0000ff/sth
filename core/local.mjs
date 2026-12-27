@@ -129,15 +129,31 @@ export async function cli([command,...args]){
     console.log(JSON.stringify(await call('bundles'),null,2))
     return
   }
-  if(command==='chat'){
-    const input=createInterface({input:process.stdin,output:process.stdout})
+  if(command==='key'){
+    if(args.length===1&&args[0]==='status')return console.log(JSON.stringify(await call('key-status')))
+    if(args.length!==1||args[0]!=='set'||process.stdin.isTTY)throw Error('key status | key set (pipe one DeepSeek API key via stdin)')
+    let value=''
+    process.stdin.setEncoding('utf8')
+    for await(const chunk of process.stdin){
+      value+=chunk
+      if(value.length>4098)throw Error('Invalid key input')
+    }
+    console.log(JSON.stringify(await call('key-set',{value:value.replace(/\r?\n$/,'')})))
+    return
+  }
+  if(command==='run'||command==='chat'){
+    const once=command==='run'
+    if(once&&!args.join(' ').trim())throw Error('run TEXT')
+    const input=once?[args.join(' ')]:createInterface({input:process.stdin,output:process.stdout})
+    if(!once&&process.stdin.isTTY)console.error('Telemono · 每行发送一条消息，/exit 退出')
     try{
       for await(const text of input){
-        if(text==='/exit')break
+        if(!once&&text==='/exit')break
         if(!text.trim())continue
         let {seq}=await call('status')
         const requestId=randomUUID()
-        await call('prompt',{text,requestId})
+        const receipt=await call('prompt',{text,requestId})
+        if(!receipt.accepted)throw Error('Core did not accept prompt')
         let matched=false,done=false
         const limit=Date.now()+180000
         while(!done && Date.now()<limit){
@@ -146,18 +162,27 @@ export async function cli([command,...args]){
             if(row.requestId===requestId)matched=true
             if(!matched)continue
             if(row.role==='assistant')console.log(row.text)
-            if(row.reason){done=true;if(row.reason==='error')console.error('模型调用失败，请检查模型和凭据。');break}
+            if(row.reason){
+              done=true
+              if(row.reason!=='completed'){
+                const message='本轮未完成 ('+row.reason+')。用 status 核对模型，DeepSeek API Key 可用 key status 检查。'
+                if(once)throw Error(message)
+                console.error(message)
+              }
+              break
+            }
           }
           seq=result.seq
           if(!done&&!result.more)await sleep(250)
         }
+        if(!done&&once)throw Error('等待超时，请查看 history，未自动重发。')
         if(!done)console.error('等待超时，请查看 history，未自动重发。')
       }
-    }finally{input.close()}
+    }finally{if(!once)input.close()}
     return
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

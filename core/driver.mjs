@@ -21,6 +21,18 @@ export async function apply(ctx){
     const input=createInterface({input:process.stdin})
     async function call(method,params={}){
       if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webServer'),model:agent.model.current()}
+      if(method==='key-status'||method==='key-set'){
+        const credentials=c.get('credentials')
+        if(!credentials)throw Error()
+        const ref='DEEPSEEK_API_KEY'
+        if(method==='key-set'){
+          const key=params.value
+          if(typeof key!=='string'||!key||key.length>4096||/[^!-~]/.test(key))throw Error()
+          await credentials.set(ref,key)
+        }
+        const {configured}=await credentials.describe(ref)
+        return {provider:'deepseek-official',apiKeyConfigured:configured,verified:false}
+      }
       if(method==='workspaces'){
         const registry=c.workspaceRegistry
         if(params.path!==undefined){

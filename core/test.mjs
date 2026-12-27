@@ -49,6 +49,17 @@ for(let run=0;run<2;run++){
     assert.equal((await api.call('search',{query:'换个话题'})).items.length,1)
     await assert.rejects(api.call('prompt',{text:''}))
     if(run){
+      const invoke=(args,stdin='')=>new Promise((ok,no)=>{
+        const p=execFile(process.execPath,[join(import.meta.dirname,'index.mjs'),...args],{env:{...process.env,TELEMONO_HOME:root},timeout:15000},(err,stdout,stderr)=>err?no(err):ok(stdout+stderr))
+        p.stdin.end(stdin)
+      })
+      const fake='fixture-'+randomUUID()
+      await assert.rejects(invoke(['key','set'],'two\nlines'))
+      const saved=await invoke(['key','set'],fake+'\r\n')
+      assert(!saved.includes(fake))
+      assert.deepEqual(JSON.parse(await invoke(['key','status'])),{provider:'deepseek-official',apiKeyConfigured:true,verified:false})
+      assert.match(await invoke(['run','再聊别的']),/换个话题继续/)
+      console.log('PASS stdin-only credential setup, masked status, one-shot CLI')
       const out=await new Promise((ok,no)=>{
         const p=execFile(process.execPath,[join(import.meta.dirname,'index.mjs'),'chat'],{env:{...process.env,TELEMONO_HOME:root},timeout:15000},(err,stdout)=>err?no(err):ok(stdout))
         p.stdin.end('紧接着问\n/exit\n')
