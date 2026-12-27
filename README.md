@@ -4,8 +4,8 @@
 
 | 入口 | 本版已实现 | 使用说明 |
 | --- | --- | --- |
-| telemono-core 0.10.0 | 纯 CLI 与可选工作台，显式 SSH 执行环境和工具目标选择 | [Core](core/README.md) |
-| telemono-desktop 0.8.1 | 首次选择工作空间、Ctrl+, 连接设置、SSH 主机诊断、Windows 本机工作台 | [桌面端](desktop/README.md) |
+| telemono-core 0.11.0 | 纯 CLI 与可选工作台，显式 SSH 执行环境和工具目标选择 | [Core](core/README.md) |
+| telemono-desktop 0.9.0 | 本机历史与离线检索、首次选择工作空间、Ctrl+, 连接设置、SSH 主机诊断、Windows 本机工作台 | [桌面端](desktop/README.md) |
 | Telemono Android 0.3.1 / iPad PWA | Core 完整界面或旧 Web Host，Android 可用专用局域网包 | [移动端](mobile/README.md) |
 
 [架构与插件兼容决策](docs/ARCHITECTURE.md) · [端到端协议 v1](protocol/README.md)
@@ -14,7 +14,7 @@
 
 ## 升级边界
 
-- Windows 解压 desktop/out/telemono-desktop-0.8.1-win-x64.zip，退出旧托盘后运行 runtime/Telemono.exe。Install.cmd 可另装到当前用户 Programs/Telemono，不覆盖旧安装。先取消旧版自启。旧版有 host.json 或 window.json 时沿用其用户目录，否则使用 Telemono。设置主机为 Windows 本机需安装版、Node 和个人配置。切换主机前保存草稿。
+- Windows 解压 desktop/out/telemono-desktop-0.9.0-win-x64.zip，退出旧托盘后运行 runtime/Telemono.exe。Install.cmd 可另装到当前用户 Programs/Telemono，不覆盖旧安装。先取消旧版自启。旧版有 host.json 或 window.json 时沿用其用户目录，否则使用 Telemono。设置主机为 Windows 本机需安装版、Node 和个人配置。切换主机前保存草稿。
 - Android 用同一测试签名和 local.liusheng.mobile 应用 ID 升级，保留原应用数据。PWA 保留 /ls/ 路径、站点存储键和配对逻辑。正式商店发行前另行确定签名及可控域名下的 ID。不要把测试签名当成发布签名。
 - 现有树莓派仍运行 project8443-core.service 和独立的 liusheng-host.service。原命令 ~/.local/bin/project8443-core status 查询独立 Core。新版默认通过 lbzpi@lbzpi 连接，以 lbzpi 校验 SSH 主机密钥，优先检查 ~/pa/.runtime/telemono-core 的桥文件，缺文件时使用旧路径。SSH 失败不会切换主机。不要在现役主机提前放置半套新文件。
 - 新部署用 telemono.service 和 telemono CLI。迁移前先确认无任务、停止原独立 Core、私下备份数据并验证恢复，随后完整解压到新目录，显式设置相同 TELEMONO_HOME，核对主会话及插件清单后再启用。旧 Web Host 单独维护。回退前先停新服务，恢复兼容的备份和旧命令。禁止两个进程同时写同一目录。

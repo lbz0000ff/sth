@@ -135,3 +135,7 @@ npm --prefix personal-agent-bundle run test:ui -- long parallel restart
 `node tests/smoke.mjs topics` 需要空话题目录。它用四组独立话题按 AB/BA 顺序交叉比较基线和按需召回，输出 `personal-agent-topic-benchmark.json`，分别记录主会话和 Worker 用量。测试仍共享历史，缓存预热和上下文增长会影响结果。离线测试只验证实验逻辑，不能用来推断真实缓存命中率。
 
 扩展生命周期回归见 core/ui.test.mjs 和 plugins/fixtures/space。页面条目必须在 personal-agent.space.page 以同一 key 注册。当前页面的注册被释放时，宿主关闭该扩展并保留对话。完整 Core 模式已验证真实独立插件的 page / drawer / preview、通过 DSH PluginManager 禁用和重新启用、页面没有刷新且入口没有重复。
+
+## 终端历史
+
+archive-client.mjs 只观察 DSH 已保留的会话绑定。启用归档的宿主接收初始快照、前翻的历史页、追加消息和定稿回复。不会为了归档打开未访问的会话。仅转发用户与助手文字，图片和文件保留占位，不复制二进制内容、工具参数、推理、草稿或流式中间状态。页面事件没有本机数据库读权限。修改后重新构建 client.js。
