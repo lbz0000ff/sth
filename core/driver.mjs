@@ -1,4 +1,5 @@
 import {createInterface} from 'node:readline'
+import {isAbsolute} from 'node:path'
 import {randomUUID} from 'node:crypto'
 
 export const inject=['llm','typert']
@@ -11,7 +12,7 @@ export async function apply(ctx){
       return {commit(){},[Symbol.dispose](){}}
     }
   })
-  ctx.inject(['personalTasks','sessionController','schedule','sessions'],async c=>{
+  ctx.inject(['personalTasks','sessionController','schedule','sessions','workspaceRegistry'],async c=>{
     const id=await c.personalTasks.ensureMain()
     const {agent,error}=await c.sessionController.resolveAgent(id)
     if(error)throw error
@@ -20,6 +21,25 @@ export async function apply(ctx){
     const input=createInterface({input:process.stdin})
     async function call(method,params={}){
       if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webServer'),model:agent.model.current()}
+      if(method==='workspaces'){
+        const registry=c.workspaceRegistry
+        if(params.path!==undefined){
+          if(typeof params.path!=='string'||!isAbsolute(params.path))throw Error()
+          await registry.create(params.path)
+        }
+        return registry.list().map(({id:workspaceId,path,title,sessionIds})=>({
+          id:workspaceId,path,title,main:sessionIds.includes(id),sessions:sessionIds.length
+        }))
+      }
+      if(method==='environments'){
+        const registry=c.get('environments')
+        return {available:!!registry,items:registry?registry.list().map(({handle,displayName})=>({handle,displayName})):[]}
+      }
+      if(method==='bundles'){
+        const all=await c.get('pluginManager').listBundles()
+        return all.filter(b=>b.enabled||b.installed).map(({name,version,enabled,installed,availability,error})=>
+          ({name,version,enabled,installed,availability,failed:!!error}))
+      }
       if(method==='model'){
         const {provider,model}=params
         if(![provider,model].every(v=>typeof v==='string'&&v.trim()&&v.length<=200))throw Error()

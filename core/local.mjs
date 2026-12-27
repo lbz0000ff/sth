@@ -116,6 +116,19 @@ export async function cli([command,...args]){
     console.log('Telemono Core ready')
     return
   }
+  if(command==='workspace'){
+    if(args.length===2&&args[0]==='add'&&args[1].trim()){
+      console.log(JSON.stringify(await call('workspaces',{path:resolve(args[1])}),null,2))
+    }else if(args.length===1&&['list','environments'].includes(args[0])){
+      console.log(JSON.stringify(await call(args[0]==='list'?'workspaces':'environments'),null,2))
+    }else throw Error('workspace list | add DIRECTORY | environments')
+    return
+  }
+  if(command==='plugin'){
+    if(args.length!==1||args[0]!=='list')throw Error('plugin list')
+    console.log(JSON.stringify(await call('bundles'),null,2))
+    return
+  }
   if(command==='chat'){
     const input=createInterface({input:process.stdin,output:process.stdout})
     try{
@@ -145,6 +158,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] | mobile | lan | status | chat | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

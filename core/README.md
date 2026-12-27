@@ -16,6 +16,13 @@ telemono serve --ui 4383 可在同一进程启用回环 Web 服务，供桌面 S
 
 chat 每行一条，/exit 退出客户端；prompt TEXT 只等接收回执。敏感内容优先通过 chat 输入，避免 shell 历史。Core 没有内置密钥，使用 DSH 的独立数据根下的 home 目录 或其支持的服务环境。模型选择不会自动授权。模型请求可能向外部服务发送上下文。未配置模型时只使用 status、history、tasks 等本地操作。
 
+## 工作区和上游适配
+
+- telemono doctor [--ui] 在不启动服务的情况下检查构建、版本和 Git 提交。requiresRegression 表示需要重跑兼容测试，不能仅靠版本字符串判断。
+- telemono workspace list 列出 DSH 工作区和主会话归属。telemono workspace add DIRECTORY 注册已存在的目录，不改变主会话工作路径或授予写权限。
+- telemono workspace environments 读取 DSH environments 服务的公开元数据。未装配时 available 为 false。SSH 执行环境由上游 experimental/environment 和 environment-ssh 提供，不能用本机目录注册替代。
+- telemono plugin list 读取 DSH PluginManager 的已启用或已安装包，不输出安装源、私有配置及原始错误。
+
 ## 开发与测试
 
 在仓库根目录运行 node core/index.mjs serve，在第二个终端运行 node core/index.mjs status。可用 TELEMONO_DSH 指定已构建的 checkout，用 TELEMONO_HOME 指定独立私有目录。旧 PROJECT8443_DSH 和 PROJECT8443_HOME 仍可用，优先新变量。默认沿用已有 ~/.project8443，否则使用 ~/.telemono。telemono inspect PATH [host] [device] 在不启动服务的情况下检查插件清单。运行 node core/test.mjs 测试两次启动、去重、游标、查询、CLI 聊天、三个并行 worker 和重复启动拒绝。测试使用临时目录与本地模型适配器。执行 ./core/build.ps1 生成白名单压缩包。包内 tests/fixture.mjs 仅供隔离测试使用。Linux 用户服务模板及启动脚本按当前树莓派目录布局编写。
