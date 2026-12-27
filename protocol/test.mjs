@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import {setTimeout as sleep} from 'node:timers/promises'
 
 const home=await mkdtemp(join(tmpdir(),'p8443-protocol-'))
-const service=await serve(home,resolve('deepseek-harness'),true)
+const service=await serve(home,resolve(process.env.TELEMONO_DSH||'deepseek-harness'),true)
 let child,link,online=0,offline=0
 const pages=[],items=[]
 async function until(check){

@@ -4,7 +4,7 @@
 
 | 入口 | 本版已实现 | 使用说明 |
 | --- | --- | --- |
-| telemono-core 0.7.1 | 默认纯 CLI，可按需启用同一主会话的完整 DSH 工作台 | [Core](core/README.md) |
+| telemono-core 0.9.0 | 默认纯 CLI，可按需启用同一主会话的完整 DSH 工作台 | [Core](core/README.md) |
 | telemono-desktop 0.8.1 | 首次选择工作空间、Ctrl+, 连接设置、SSH 主机诊断、Windows 本机工作台 | [桌面端](desktop/README.md) |
 | Telemono Android 0.3.1 / iPad PWA | Core 完整界面或旧 Web Host，Android 可用专用局域网包 | [移动端](mobile/README.md) |
 

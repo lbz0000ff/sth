@@ -8,7 +8,7 @@ import {createServer} from 'node:net'
 import {once} from 'node:events'
 import {setTimeout as sleep} from 'node:timers/promises'
 import assert from 'node:assert/strict'
-const dshSource=resolve('deepseek-harness')
+const dshSource=resolve(process.env.TELEMONO_DSH||'deepseek-harness')
 const root=await mkdtemp(join(tmpdir(),'telemono-mobile-'))
 await mkdir(join(root,'design-preview'))
 console.log('Isolated preview',root)

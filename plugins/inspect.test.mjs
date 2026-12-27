@@ -41,7 +41,7 @@ test('existing profile survives bootstrap with custom plugin inventory intact',a
   const path=join(profile,'package.json')
   const raw=JSON.stringify({dependencies:{extra:'1'},dsh:{profile:{bundles:['extra','@local/dsh-personal-agent']}}})
   await writeFile(path,raw)
-  const info=await prepare(old,resolve('deepseek-harness'))
+  const info=await prepare(old,resolve(process.env.TELEMONO_DSH||'deepseek-harness'))
   assert.equal(info.profileName,'project8443')
   assert.equal(await readFile(path,'utf8'),raw)
 })

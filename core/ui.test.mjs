@@ -8,7 +8,7 @@ import {once} from 'node:events'
 import {randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-const source=resolve('deepseek-harness')
+const source=resolve(process.env.TELEMONO_DSH||'deepseek-harness')
 const {chromium}=createRequire(join(source,'apps/web/package.json'))('playwright')
 const root=await mkdtemp(join(tmpdir(),'telemono-web-'))
 const socket=createServer().listen(0,'127.0.0.1')

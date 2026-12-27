@@ -33,5 +33,6 @@ export async function compatibility(source,ui=false,ssh=[]){
 export async function doctor(source,ui){
   const result=await compatibility(source,ui)
   const revision=await promisify(execFile)('git',['-C',source,'rev-parse','HEAD'],{windowsHide:true,timeout:4000}).then(r=>r.stdout.trim(),()=>null)
-  return {...result,testedRevision,revision,requiresRegression:revision!==testedRevision}
+  const modified=await promisify(execFile)('git',['-C',source,'status','--porcelain','--untracked-files=no'],{windowsHide:true,timeout:6000}).then(r=>!!r.stdout.trim(),()=>null)
+  return {...result,testedRevision,revision,modified,requiresRegression:revision!==testedRevision||modified!==false}
 }

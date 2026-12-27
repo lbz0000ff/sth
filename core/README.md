@@ -1,4 +1,4 @@
-# Telemono Core 0.7.1
+# Telemono Core 0.9.0
 
 ## 运行边界
 
@@ -24,7 +24,7 @@ telemono key status 只返回 DSH 识别的 DEEPSEEK_API_KEY 配置状态，不�
 
 ## 工作区和上游适配
 
-- telemono doctor [--ui] 在不启动服务的情况下检查构建、版本和 Git 提交。requiresRegression 表示需要重跑兼容测试，不能仅靠版本字符串判断。
+- telemono doctor [--ui] 在不启动服务的情况下检查构建、版本、Git 提交和已跟踪文件变更。完整仓库运行 npm --prefix core run compat 可执行串行兼容测试，发行压缩包使用 node core/test.mjs。requiresRegression 表示需要重跑兼容测试，不能仅靠版本字符串判断。
 - telemono workspace list 列出 DSH 工作区和主会话归属。telemono workspace add DIRECTORY 注册已存在的目录，不改变主会话工作路径或授予写权限。
 - telemono workspace environments 读取 DSH environments 服务的公开元数据。未装配时 available 为 false。telemono serve --ssh build-box --ssh lab-box 可按次挂载上游实验性 environment 和 environment-ssh，别名来自本机 OpenSSH 配置。只注册，不自动执行。目标首次实际执行可能由 DSH 安装 daemon 和 ripgrep。未装配 change_host 的个人预设不会自动切换执行位置，注册不等于远程命令已验证。
 - telemono plugin list 读取 DSH PluginManager 的已启用或已安装包，不输出安装源、私有配置及原始错误。telemono plugin enable NAME 或 telemono plugin disable NAME 切换已安装的第三方 bundle。返回 restart-required 时改动已持久化，需安排重启。CLI 不允许关闭基础包、个人助手或 Web 模式包。
@@ -57,7 +57,7 @@ dsh-base 默认包含进程级工具。boot.mjs 禁用全局工具，交给 pers
 - tasks 返回任务摘要和提醒。search 仅检索普通消息。model 调用 DSH selectModel。
 - chat 使用原生请求 ID 匹配用户事件，按回合读取已提交文本。没有 token 级流式渲染。超时不自动重发。
 
-桌面 0.6 通过[客户端协议 v1](../protocol/README.md)和 SSH 标准流接入。构建包内 protocol/ 与 core/ 同级，需一并解压。移动网关仍指向旧主机。
+桌面精简模式通过[客户端协议 v1](../protocol/README.md)和 SSH 标准流接入。构建包内 protocol/ 与 core/ 同级，需一并解压。移动网关可接入开启 --ui 的 Core。
 
 ## 可选完整界面
 
