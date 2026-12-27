@@ -52,17 +52,34 @@ window.addEventListener('offline',()=>{pause();warn('网络已断开 · 请保�
 for(const event of ['online','pageshow'])window.addEventListener(event,check)
 document.addEventListener('visibilitychange',()=>document.hidden?pause():check())
 
-const cacheKey='ls.offline.v1'
-function snapshot(){
-  try{
-    if(localStorage.getItem(cacheKey)!=='on')return
-    const main=document.querySelector('[data-conversation-variant="main"] [data-chat-flow]')
-    if(!main||!document.querySelector('.pa-presence[data-ready=true]'))return
-    const items=Array.from(main.querySelectorAll('[data-chat-flow-kind=user] [data-message-bubble],[data-chat-group-part=response]')).slice(-12)
-      .map(el=>({user:el.hasAttribute('data-message-bubble'),text:el.textContent.trim().slice(0,1500)}))
-    if(items.length)localStorage.setItem(cacheKey+'.data',JSON.stringify({time:Date.now(),items}))
-  }catch{}
+
+const cacheKey='telemono.history.v2'
+function enabled(){try{return localStorage.getItem(cacheKey)==='on'}catch{return false}}
+function unavailable(){warn('本机历史未能保存，请检查设备空间和站点存储权限。')}
+function saveHistory({detail:{sessionId,items}}){
+  if(!enabled())return
+  const open=indexedDB.open(cacheKey,1)
+  open.onupgradeneeded=()=>{
+    open.result.createObjectStore('messages',{keyPath:['sessionId','seq']})
+    open.result.createObjectStore('sessions',{keyPath:'sessionId'})
+  }
+  open.onerror=unavailable
+  open.onsuccess=()=>{
+    const db=open.result
+    try{
+      if(!enabled())return
+      const tx=db.transaction(['messages','sessions'],'readwrite')
+      tx.onabort=unavailable
+      for(const {seq,text,role,time} of items)tx.objectStore('messages').put({sessionId,seq,text,role,time})
+      tx.objectStore('sessions').put({sessionId,updated:Date.now()})
+    }catch{unavailable()}finally{db.close()}
+  }
 }
-window.addEventListener('pagehide',snapshot)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)snapshot()})
-setTimeout(snapshot,3500)
+function enableArchive(){
+  if(!enabled())return
+  window.addEventListener('telemono:history',saveHistory)
+  document.documentElement.setAttribute('data-telemono-archive','')
+  window.dispatchEvent(new Event('telemono:archive-ready'))
+}
+window.addEventListener('storage',enableArchive)
+enableArchive()

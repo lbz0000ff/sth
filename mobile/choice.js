@@ -1,4 +1,4 @@
-const key='ls.offline.v1'
+const key='telemono.history.v2'
 const form=document.querySelector('form'),code=form.elements.code
 const enabled=document.querySelector('#remember'),button=form.querySelector('button')
 const notice=document.querySelector('#notice')
@@ -6,7 +6,12 @@ try{enabled.checked=localStorage.getItem(key)==='on'}catch{enabled.disabled=true
 enabled.onchange=()=>{
   try{
     localStorage.setItem(key,enabled.checked?'on':'off')
-    if(!enabled.checked)localStorage.removeItem(key+'.data')
+    if(!enabled.checked){
+      const deletion=indexedDB.deleteDatabase(key)
+      deletion.onerror=()=>notice.textContent='删除失败，请清除站点数据。'
+    }
+    localStorage.removeItem('ls.offline.v1.data')
+    localStorage.removeItem('ls.offline.v1')
   }catch{
     enabled.checked=false
     notice.textContent='本机存储不可用，无法更改离线设置。'

@@ -37,8 +37,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
 <form action="/ls/pair" method="post" novalidate>
 <input type="text" name="code" aria-label="配对码" aria-describedby="notice" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="32" required placeholder="12 位配对码">
 <div id="notice" role="alert"></div>
-<label><input type="checkbox" id="remember" aria-describedby="privacy">离线时保留最近 12 条消息</label>
-<small id="privacy">明文保存在本机，24 小时内可查看。主机撤销授权后，已保存的副本仍在。</small>
+<label><input type="checkbox" id="remember" aria-describedby="privacy">在本机保留已加载的对话历史</label>
+<small id="privacy">包含从其他设备加载的历史。按站点明文保存，不自动过期。离线页可删除，公共设备请勿开启。主机撤销授权后，已保存的副本仍在。</small>
 <button>连接这台设备</button>
 </form>
 <footer><small>配对后可使用主机上的助手和工具，请只连接自己的设备。iPad 建议先添加到主屏幕再配对。</small></footer>
