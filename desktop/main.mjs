@@ -6,6 +6,9 @@ import {shell,dialog} from 'electron'
 import {piTunnel} from './pi.mjs'
 import {coreLink} from './core-link.mjs'
 import {loadDeployment} from '../personal-agent-config.mjs'
+import {defaultTarget,validTarget} from './routes.mjs'
+import {setup,settingsPath} from './setup.mjs'
+import {createHash} from 'node:crypto'
 import {monitor} from './service.mjs'
 
 const id='Local.Telemono.Desktop'
@@ -20,14 +23,15 @@ else {
   let win,tray,quitting=false,current,loaded,status='正在连接',lastNotice=0
   let pi=true,full=false,tunnel,latency,route
   const choice=join(app.getPath('userData'),'host.json')
-  async function switchHost(next){
-    if(next===(full?'full':pi?'pi':'local'))return menu()
-    const {response}=await dialog.showMessageBox(win,{type:'question',title:'Telemono',
-      message:'切换到'+(next==='local'?'Windows 本机':next==='full'?'树莓派完整界面':'树莓派精简界面')+'？',detail:'桌面窗口将重新打开。两台主机的历史独立，请先保存草稿。后台任务会留在原主机上继续运行。',
+  let target=defaultTarget,openSettings,first=false
+  async function switchHost(next,address=target,owner=win){
+    if(!first&&address===target&&next===(full?'full':pi?'pi':'local')){if(owner!==win)owner.close();return menu()}
+    const {response}=await dialog.showMessageBox(owner,{type:'question',title:'Telemono',
+      message:'打开'+(next==='local'?'Windows 本机':next==='full'?address+' 完整界面':address+' 精简会话')+'？',detail:'桌面窗口将重新打开。两台主机的历史独立，请先保存草稿。后台任务会留在原主机上继续运行。',
       buttons:['切换主机','取消'],defaultId:1,cancelId:1})
     if(response!==0)return menu()
-    await writeFile(choice,JSON.stringify({host:next}))
-    app.relaunch()
+    await writeFile(choice,JSON.stringify({host:next,target:address}))
+    app.relaunch({args:process.argv.slice(1).filter(arg=>arg!=='--hidden'&&arg!=='--full')})
     app.quit()
   }
   const preferences=join(app.getPath('userData'),'window.json')
@@ -47,10 +51,11 @@ else {
   function menu(){
     if(!tray)return
     tray.setContextMenu(Menu.buildFromTemplate([
-      {label:(pi?'树莓派':'Windows 本机')+' · '+status+(pi&&latency!=null?' · '+latency+' ms':''),enabled:false},
+      {label:(pi?target:'Windows 本机')+' · '+status+(pi&&latency!=null?' · '+latency+' ms':''),enabled:false},
+      {label:'连接设置…',click:openSettings},
       {label:'切换主机',submenu:[
-        {label:'树莓派 · 完整界面',type:'radio',checked:full,click:()=>switchHost('full')},
-        {label:'树莓派 · 精简界面',type:'radio',checked:pi&&!full,click:()=>switchHost('pi')},
+        {label:'远程 · 完整界面',type:'radio',checked:full,click:()=>switchHost('full')},
+        {label:'远程 · 精简界面',type:'radio',checked:pi&&!full,click:()=>switchHost('pi')},
         {label:'Windows 本机',type:'radio',checked:!pi,click:()=>switchHost('local')}
       ]},
       {label:'打开Telemono',click:show,accelerator:globalShortcut.isRegistered('Ctrl+Alt+L')?'Ctrl+Alt+L':undefined},
@@ -62,8 +67,11 @@ else {
   }
   async function start(){
     await app.whenReady()
+    const saved=smoke?null:await readFile(choice,'utf8').then(JSON.parse).catch(()=>null)
+    if(validTarget(saved?.target))target=saved.target
+    first=smoke?process.argv.includes('--verify-setup'):!process.argv.includes('--full')&&(!['local','full','pi'].includes(saved?.host)||(saved.target!==undefined&&!validTarget(saved.target)))
     const host=smoke?(verifyPi?'pi':process.env.TELEMONO_FULL_TEST?'full':'local'):
-      (await readFile(choice,'utf8').then(JSON.parse).catch(()=>null))?.host
+      saved?.host
     full=host==='full'||(!smoke&&process.argv.includes('--full'))
     pi=full||host!=='local'
     const icon=join(import.meta.dirname,'icon.png')
@@ -71,7 +79,7 @@ else {
     const prefs=await readFile(preferences,'utf8').then(JSON.parse).catch(()=>null)
     const size=(v,d)=>Number.isInteger(v)&&v>=420&&v<=7680?v:d
     win=new BrowserWindow({width:size(prefs?.width,1180),height:size(prefs?.height,820),minWidth:380,minHeight:420,show:false,title:'Telemono',icon,backgroundColor:nativeTheme.shouldUseDarkColors?'#272420':'#f6f1e6',
-      webPreferences:{partition:full?'persist:telemono-full':pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,pi&&!full?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
+      webPreferences:{partition:first?undefined:full?'persist:telemono-full-'+createHash('sha256').update(target).digest('hex'):pi?'persist:project8443-pi':undefined,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:join(import.meta.dirname,first?'settings.cjs':pi&&!full?'core-preload.cjs':'preload.cjs'),backgroundThrottling:true}})
     win.removeMenu()
     win.on('close',e=>{if(!quitting){e.preventDefault();win.hide()}})
     win.on('page-title-updated',e=>e.preventDefault())
@@ -79,9 +87,11 @@ else {
     wc.on('dom-ready',async()=>{
       if(current && new URL(wc.getURL()).origin===current)await wc.insertCSS(await styles).catch(()=>{})
     })
-    const splash=win.loadFile(join(import.meta.dirname,'start.html')).catch(()=>{})
+    openSettings=setup(win,first,smoke,()=>({target,host:first?null:host,current:first?'首次使用，请选择在哪里运行助手。':(pi?target:'Windows 本机')+' · '+status}),switchHost)
+    const splash=win.loadFile(first?settingsPath:join(import.meta.dirname,'start.html')).catch(()=>{})
     wc.on('before-input-event',(event,key)=>{
       if(key.type!=='keyDown'||key.isComposing||!key.control||key.alt||key.meta)return
+      if(key.code==='Comma'){e.preventDefault();openSettings();return}
       if(key.shift && key.code==='KeyT'){
         event.preventDefault()
         if(!key.isAutoRepeat)pin()
@@ -121,6 +131,32 @@ else {
       menu()
       if(!process.argv.includes('--hidden'))show()
     }
+    if(first){
+      status='选择工作空间'
+      menu()
+      await splash
+      if(smoke){
+        const wait=()=>new Promise(resolve=>setTimeout(resolve,100))
+        for(let i=0;i<40;i++){
+          if(await wc.executeJavaScript("!!document.getElementById('address').value"))break
+          await wait()
+        }
+        if(!await wc.executeJavaScript("document.getElementById('current').textContent.includes('首次使用')"))return app.exit(6)
+        for(let i=0;i<12;i++){
+          await wait()
+          const shot=await wc.capturePage().catch(()=>null)
+          if(shot&&!shot.isEmpty()){
+            await writeFile(join(smoke,'setup.png'),shot.resize({width:740}).toPNG())
+            break
+          }
+        }
+        await wc.executeJavaScript("const m=document.getElementById('mode');m.value='full';m.dispatchEvent(new Event('change'));document.getElementById('address').value='-invalid';document.getElementById('check').click()")
+        await wait()
+        const ok=await wc.executeJavaScript("document.getElementById('result').textContent.includes('用户名') && document.getElementById('apply').disabled")
+        return app.exit(ok?0:7)
+      }
+      return
+    }
     const state=msg=>{
       if(status===msg)return
       status=msg
@@ -147,7 +183,7 @@ else {
           state(path+' · 已连接')
           wc.send('telemono:transport-ready')
         }
-      })
+      },target)
       poll=tunnel.poll
     }else if(pi){
       const source=join(import.meta.dirname,'core.html')
@@ -169,7 +205,7 @@ else {
         if(type==='tasks'){
           const next=new Set(value.tasks.filter(t=>t.unread).map(t=>t.id))
           if(!smoke&&unread&&!win.isFocused()&&[...next].some(id=>!unread.has(id))){
-            const note=new Notification({title:'Telemono',body:'树莓派上有新的任务结果。',icon})
+            const note=new Notification({title:'Telemono',body:'远程主机有新的任务结果。',icon})
             note.on('click',show)
             note.show()
           }
@@ -185,7 +221,7 @@ else {
             void verify().catch(()=>app.exit(4))
           }
         }
-      },fixture)
+      },fixture,target)
       tunnel=connectCore()
       wc.on('render-process-gone',()=>{
         if(quitting||smoke)return
@@ -201,6 +237,14 @@ else {
         await wait(300)
         if(!await wc.executeJavaScript("document.body.dataset.ready==='true' && location.protocol==='file:' && !!window.p8443"))throw Error()
         if(test){
+          const child=openSettings()
+          await new Promise(resolve=>child.webContents.once('did-finish-load',resolve))
+          for(let i=0;i<30;i++){
+            if(await child.webContents.executeJavaScript("document.getElementById('address').value==='lbzpi@lbzpi'"))break
+            await wait(100)
+          }
+          if(!await child.webContents.executeJavaScript("document.getElementById('mode').value==='pi' && !!document.getElementById('address').value"))throw Error()
+          child.close()
           await wc.executeJavaScript("input.value='再聊别的';input.dispatchEvent(new Event('input'));document.querySelector('form').requestSubmit()")
           for(let i=0;i<60;i++){
             if(await wc.executeJavaScript("!!document.querySelector('#feed .assistant')"))break
@@ -283,7 +327,7 @@ else {
             if(!win.isDestroyed() && !win.isVisible())return app.exit(0)
           }
         }
-      }catch{latency=undefined;tray?.setToolTip("Telemono · 连接失败");state(pi?'树莓派连接失败，正在重试。请确认 Core 已启用 --ui':'连接失败，请检查服务和端口')}
+      }catch{latency=undefined;tray?.setToolTip("Telemono · 连接失败");state(pi?'远程连接失败，正在重试。请确认 Core 已启用 --ui':'连接失败，请检查服务和端口')}
       if(!quitting)setTimeout(tick,smoke?250:loaded&&(!full||latency!=null)?5000:wait)
       wait=Math.min(5000,wait*1.6)
     }

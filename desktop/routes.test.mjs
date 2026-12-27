@@ -24,3 +24,23 @@ test('without an explicit test IP every attempt uses SSH hostname resolution',()
     assert.equal(r.next().name,'主机名')
   }
 })
+
+import {diagnose} from './diagnose.mjs'
+test('custom SSH target uses its own trusted host, with no test IP override',async()=>{
+  const {args}=routes('192.0.2.1','user@studio').next()
+  assert(!args.some(x=>/^Host(Name|KeyAlias)=/.test(x)))
+  assert(args.includes('StrictHostKeyChecking=yes'))
+  for(const bad of ['-oX@host','@host','user@host --flag','user@host/path','x@y@z']){
+    assert.throws(()=>routes('',bad))
+  }
+  const r=await diagnose('user@studio',async(_,argv)=>{
+    assert.equal(argv.at(-2),'user@studio')
+    return {stdout:JSON.stringify({web:false,model:{provider:'demo',model:'fixture'},sessionId:'private'})}
+  })
+  assert.equal(r.web,false)
+  assert.match(r.message,/fixture/)
+  assert(!r.message.includes('private'))
+  const failure=await diagnose('user@studio',async()=>{throw Object.assign(Error('private'),{code:255})})
+  assert(!failure.message.includes('private'))
+  assert.match(failure.message,/SSH/)
+})

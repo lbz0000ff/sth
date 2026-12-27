@@ -61,3 +61,7 @@ if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
   document.addEventListener('pointerout',e=>{if(active && !active.contains(e.relatedTarget))dismiss()})
   for(const type of ['pointerdown','focusout','keydown','scroll','blur','resize'])window.addEventListener(type,dismiss,true)
 }
+
+if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{
+  for(const button of document.querySelectorAll('#settings,#configure'))button.onclick=()=>ipcRenderer.send('open-settings')
+})

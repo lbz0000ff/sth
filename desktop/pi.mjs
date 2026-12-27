@@ -8,7 +8,7 @@ export const origin='http://127.0.0.1:14381'
 export function piTunnel(session, fixture,onDisconnect=()=>{},onReady=()=>{},target='lbzpi@lbzpi'){
   if(!/^[a-zA-Z0-9_][\w.-]*@[a-zA-Z0-9][\w.-]*$/.test(target))throw Error('SSH host')
   if(fixture&&!/^\/tmp\/telemono-check-[a-zA-Z0-9]+$/.test(fixture))throw Error('Invalid fixture')
-  const paths=routes()
+  const paths=routes(undefined,target)
   let child,secret,closed=false,latency,route,pending,retry
   const ssh=process.platform==='win32'?join(process.env.SystemRoot,'System32/OpenSSH/ssh.exe'):'ssh'
   session.webRequest.onBeforeSendHeaders({urls:[origin+'/*','ws://127.0.0.1:14381/*']},(details,done)=>{

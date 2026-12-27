@@ -24,7 +24,7 @@ function page(data){
     }
     feed.append(bubble(row))
   }
-  if(data.turns.length)hint.textContent=data.turns.at(-1).reason==='error'?'本轮未完成，请检查主机模型和凭据。':''
+  if(data.turns.length)hint.textContent=data.turns.at(-1).reason==='error'?'主机未完成回复。打开连接设置检查模型，消息不会自动重发。':''
   $('#older').hidden=!start
   $('#empty').hidden=!!feed.childElementCount
   if(bottom||data.reset)port.scrollTop=port.scrollHeight
@@ -107,7 +107,7 @@ api.listen((type,value)=>{
   if(type==='page')page(value)
   if(type==='online'||type==='offline'){
     ready=type==='online'
-    $('#link').textContent=ready?'树莓派 · '+value+' ms':'连接中断，正在重连…'
+    $('#link').textContent=ready?'精简会话 · '+value+' ms':'连接中断，正在重连…'
     document.body.dataset.ready=String(ready)
     update()
   }

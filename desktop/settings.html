@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'">
+<title>Telemono · 连接设置</title><link rel="stylesheet" href="core.css">
+<body class="preferences"><div class="sheet">
+<img src="icon.png" width="46" alt=""><h1>选择工作空间</h1>
+<p id="current"></p>
+<label>运行位置<select id="mode">
+<option value="local">这台电脑 · 完整工作台</option>
+<option value="full">远程主机 · 完整工作台</option>
+<option value="pi">远程主机 · 精简会话</option>
+</select></label>
+<p id="description"></p>
+<div id="remote">
+<label>SSH 用户名与主机<input id="address" spellcheck="false" maxlength="255" placeholder="user@hostname"></label>
+<p>支持主机名、IP 和 SSH 配置别名。使用本机已信任的密钥。</p>
+<button id="check">检测连接与模型</button>
+</div>
+<p id="result" role="status"></p>
+<hr><p>切换后将重新打开窗口。各主机的历史、模型和凭据独立，草稿不会跨主机发送。</p>
+<button id="apply" disabled>保存并打开</button>
+</div><script src="settings.js"></script></body></html>
