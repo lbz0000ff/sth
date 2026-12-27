@@ -14,6 +14,7 @@ function wrapModule(code, exportName) {
 const source = [
   wrapModule(await read('remote.mjs'), 'personalRemote'),
   wrapModule(await read('notifications.mjs'), 'createTaskAlerts'),
+  wrapModule(await read('archive-client.mjs'), 'observeHistory'),
   await read('console.jsx'),
   await read('ui.jsx'),
   await read('plugin.jsx'),

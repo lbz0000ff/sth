@@ -480,7 +480,16 @@ async function apply(ctx) {
     return ctx.slots.entriesOfSlot('personal-agent.space.page').some(entry=>entry.options.key===id)
   }
   update(readDockState())
+  let stopHistory
+  function enableHistory(){
+    if(!stopHistory&&root.hasAttribute('data-telemono-archive')){
+      stopHistory=observeHistory(ctx.sessions,page=>window.dispatchEvent(new CustomEvent('telemono:history',{detail:page})))
+    }
+  }
+  window.addEventListener('telemono:archive-ready',enableHistory,{signal})
+  enableHistory()
   const disposers = [
+    ()=>stopHistory?.(),
     register('sidebar.session.action', 'personal.return', AssistantLink),
     // Restricted peers without session/create have no New Session row.
     register('sidebar.footer.action', 'personal.return-fallback', AssistantLink),

@@ -86,12 +86,12 @@ export async function apply(ctx){
         const rows=await session.readEvents(start,end)
         const items=[]
         const turns=[]
-        for(const {type,data,seq} of rows){
+        for(const {type,data,seq,time} of rows){
           if(type==='turn/end')turns.push({seq,reason:data.reason?.kind})
           const user=type==='user/message'&&data.source?.kind==='user'
           if(!user&&type!=='assistant/message')continue
           const text=(user?data.content:data.message.content).filter(p=>p.type==='text').map(p=>p.text).join('')
-          if(text)items.push({seq,role:user?'user':'assistant',text,requestId:user?data.source.rpcId:undefined})
+          if(text)items.push({seq,time,role:user?'user':'assistant',text,requestId:user?data.source.rpcId:undefined})
         }
         return {items,seq:end,start,turns,more:session.seq>end}
       }
