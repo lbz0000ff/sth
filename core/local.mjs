@@ -132,8 +132,12 @@ export async function cli([command,...args]){
     return
   }
   if(command==='plugin'){
-    if(args.length!==1||args[0]!=='list')throw Error('plugin list')
-    console.log(JSON.stringify(await call('bundles'),null,2))
+    if(args.length===1&&args[0]==='list')console.log(JSON.stringify(await call('bundles'),null,2))
+    else if(args.length===2&&['enable','disable'].includes(args[0])){
+      const result=await call('bundle-toggle',{name:args[1],enabled:args[0]==='enable'})
+      console.log(JSON.stringify(result))
+      if(!['applied','restart-required'].includes(result.application))process.exitCode=1
+    }else throw Error('plugin list | enable NAME | disable NAME')
     return
   }
   if(command==='key'){
@@ -190,6 +194,6 @@ export async function cli([command,...args]){
   }
   const methods={status:{},history:args.length?{after:Number(args[0])}:{},tasks:{},search:{query:args.join(' ')},
     model:{provider:args[0],model:args[1]},prompt:{text:args.join(' '),requestId:randomUUID()}}
-  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] [--ssh ALIAS] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
+  if(!Object.hasOwn(methods,command))return console.log('telemono workspace list | workspace add DIRECTORY | workspace environments | plugin list | plugin enable/disable NAME | doctor [--ui] | inspect PATH [host] [device] | serve [--ui [port]] [--ssh ALIAS] | mobile | lan | status | key status | key set | chat | run TEXT | prompt TEXT | history [cursor] | tasks | search TEXT | model PROVIDER MODEL')
   console.log(JSON.stringify(await call(command,methods[command]),null,2))
 }

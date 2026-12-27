@@ -47,6 +47,15 @@ export async function apply(ctx){
         const registry=c.get('environments')
         return {available:!!registry,items:registry?registry.list().map(({handle,displayName})=>({handle,displayName})):[]}
       }
+      if(method==='bundle-toggle'){
+        const {name,enabled}=params
+        const manager=c.get('pluginManager')
+        if(typeof name!=='string'||typeof enabled!=='boolean'||['@deepseek-ai/dsh-base','@deepseek-ai/dsh-web-app','@local/dsh-personal-agent'].includes(name))throw Error()
+        const bundle=(await manager.listBundles()).find(b=>b.name===name)
+        if(!bundle||!bundle.installed)throw Error()
+        const {changed,application}=await manager.setBundleEnabled(name,enabled)
+        return {name,changed,application}
+      }
       if(method==='bundles'){
         const all=await c.get('pluginManager').listBundles()
         return all.filter(b=>b.enabled||b.installed).map(({name,version,enabled,installed,availability,error})=>

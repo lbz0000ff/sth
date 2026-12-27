@@ -102,5 +102,12 @@ try{
   assert.equal(status.sessionId,id)
   assert.equal(status.web,false)
   await assert.rejects(call('ui-entry'))
-  console.log('PASS same profile returned to headless mode')
+  await assert.rejects(call('bundle-toggle',{name:'@local/dsh-personal-agent',enabled:false}))
+  for(const enabled of [false,true]){
+    const r=await call('bundle-toggle',{name:fixture,enabled})
+    assert(['applied','restart-required'].includes(r.application),r.application)
+    assert.equal((await call('bundles')).find(b=>b.name===fixture).enabled,enabled)
+  }
+  assert.equal((await call('status')).sessionId,id)
+  console.log('PASS same profile returned to headless mode and toggled external bundle')
 }finally{await plain.close()}
