@@ -5,6 +5,16 @@
 <body class="preferences"><div class="sheet">
 <img src="icon.png" width="46" alt=""><h1>选择工作空间</h1>
 <p id="current"></p>
+<button id="library">本机历史</button>
+<p id="warning" role="status"></p>
+<dialog id="history">
+<header><strong>本机历史</strong><button id="dismiss" aria-label="关闭历史">×</button></header>
+<small>只读 · 切换主机不会删除这些记录，也不会发送给当前助手。</small>
+<select id="threads" aria-label="主机与会话"></select>
+<input type="search" id="query" placeholder="搜索这个会话的本机记录" maxlength="200">
+<p id="summary" role="status"></p>
+<div id="records"><button id="earlier" hidden>更早的记录</button><div id="rows"></div></div>
+</dialog>
 <label>运行位置<select id="mode">
 <option value="local">这台电脑 · 完整工作台</option>
 <option value="full">远程主机 · 完整工作台</option>
@@ -17,6 +27,6 @@
 <button id="check">检测连接与模型</button>
 </div>
 <p id="result" role="status"></p>
-<hr><p>切换后将重新打开窗口。各主机的历史、模型和凭据独立，草稿不会跨主机发送。</p>
+<hr><p>切换后将重新打开窗口。本机历史按主机保留。模型和凭据独立，切换前请保存草稿。</p>
 <button id="apply" disabled>保存并打开</button>
 </div><script src="settings.js"></script></body></html>

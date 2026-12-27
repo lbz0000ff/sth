@@ -7,7 +7,7 @@ import {diagnose} from './diagnose.mjs'
 import {validTarget} from './routes.mjs'
 
 export const settingsPath=join(import.meta.dirname,'settings.html')
-export function setup(win,first,smoke,info,save){
+export function setup(win,first,smoke,history,info,save){
   let child
   function open(){
     if(first){if(!smoke)win.show();return}
@@ -27,6 +27,8 @@ export function setup(win,first,smoke,info,save){
   ipcMain.handle('desktop:settings',async(e,action,data)=>{
     const owner=first?win:child
     if(!owner||owner.isDestroyed()||e.sender!==owner.webContents||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url!==pathToFileURL(settingsPath).href)throw Error()
+    if(action==='sessions')return history?.sessions()??[]
+    if(action==='messages')return history.read(data)
     const local=!app.isPackaged||await readFile(join(process.resourcesPath,'local.json'),'utf8').then(s=>{
       const cfg=JSON.parse(s);return existsSync(cfg.config)&&existsSync(cfg.node)
     }).catch(()=>false)

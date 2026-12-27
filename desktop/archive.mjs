@@ -83,3 +83,23 @@ export function archive(file,vault){
     close(){key.fill(0);db.close()}
   }
 }
+
+// Fill holes between previously visited ranges. Never overwrite the live RPC
+// cursor or fetch a session the user has not opened.
+export async function repairArchive(db,host,sessionId,fetchPage,current){
+  const spans=db.ranges(host,sessionId)
+  let next=spans[0]?.hi
+  for(const [index,row] of spans.entries()){
+    if(index===0)continue
+    let after=next
+    while(after<row.lo&&current()){
+      const page=await fetchPage(after)
+      if(!current())return
+      if(page.start!==after||page.seq<=after)throw Error('History discontinuity')
+      db.save(host,{...page,sessionId})
+      after=page.seq
+      await yieldLoop()
+    }
+    next=Math.max(after,row.hi)
+  }
+}

@@ -29,6 +29,7 @@ $('apply').onclick=async()=>{
 }
 call('read').then(info=>{
   initial=info
+  if(info.historyError)$('warning').textContent='本机历史写入失败，请检查磁盘空间和系统密钥。'
   $('current').textContent=info.current
   $('mode').value=info.host|| (info.local?'local':'full')
   $('address').value=info.target
@@ -36,3 +37,44 @@ call('read').then(info=>{
   refresh()
   if(!info.testing&&(info.host==='pi'||info.host==='full'))$('check').click()
 })
+let threads=[],cursor,reading=0,delay
+$('dismiss').onclick=()=>$('history').close()
+$('library').onclick=async()=>{
+  $('history').showModal()
+  $('query').value=''
+  try{
+    threads=await call('sessions')
+    $('threads').replaceChildren(...threads.map((s,i)=>new Option(
+      s.host+' · '+new Date(s.updated).toLocaleDateString()+' · '+s.count+' 条 · '+s.session.slice(0,8),i)))
+    await showHistory()
+  }catch{$('summary').textContent='无法读取本机历史'}
+}
+async function showHistory(older=false){
+  const token=++reading
+  const thread=threads[$('threads').selectedIndex]
+  const rows=$('rows'),box=$('records')
+  $('earlier').disabled=true
+  if(!older){rows.replaceChildren();cursor=undefined;$('earlier').hidden=true}
+  if(!thread){$('summary').textContent='还没有保存的对话';return}
+  $('summary').textContent='正在读取…'
+  try{
+    const result=await call('messages',{host:thread.host,session:thread.session,before:cursor,query:$('query').value})
+    if(token!==reading)return
+    const height=box.scrollHeight
+    rows.prepend(...result.items.map(row=>{
+      const article=document.createElement('article'),label=document.createElement('small'),p=document.createElement('p')
+      label.textContent=(row.role==='user'?'我':'助手')+(row.time?' · '+new Date(row.time).toLocaleString():'')
+      p.textContent=row.text
+      article.append(label,p)
+      return article
+    }))
+    cursor=result.before
+    $('earlier').hidden=cursor===undefined
+    $('summary').textContent=rows.childElementCount?'已显示 '+rows.childElementCount+' 条':'没有匹配的消息'
+    box.scrollTop=older?box.scrollHeight-height:box.scrollHeight
+  }catch{if(token===reading)$('summary').textContent='读取失败，原记录仍保留。'}
+  finally{if(token===reading)$('earlier').disabled=false}
+}
+$('earlier').onclick=()=>showHistory(true)
+$('threads').onchange=()=>{clearTimeout(delay);showHistory()}
+$('query').oninput=()=>{reading++;$('earlier').disabled=true;clearTimeout(delay);delay=setTimeout(()=>showHistory(),220)}

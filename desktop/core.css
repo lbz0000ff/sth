@@ -39,3 +39,14 @@ textarea{resize:none;flex:1;min-width:0;max-height:26vh;field-sizing:content;pad
 .sheet #result{color:var(--ink)}
 #apply{background:var(--accent);color:var(--panel);padding:4px 22px}
 .sheet button:disabled{opacity:.48;cursor:default}
+#library,#earlier{background:var(--bubble);color:var(--accent);padding:0 16px}
+#history{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:20px;width:min(700px,88vw);padding:16px 22px}
+#history[open]{display:flex;flex-direction:column;max-height:88vh;height:740px}
+#history::backdrop{background:#16110d66}
+#history header{justify-content:space-between;height:44px}
+#history :is(select,input){flex:none}
+#history #records{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+#history article{padding:12px 0;border-top:1px solid var(--edge)}
+#history article p{color:var(--ink);font-size:15px;margin:4px 0}
+#history #summary{margin:6px 0}
+#warning:empty{display:none}

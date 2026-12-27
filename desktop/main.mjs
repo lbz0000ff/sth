@@ -1,4 +1,5 @@
-import {app,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain,nativeTheme} from 'electron'
+import {archive,repairArchive} from './archive.mjs'
+import {app,safeStorage,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain,nativeTheme} from 'electron'
 import {join} from 'node:path'
 import {readFile,writeFile} from 'node:fs/promises'
 import {writeFileSync,existsSync} from 'node:fs'
@@ -20,6 +21,7 @@ else if(existsSync(join(previous,'host.json'))||existsSync(join(previous,'window
 app.setAppUserModelId(id)
 if(!app.requestSingleInstanceLock()) app.exit()
 else {
+  let history,historyError=false
   let win,tray,quitting=false,current,loaded,status='正在连接',lastNotice=0
   let pi=true,full=false,tunnel,latency,route
   const choice=join(app.getPath('userData'),'host.json')
@@ -47,7 +49,7 @@ else {
       try{writeFileSync(preferences,JSON.stringify({width,height,zoom:win.webContents.getZoomFactor()}))}catch{}
     }
   })
-  app.on('will-quit',()=>globalShortcut.unregisterAll())
+  app.on('will-quit',()=>{globalShortcut.unregisterAll();history?.close()})
   function menu(){
     if(!tray)return
     tray.setContextMenu(Menu.buildFromTemplate([
@@ -74,6 +76,14 @@ else {
       saved?.host
     full=host==='full'||(!smoke&&process.argv.includes('--full'))
     pi=full||host!=='local'
+    const hostLabel=pi?target:'Windows 本机'
+    try{
+      if(!safeStorage.isEncryptionAvailable())throw Error()
+      history=archive(join(app.getPath('userData'),'history.sqlite'),safeStorage)
+    }catch{historyError=true}
+    function savePage(page){
+      try{history?.save(hostLabel,page)}catch{historyError=true}
+    }
     const icon=join(import.meta.dirname,'icon.png')
     const styles=readFile(join(import.meta.dirname,'window.css'),'utf8')
     const prefs=await readFile(preferences,'utf8').then(JSON.parse).catch(()=>null)
@@ -87,7 +97,7 @@ else {
     wc.on('dom-ready',async()=>{
       if(current && new URL(wc.getURL()).origin===current)await wc.insertCSS(await styles).catch(()=>{})
     })
-    openSettings=setup(win,first,smoke,()=>({target,host:first?null:host,current:first?'首次使用，请选择在哪里运行助手。':(pi?target:'Windows 本机')+' · '+status}),switchHost)
+    openSettings=setup(win,first,smoke,history,()=>({target,historyError,host:first?null:host,current:first?'首次使用，请选择在哪里运行助手。':(pi?target:'Windows 本机')+' · '+status}),switchHost)
     const splash=win.loadFile(first?settingsPath:join(import.meta.dirname,'start.html')).catch(()=>{})
     wc.on('before-input-event',(event,key)=>{
       if(key.type!=='keyDown'||key.isComposing||!key.control||key.alt||key.meta)return
@@ -112,6 +122,11 @@ else {
     wc.on('will-redirect',(e,url)=>{if(new URL(url).origin!==current)e.preventDefault()})
     wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false))
     wc.on('render-process-gone',()=>{loaded=undefined})
+    ipcMain.on('archive:page',(event,page)=>{
+      if(!quitting&&current&&event.sender===wc&&event.senderFrame===wc.mainFrame&&event.senderFrame?.origin===current&&Array.isArray(page?.items)&&page.items.length<=128){
+        savePage({sessionId:page.sessionId,items:page.items})
+      }
+    })
     ipcMain.on('task-update',e=>{
       if(smoke || e.sender!==wc || !current || e.senderFrame?.origin!==current || win.isFocused() || Date.now()-lastNotice<3000)return
       lastNotice=Date.now()
@@ -190,9 +205,22 @@ else {
       await splash
       await win.loadFile(source)
       const url=wc.getURL()
-      ipcMain.handle('core:call',(event,method,params)=>{
+      let sessionId,repairing=false,generation=0
+      async function syncHistory(){
+        if(!history||repairing||!sessionId||quitting)return
+        const gen=generation
+        repairing=true
+        try{
+          await repairArchive(history,hostLabel,sessionId,after=>tunnel.call('history',{after}),()=>!quitting&&generation===gen)
+        }catch{ /* The next successful heartbeat retries from committed ranges. */ }
+        finally{repairing=false}
+      }
+      ipcMain.handle('core:call',async(event,method,params)=>{
         if(event.sender!==wc||event.senderFrame!==wc.mainFrame||event.senderFrame.url!==url)throw Error('Unknown caller')
-        return tunnel.call(method,params)
+        const session=sessionId
+        const result=await tunnel.call(method,params)
+        if(method==='history'&&session)savePage({...result,sessionId:session})
+        return result
       })
       const test=verifyPi && process.env.P8443_FIXTURE==='1'
       const fixture=test?{home:smoke,node:process.env.P8443_NODE,bridge:process.env.P8443_BRIDGE}:null
@@ -201,6 +229,9 @@ else {
         if(quitting||wc.isDestroyed())return
         if(type==='route'){route=value;return}
         if(type==='backend'){backend=value;return}
+        if(type==='page'){if(value.reset)generation++;sessionId=value.sessionId;savePage(value)}
+        if(type==='offline')generation++
+        if(type==='online')void syncHistory()
         wc.send('core:event',type,value)
         if(type==='tasks'){
           const next=new Set(value.tasks.filter(t=>t.unread).map(t=>t.id))
@@ -253,6 +284,16 @@ else {
           if(!await wc.executeJavaScript("document.querySelector('#feed .assistant')?.textContent==='换个话题继续。' && document.querySelectorAll('#feed .user').length===1"))throw Error()
           await wc.capturePage()
           await wait(450)
+          if(historyError||!history.sessions().some(s=>s.count>=2))return app.exit(8)
+          const reader=openSettings()
+          await new Promise(resolve=>reader.webContents.once('did-finish-load',resolve))
+          await reader.webContents.executeJavaScript("document.getElementById('library').click()")
+          for(let i=0;i<40;i++){
+            if(await reader.webContents.executeJavaScript("document.querySelectorAll('#rows article').length===2"))break
+            await wait(100)
+          }
+          if(!await reader.webContents.executeJavaScript("document.getElementById('rows').textContent.includes('换个话题继续。')"))return app.exit(9)
+          reader.close()
           await writeFile(join(smoke,'ui.png'),(await wc.capturePage()).resize({width:850}).toPNG())
         }
         await writeFile(join(smoke,'pi-check.json'),JSON.stringify({ready:true,backend,route,localUI:true,latency,test}))
@@ -322,6 +363,7 @@ else {
             await writeFile(join(smoke,'design-preview/desktop.png'),snapshot.resize({width:1100}).toPNG())
             const recoveryMs=full?await verifyReconnect().catch(()=>null):undefined
             if(full&&!recoveryMs)return app.exit(5)
+            if(!full&&(historyError||!history.sessions().some(s=>s.count>=2)))return app.exit(8)
             await writeFile(join(smoke,'desktop-metrics.json'),JSON.stringify({readyMs,tooltip,route,latency,recoveryMs,throttled:wc.getBackgroundThrottling()}))
             win.close()
             if(!win.isDestroyed() && !win.isVisible())return app.exit(0)
