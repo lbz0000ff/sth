@@ -17,6 +17,21 @@
 
 上游升级先用独立 checkout 构建 DSH，设置 TELEMONO_DSH 后执行 npm --prefix core run compat。检查版本、构建和提交漂移，再串行测试纯 CLI、协议桥、工作台与移动端。版本不匹配时先审查接口并更新个人插件的兼容声明。通过测试后再调整子模块指针和 testedRevision。不得在活动 profile 上试升级。0.9.0 不改 DSH 内核。
 
+## 决策 003 · 连接、执行与设备身份
+
+0.10 仅在显式指定 SSH 环境后挂载官方工具路由。复用 environment、environment-ssh、tool-environment 及可选 client-ui-environment 的插件入口，不启用扫描全部 SSH 别名的预设。主会话通过本机 CLI 切换，工作台使用原生新会话入口。个人助手不开放模型自行 change_host。已验证独立本地 daemon 中的真实 read、目标缺席后拒绝读取和显式切回。未验证真实 SSH daemon 部署。
+
+### 登录与设备授权
+
+1. DSH Remote Connection 用于可信所有者的浏览器登录。测试覆盖拒绝、审批、重启后恢复、客户端清 Cookie、HTTPS 反向代理下的二维码凭据单次兑换。测试使用独立根目录和回环端口，不开放公网。清 Cookie 不代表服务端吊销。
+2. 登录后拥有 owner 权限，包括审批其他浏览器。生产移动端继续使用现有网关，不在其共享上游 Cookie 上叠加原生身份。迁移前需独立透传每个浏览器的身份、隔离所有者功能，验证撤销后 HTTP 与已有 WebSocket 同时失效。未启用真正 Tailscale 入口。
+3. 普通设备授权不能直接运行 DSH 远程函数。core/device.mjs 当前只在测试进程间执行固定目录名单查询。受信通道分配对端身份，用户在执行设备本地授予特定操作。设备 ID 只是索引。下一步将认证密钥与设备记录绑定，重连需证明身份。撤销要关闭通道、取消在途操作并作废授权。两端按请求 ID 关联结果，不能把秘密或结果原文写入审计。
+4. 真实设备通道尚未实现。允许通用远程执行前需隔离运行环境、限定目录及进程权限，并单独确认高权限操作。桌面 0.8.1 仍使用原连接层。
+
+### 回归入口
+
+从源码仓库运行 npm --prefix core run compat，需要已构建的 DSH、Node、Edge 和 OpenSSL。core/pairing.test.mjs 只使用隔离浏览器上下文，core/qr.test.mjs 使用临时 TLS 代理及测试域名，core/environment.test.mjs 使用上游本地进程提供方。以上用例不向真实设备或模型发消息。
+
 ## 早期记录
 
 0.7 更新：同一 Core 已可选择挂载 DSH 客户端运行时。完整桌面与移动端复用其编辑器、授权界面和插件槽，精简桌面保留原协议。参见 [部署边界](PI-UPGRADE.md)。下文为 0.6 时的设计记录。

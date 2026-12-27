@@ -1,4 +1,4 @@
-# Telemono Core 0.9.0
+# Telemono Core 0.10.0
 
 ## 运行边界
 
