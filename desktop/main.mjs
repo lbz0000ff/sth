@@ -276,12 +276,18 @@ else {
           }
           if(!await child.webContents.executeJavaScript("document.getElementById('mode').value==='pi' && !!document.getElementById('address').value"))throw Error()
           child.close()
+          const handoff=process.env.TELEMONO_HANDOFF==='1'
+          const expected=handoff?['紧接着问','收到后续消息。','再聊别的','换个话题继续。']:['再聊别的','换个话题继续。']
+          const matches=(view,selector,values)=>view.executeJavaScript(
+            "JSON.stringify(Array.from(document.querySelectorAll("+JSON.stringify(selector)+"),n=>n.textContent).slice(-"+values.length+"))==="+JSON.stringify(JSON.stringify(values)))
+          if(handoff&&!await matches(wc,'#feed p',expected.slice(0,2)))return app.exit(10)
           await wc.executeJavaScript("input.value='再聊别的';input.dispatchEvent(new Event('input'));document.querySelector('form').requestSubmit()")
           for(let i=0;i<60;i++){
-            if(await wc.executeJavaScript("!!document.querySelector('#feed .assistant')"))break
+            if(await matches(wc,'#feed p',expected))break
             await wait(250)
           }
-          if(!await wc.executeJavaScript("document.querySelector('#feed .assistant')?.textContent==='换个话题继续。' && document.querySelectorAll('#feed .user').length===1"))throw Error()
+          if(!await matches(wc,'#feed p',expected))throw Error()
+          if(!handoff&&!await wc.executeJavaScript("document.querySelectorAll('#feed .user').length===1"))throw Error()
           await wc.capturePage()
           await wait(450)
           if(historyError||!history.sessions().some(s=>s.count>=2))return app.exit(8)
@@ -289,10 +295,10 @@ else {
           await new Promise(resolve=>reader.webContents.once('did-finish-load',resolve))
           await reader.webContents.executeJavaScript("document.getElementById('library').click()")
           for(let i=0;i<40;i++){
-            if(await reader.webContents.executeJavaScript("document.querySelectorAll('#rows article').length===2"))break
+            if(await matches(reader.webContents,'#rows article p',expected))break
             await wait(100)
           }
-          if(!await reader.webContents.executeJavaScript("document.getElementById('rows').textContent.includes('换个话题继续。')"))return app.exit(9)
+          if(!await matches(reader.webContents,'#rows article p',expected))return app.exit(9)
           reader.close()
           await writeFile(join(smoke,'ui.png'),(await wc.capturePage()).resize({width:850}).toPNG())
         }

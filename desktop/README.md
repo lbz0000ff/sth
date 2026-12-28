@@ -34,3 +34,9 @@ Telemono 同名版本可退出托盘后运行 Install.cmd 更新。安装器在�
 按 Ctrl+, 打开设置，选择「本机历史」。按主机与会话选取记录，可搜索文字、翻看更早消息。切换主机或断网不删除旧记录，也不把旧内容传给新主机。沿用同一 Windows 用户和应用数据目录。SQLite 文件 history.sqlite 默认持续保留，消息正文使用 AES-256-GCM，数据密钥由 Electron safeStorage 保护。主机、会话、序号、角色和时间等元数据未加密。
 
 完整工作台需要主机加载 Core 0.11 随附的个人插件客户端（本机模式也须更新插件）。精简模式直接记录协议历史页。旧版未经过新版客户端的消息需要重新加载，搜索结果摘要不等于加载原消息。SSH 目标别名不同会分组显示。请勿用同一别名轮换具有相同会话 ID 的克隆主机。
+
+### 三端接续回归
+
+Windows 在仓库根目录运行 node core/mobile.test.mjs --handoff，或 npm --prefix core run compat -- --handoff。默认用 desktop 内安装的 Electron。外部开发运行时用 TELEMONO_ELECTRON_DEV 指定 electron.exe，已打包版本用 TELEMONO_ELECTRON 指定当前代码构建出的 Telemono.exe。TELEMONO_DSH 可指定独立上游目录。
+
+隔离的手机浏览器发送首条消息并断网，隐藏的 Windows 精简窗口读取上文并回复，再打开本机历史检查这两轮的顺序。独立平板浏览器接收回复，手机恢复后检查两端主会话、去重、离线重开和撤销配对。使用本机协议桥和模拟模型，不经过真实 SSH、蜂窝网络或 iPadOS。

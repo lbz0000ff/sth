@@ -1,5 +1,6 @@
 import {serve,request} from './local.mjs'
 import {uiConfig} from './ui.mjs'
+import {fixtureWindow} from '../desktop/fixture-window.mjs'
 import {verify} from '../mobile/verify.mjs'
 import {mkdtemp,mkdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -24,7 +25,12 @@ try{
     if((await request(root,'history')).items.length>=30)break
     await sleep(100)
   }
-  await verify({...await uiConfig(root),dshSource,dshHome:root,expectedSession:status.sessionId})
+  const handoff=process.argv.includes('--handoff')?()=>fixtureWindow(root,true):undefined
+  await verify({...await uiConfig(root),handoff,dshSource,dshHome:root,expectedSession:status.sessionId})
   assert.equal((await request(root,'history')).items.filter(r=>r.text==='跨端断线恢复测试').length,1)
+  if(handoff){
+    const items=(await request(root,'history')).items
+    for(const text of ['紧接着问','收到后续消息。','再聊别的','换个话题继续。'])assert.equal(items.filter(row=>row.text===text).length,1)
+  }
   console.log('PASS phone and tablet share CLI history')
 }finally{await service.close()}

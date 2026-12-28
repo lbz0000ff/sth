@@ -58,7 +58,7 @@ export async function verify(config){
     await page.waitForSelector('.pa-presence[data-ready=true]',{state:'attached',timeout:24000})
     await page.waitForSelector('[data-chat-flow]')
     console.log('first ready')
-    const second=await browser.newContext({extraHTTPHeaders:headers})
+    const second=await browser.newContext({extraHTTPHeaders:headers,viewport:{width:1024,height:768},hasTouch:true})
     const tablet=await second.newPage()
     tablet.on('response',r=>{if(r.status()>=400||r.request().isNavigationRequest())console.log('Tablet',r.status(),new URL(r.url()).pathname.split('/')[1])})
     tablet.on('pageerror',e=>console.log('tablet error',e.name))
@@ -79,6 +79,24 @@ export async function verify(config){
     assert(id && id===await mainId(tablet))
     if(config.expectedSession)assert.equal(id,config.expectedSession)
     assert.equal(list().length,2)
+    const transcript=['紧接着问','收到后续消息。','再聊别的','换个话题继续。']
+    if(config.handoff){
+      await page.locator('[data-composer-input]').first().click()
+      await page.keyboard.insertText(transcript[0])
+      await page.getByRole('button',{name:'发送消息',exact:true}).click()
+      await tablet.getByText(transcript[1],{exact:true}).first().waitFor({timeout:15000})
+      await context.setOffline(true)
+      await page.waitForSelector('#ls-offline')
+      await config.handoff()
+      await tablet.getByText(transcript[3],{exact:true}).first().waitFor({timeout:15000})
+      await context.setOffline(false)
+      await page.getByText(transcript[3],{exact:true}).first().waitFor({timeout:15000})
+      for(const client of [page,tablet]){
+        assert.equal(await mainId(client),id)
+        for(const text of transcript)assert.equal(await client.locator('[data-chat-flow]').getByText(text,{exact:true}).count(),1)
+      }
+      console.log('PASS phone to Windows desktop and local reader to tablet, phone catches up once')
+    }
     await context.setOffline(true)
     await page.waitForSelector('#ls-offline')
     const message='跨端断线恢复测试'
@@ -155,6 +173,7 @@ export async function verify(config){
     await page.locator('main p').first().waitFor({timeout:5000})
     assert.equal(await page.locator('main p').filter({hasText:message}).count(),1)
     assert(await page.locator('main p').count()>12)
+    if(config.handoff)for(const text of transcript)assert.equal(await page.locator('main p').filter({hasText:text}).count(),1)
     assert(!(await page.locator('main').innerText()).includes('未发送的草稿'))
     await page.getByRole('button',{name:'删除并关闭离线记录'}).click()
     await page.waitForFunction(async()=>!(await indexedDB.databases()).some(db=>db.name==='telemono.history.v2'))
