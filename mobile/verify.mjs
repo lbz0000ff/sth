@@ -57,6 +57,13 @@ export async function verify(config){
     await page.click('button')
     await page.waitForSelector('.pa-presence[data-ready=true]',{state:'attached',timeout:24000})
     await page.waitForSelector('[data-chat-flow]')
+    if(config.coreId){
+      const scope=await page.locator('script[data-history-scope]').getAttribute('data-history-scope')
+      assert.match(scope,/^[0-9a-f]{64}$/)
+      const status=await page.evaluate(async()=> (await fetch('/ls/status')).json())
+      assert.equal(status.archiveScope,scope)
+      assert(!('coreId' in status))
+    }
     console.log('first ready')
     const second=await browser.newContext({extraHTTPHeaders:headers,viewport:{width:1024,height:768},hasTouch:true})
     const tablet=await second.newPage()
@@ -167,10 +174,71 @@ export async function verify(config){
     await page.reload()
     await page.waitForSelector('[data-chat-flow]')
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    let currentScope
+    if(config.coreId){
+      // Simulate the same origin serving a second Core with identical event keys.
+      // The original tab stays open, with its own archive namespace.
+      currentScope=await page.locator('script[data-history-scope]').getAttribute('data-history-scope')
+      const other=await context.newPage()
+      const js=await page.evaluate(async()=> (await fetch('/ls/mobile.js')).text())
+      await other.route('**/fixture-reader',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:
+        '<body><script data-history-scope="'+('f'.repeat(64))+'">'+js+'</script></body>'}))
+      await other.route('**/ls/status',route=>route.fulfill({json:{id:'fixture',archiveScope:'f'.repeat(64)}}))
+      await other.goto(origin+'/fixture-reader')
+      await other.evaluate(sessionId=>{
+        window.dispatchEvent(new CustomEvent('telemono:history',{detail:{sessionId,items:[
+          {role:'user',seq:0,text:'第二台主机独立记录'}
+        ]}}))
+      },id)
+      await other.waitForFunction(()=>new Promise(resolve=>{
+        const open=indexedDB.open('telemono.history.v2')
+        open.onsuccess=()=>{
+          const db=open.result
+          const read=db.transaction('sessions').objectStore('sessions').getAll()
+          read.onsuccess=()=>resolve(read.result.some(s=>s.scope==='f'.repeat(64)))
+          db.close()
+        }
+      }),null,{timeout:5000})
+      await other.waitForFunction(()=>pending===null,null,{timeout:8000})
+      assert.equal(await other.evaluate(()=>changed),false)
+      await other.route('**/ls/status',route=>route.fulfill({json:{id:'fixture',archiveScope:currentScope}}))
+      await other.evaluate(()=>window.dispatchEvent(new Event('pageshow')))
+      await other.getByText(/主机已更换/).waitFor({timeout:5000})
+      await other.evaluate(sessionId=>new Promise((resolve,reject)=>{
+        window.dispatchEvent(new CustomEvent('telemono:history',{detail:{sessionId,items:[
+          {role:'user',seq:0,text:'不应错误归档'}
+        ]}}))
+        const open=indexedDB.open('telemono.history.v2')
+        open.onsuccess=()=>{
+          const db=open.result
+          const tx=db.transaction(['sessions','messages'],'readwrite')
+          tx.objectStore('sessions').put({sessionId,updated:1})
+          tx.objectStore('messages').put({sessionId,role:'user',seq:0,text:'升级前记录'})
+          tx.oncomplete=()=>resolve()
+          tx.onabort=reject
+          db.close()
+        }
+        open.onerror=reject
+      }),id)
+      await other.close()
+    }
     await context.setOffline(true)
     await page.reload()
     await page.getByText('暂时连不上Telemono').waitFor({timeout:5000})
     await page.locator('main p').first().waitFor({timeout:5000})
+    if(currentScope){
+      const select=page.getByRole('combobox',{name:'选择本机会话'})
+      await select.selectOption(id)
+      await page.getByText('我  升级前记录',{exact:true}).waitFor({timeout:5000})
+      assert.equal(await page.locator('main p').count(),1)
+      await select.selectOption(JSON.stringify(['f'.repeat(64),id]))
+      await page.getByText('我  第二台主机独立记录',{exact:true}).waitFor({timeout:5000})
+      assert.equal(await page.locator('main p').count(),1)
+      await select.selectOption(JSON.stringify([currentScope,id]))
+      await page.locator('main p').filter({hasText:message}).waitFor({timeout:5000})
+      assert.equal(await page.locator('main p').filter({hasText:'第二台主机独立记录'}).count(),0)
+      console.log('PASS mobile archive separates two hosts with the same origin and session')
+    }
     assert.equal(await page.locator('main p').filter({hasText:message}).count(),1)
     assert(await page.locator('main p').count()>12)
     if(config.handoff)for(const text of transcript)assert.equal(await page.locator('main p').filter({hasText:text}).count(),1)

@@ -1,6 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,createHmac} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
@@ -12,6 +12,9 @@ const head='<link rel="manifest" href="/ls/manifest.webmanifest"><link rel="appl
 export function gateway({web,dshHome,entry,coreId},origin,login,{desktop=false,tls}={}){
   if(web.host!=='127.0.0.1'||!login)throw Error('需要本机服务和用户身份')
   if(tls&&(desktop||!tls.key||!tls.cert||new URL(origin).protocol!=='https:'))throw Error('Invalid LAN configuration')
+  // Local storage namespace only. Never expose the global Core id to mobile JS.
+  const archiveScope=coreId?createHmac('sha256',coreId).update('telemono-history:'+origin).digest('hex'):''
+  const mobileHead=head.replace('<script defer','<script data-history-scope="'+archiveScope+'" defer')
   const target='http://127.0.0.1:'+web.port
   const devices=new Map()
   const tunnel={id:'desktop',streams:new Set()}
@@ -114,7 +117,7 @@ export function gateway({web,dshHome,entry,coreId},origin,login,{desktop=false,t
       if(!d)return req.url==='/'?asset('/ls/pair.html'):fail(401)
       if(req.url==='/ls/status' && req.method==='GET'){
         res.setHeader('Content-Type','application/json')
-        return res.end(JSON.stringify(desktop?{id:d.id,coreId}:{id:d.id}))
+        return res.end(JSON.stringify(desktop?{id:d.id,coreId}:{id:d.id,archiveScope}))
       }
       if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return fail(403)
       const proxy=await upstream(req)
@@ -138,7 +141,7 @@ export function gateway({web,dshHome,entry,coreId},origin,login,{desktop=false,t
         r.on('error',()=>res.destroy())
         if(!html)return r.pipe(res)
         let text=''
-        r.setEncoding('utf8').on('data',s=>text+=s).on('end',()=>res.end(text.replace('</head>',head+'</head>')))
+        r.setEncoding('utf8').on('data',s=>text+=s).on('end',()=>res.end(text.replace('</head>',mobileHead+'</head>')))
       })
       req.pipe(proxy)
     }

@@ -45,7 +45,8 @@ async function offline(){
     }
     const sessions=await query('sessions',s=>s.getAll())
     for(const s of sessions.sort((a,b)=>b.updated-a.updated)){
-      select.add(new Option(new Date(s.updated).toLocaleString()+' · '+s.sessionId,s.sessionId))
+      const label=s.scope?'主机 '+s.scope.slice(0,8):'旧版记录'
+      select.add(new Option(label+' · '+new Date(s.updated).toLocaleString()+' · '+(s.original||s.sessionId),s.sessionId))
     }
     let before
     async function page(){
