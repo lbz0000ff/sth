@@ -9,7 +9,7 @@ for(const [name,type] of Object.entries({'manifest.webmanifest':'application/man
   assets.set('/ls/'+name,[type,await readFile(new URL(name,import.meta.url))])
 }
 const head='<link rel="manifest" href="/ls/manifest.webmanifest"><link rel="apple-touch-icon" href="/ls/icon.png"><link rel="stylesheet" href="/ls/mobile.css"><script defer src="/ls/mobile.js"></script>'
-export function gateway({web,dshHome,entry},origin,login,{desktop=false,tls}={}){
+export function gateway({web,dshHome,entry,coreId},origin,login,{desktop=false,tls}={}){
   if(web.host!=='127.0.0.1'||!login)throw Error('需要本机服务和用户身份')
   if(tls&&(desktop||!tls.key||!tls.cert||new URL(origin).protocol!=='https:'))throw Error('Invalid LAN configuration')
   const target='http://127.0.0.1:'+web.port
@@ -114,7 +114,7 @@ export function gateway({web,dshHome,entry},origin,login,{desktop=false,tls}={})
       if(!d)return req.url==='/'?asset('/ls/pair.html'):fail(401)
       if(req.url==='/ls/status' && req.method==='GET'){
         res.setHeader('Content-Type','application/json')
-        return res.end(JSON.stringify({id:d.id}))
+        return res.end(JSON.stringify(desktop?{id:d.id,coreId}:{id:d.id}))
       }
       if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return fail(403)
       const proxy=await upstream(req)

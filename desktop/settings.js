@@ -45,7 +45,7 @@ $('library').onclick=async()=>{
   try{
     threads=await call('sessions')
     $('threads').replaceChildren(...threads.map((s,i)=>new Option(
-      s.host+' · '+new Date(s.updated).toLocaleDateString()+' · '+s.count+' 条 · '+s.session.slice(0,8),i)))
+      (s.label?s.label+' · '+s.host.slice(5,13):s.host)+' · '+new Date(s.updated).toLocaleDateString()+' · '+s.count+' 条 · '+s.session.slice(0,8),i)))
     await showHistory()
   }catch{$('summary').textContent='无法读取本机历史'}
 }

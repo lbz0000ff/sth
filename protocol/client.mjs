@@ -1,4 +1,11 @@
 // Platform-neutral JSON-RPC client. Transports own framing, authentication and reconnect.
+// Scope history within a transport authenticated separately by SSH.
+// Legacy v1 hosts omit the id. Never silently downgrade an active connection.
+export function coreIdentity(value){
+  if(value===undefined)return null
+  if(typeof value!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value))throw Error('Invalid Core identity')
+  return value
+}
 export function client(send,onEvent){
   let serial=0,sessionId,closed=false
   const pending=new Map()
@@ -41,7 +48,7 @@ export function client(send,onEvent){
 // open(receive, lost) returns a connected transport with send(frame) and close().
 // Deliver incoming frames asynchronously. Each reconnect gets a new transport.
 export function sessionLink(emit,open){
-  let active,api,sessionId,cursor,retry,heartbeat,stopped=false,attempt=0,ready=false
+  let active,api,coreId,sessionId,cursor,retry,heartbeat,stopped=false,attempt=0,ready=false
   function connect(){
     if(stopped)return
     const token=active={}
@@ -78,8 +85,12 @@ export function sessionLink(emit,open){
       const start=performance.now()
       try{await rpc.call('ping');if(active===token)emit('online',Math.round(performance.now()-start))}catch{lost()}
     }
-    rpc.hello({sessionId,cursor}).then(r=>{
+    rpc.hello({sessionId,cursor,coreId:coreId??undefined}).then(r=>{
       if(active!==token)return
+      const identity=coreIdentity(r.coreId)
+      if(coreId!==undefined&&identity!==coreId)throw Error('Core changed')
+      coreId=identity
+      emit('identity',coreId)
       sessionId=r.sessionId
       emit('backend',r.backend)
       apply(r.page,r.reset)

@@ -76,7 +76,12 @@ else {
       saved?.host
     full=host==='full'||(!smoke&&process.argv.includes('--full'))
     pi=full||host!=='local'
-    const hostLabel=pi?target:'Windows 本机'
+    const addressLabel=pi?target:'Windows 本机'
+    let hostLabel=addressLabel
+    function bindHost(coreId){
+      hostLabel=coreId?'core:'+coreId:addressLabel
+      try{history?.bind(coreId,addressLabel)}catch{historyError=true}
+    }
     try{
       if(!safeStorage.isEncryptionAvailable())throw Error()
       history=archive(join(app.getPath('userData'),'history.sqlite'),safeStorage)
@@ -190,7 +195,8 @@ else {
       tunnel=piTunnel(wc.session,smoke?process.env.TELEMONO_FULL_TEST:null,()=>{
         latency=undefined
         if(!quitting)state('连接中断，正在重连')
-      },(path,ms)=>{
+      },(path,ms,coreId)=>{
+        bindHost(coreId)
         if(quitting||wc.isDestroyed())return
         route=path
         latency=ms
@@ -227,6 +233,7 @@ else {
       let verified=false,unread,backend
       const connectCore=()=>coreLink((type,value)=>{
         if(quitting||wc.isDestroyed())return
+        if(type==='identity'){bindHost(value);return}
         if(type==='route'){route=value;return}
         if(type==='backend'){backend=value;return}
         if(type==='page'){if(value.reset)generation++;sessionId=value.sessionId;savePage(value)}
@@ -290,7 +297,7 @@ else {
           if(!handoff&&!await wc.executeJavaScript("document.querySelectorAll('#feed .user').length===1"))throw Error()
           await wc.capturePage()
           await wait(450)
-          if(historyError||!history.sessions().some(s=>s.count>=2))return app.exit(8)
+          if(historyError||!history.sessions().some(s=>s.count>=2&&s.host.startsWith('core:')&&s.label===target))return app.exit(8)
           const reader=openSettings()
           await new Promise(resolve=>reader.webContents.once('did-finish-load',resolve))
           await reader.webContents.executeJavaScript("document.getElementById('library').click()")

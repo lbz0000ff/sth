@@ -9,6 +9,7 @@ import {createInterface} from 'node:readline'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {sourcePath,doctor} from './adapter.mjs'
 import {launch} from './boot.mjs'
+import {deviceIdentity} from './device.mjs'
 import {connect} from './client.mjs'
 
 function address(root){
@@ -22,7 +23,7 @@ export async function serve(root,source,fixture=false,uiPort,ssh=[]){
   await mkdir(root,{recursive:true,mode:0o700})
   root=await realpath(root)
   const key=randomBytes(32).toString('hex')
-  let api,closing=false
+  let api,coreId,closing=false
   const clients=new Set()
   const server=createServer(socket=>{
     clients.add(socket)
@@ -39,7 +40,9 @@ export async function serve(root,source,fixture=false,uiPort,ssh=[]){
       try{
         const req=JSON.parse(buf)
         if(!api||req.key!==key)return socket.destroy()
+        if(req.coreId!==undefined&&req.coreId!==coreId)throw Error('Core changed')
         const result=await api.call(req.method,req.params)
+        if(req.method==='status')result.coreId=coreId
         socket.end(JSON.stringify({result}))
       }catch{socket.end(JSON.stringify({error:'Core request failed'}))}
     })
@@ -55,6 +58,7 @@ export async function serve(root,source,fixture=false,uiPort,ssh=[]){
     await api?.close()
   }
   try{
+    coreId=await deviceIdentity(root)
     child=await launch(root,source,fixture,uiPort,ssh)
     api=connect(child,uiPort)
     child.once('exit',()=>{if(!closing){process.exitCode=1;void close()}})
@@ -64,14 +68,14 @@ export async function serve(root,source,fixture=false,uiPort,ssh=[]){
     return {close}
   }catch(e){await close();throw e}
 }
-export async function request(root,method,params){
+export async function request(root,method,params,coreId){
   root=await realpath(root)
   const key=await readFile(join(root,'local.key'),'utf8')
   const socket=createConnection(address(root))
   socket.setTimeout(45000,()=>socket.destroy(Error('Core timeout')))
   try{
     await once(socket,'connect')
-    socket.write(JSON.stringify({key,method,params})+'\n')
+    socket.write(JSON.stringify({key,method,params,coreId})+'\n')
     let data=''
     socket.setEncoding('utf8')
     for await(const part of socket)data+=part
@@ -100,7 +104,6 @@ export async function cli([command,...args]){
   const root=dataRoot()
   const call=(method,params)=>request(root,method,params)
   if(command==='device'&&args.length===1&&args[0]==='id'){
-    const {deviceIdentity}=await import('./device.mjs')
     console.log(await deviceIdentity(root))
     return
   }

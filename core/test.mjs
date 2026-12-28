@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
 const root=await mkdtemp(join(tmpdir(),'p8443-'))
 const source=resolve(process.env.TELEMONO_DSH||process.env.PROJECT8443_DSH||'deepseek-harness')
-let id
+let id,coreId
 const requestId=randomUUID()
 for(let run=0;run<2;run++){
   const service=await serve(root,source,true,undefined,run?['build-box','lab-box']:[])
@@ -18,6 +18,9 @@ for(let run=0;run<2;run++){
     await assert.rejects(serve(root,source,true),{code:'EADDRINUSE'})
     const info=await api.call('status')
     assert.equal(info.web,false)
+    assert.ok(info.coreId)
+    if(!run)coreId=info.coreId
+    else assert.equal(info.coreId,coreId)
     const workspaces=await api.call('workspaces')
     assert.equal(workspaces.filter(w=>w.main).length,1)
     assert.equal(workspaces.length,run?2:1)

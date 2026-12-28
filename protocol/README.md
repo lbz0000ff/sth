@@ -29,3 +29,9 @@ session.delta 通知带 sessionId 及一页事件。每页含 start、seq、more
 桥空闲约 1.7 秒检查一次 Core，提交立即唤醒，随后约 300 ms 检查一次，至回合结束或一分钟。任务约 5 秒检查一次。传送已写入事件的文本，不提供逐 token 输出。仅对同一次提交复用 requestId，超时先核对历史。模型、工具授权、附件及任务写操作不在 v1 范围内。
 
 在仓库根目录执行 node protocol/test.mjs 和 node desktop/test-core.mjs。后者可用 TELEMONO_ELECTRON 指定解压后的 Telemono.exe。二者都使用临时目录、本地模型和真实 DSH 进程。
+
+## 稳定的 Core 身份
+
+v1 hello 新增可选 coreId，取自 Core 的 device/id，复用 device id 命令的随机 UUID。首次握手后，同一 sessionLink 在重连请求携带该值，桥在读取历史前核对它，后续本机 IPC 请求也核对。新客户端接受最初就没有 ID 的旧主机。重连期间 ID 更改、消失或从旧版变成新版时，须重新建立客户端连接。桌面完整模式从通过认证的 /ls/status 获取同一 ID，检查通过后才允许页面使用隧道。移动网关不返回 Core ID。
+
+ID 用于归档分组，不承担身份认证，不代替 SSH 主机校验和设备授权。旧归档没有可核验的 ID，继续保留原分组。不要把含同一个 device/id 的两份数据作为独立主机同时运行。

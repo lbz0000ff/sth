@@ -13,7 +13,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 const home=await mkdtemp(join(tmpdir(),'p8443-protocol-'))
 const service=await serve(home,resolve(process.env.TELEMONO_DSH||'deepseek-harness'),true)
 let child,link,online=0,offline=0
-const pages=[],items=[]
+const pages=[],items=[],identities=[]
 async function until(check){
   for(let i=0;i<400;i++){
     if(check())return
@@ -34,6 +34,7 @@ try{
     console.log('PASS legacy hello to Telemono bridge')
   }finally{legacy.stdin.end()}
   link=coreLink((type,data)=>{
+    if(type==='identity')identities.push(data)
     if(type==='online')online++
     if(type==='offline')offline++
     if(type==='page'){pages.push(data);items.push(...data.items)}
@@ -50,6 +51,11 @@ try{
   assert.throws(()=>link.call('prompt',first))
   await request(home,'prompt',{text:'紧接着问',requestId:randomUUID()})
   await until(()=>online>=2&&items.length>=4)
+  const {coreId}=await request(home,'status')
+  assert.ok(coreId)
+  assert.deepEqual(identities,[coreId,coreId])
+  await assert.rejects(request(home,'prompt',{text:'wrong host'},randomUUID()))
+  assert.equal((await request(home,'history')).items.length,4)
   assert.equal(pages.filter(p=>p.reset).length,1)
   assert.equal(new Set(items.map(x=>x.seq)).size,4)
   assert.deepEqual(items.map(x=>x.role),['user','assistant','user','assistant'])

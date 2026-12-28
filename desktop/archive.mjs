@@ -8,6 +8,7 @@ const valid=n=>Number.isSafeInteger(n)&&n>=0
 export function archive(file,vault){
   const db=new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=2000;
+    CREATE TABLE IF NOT EXISTS hosts(host TEXT PRIMARY KEY,label TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS vault(id INTEGER PRIMARY KEY,wrapped BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS messages(
       host TEXT,session TEXT,seq INTEGER,role TEXT,body BLOB,time INTEGER,saved INTEGER,
@@ -38,6 +39,12 @@ export function archive(file,vault){
     return Buffer.concat([cipher.update(data.subarray(28)),cipher.final()]).toString()
   }
   return {
+    bind(coreId,label){
+      if(!coreId)return label
+      const host='core:'+coreId
+      db.prepare('INSERT INTO hosts VALUES(?,?) ON CONFLICT(host) DO UPDATE SET label=excluded.label').run(host,label)
+      return host
+    },
     save(host,{sessionId:session,items,start,seq:end}){
       if(!host||typeof session!=='string'||!session||session.length>256||!Array.isArray(items))throw Error('Invalid archive page')
       const span=start!==undefined||end!==undefined
@@ -62,7 +69,7 @@ export function archive(file,vault){
       }catch(e){db.exec('ROLLBACK');throw e}
     },
     ranges(host,session){return db.prepare('SELECT lo,hi FROM spans WHERE host=? AND session=? ORDER BY lo').all(host,session)},
-    sessions(){return db.prepare('SELECT host,session,count(*) count,max(saved) updated FROM messages GROUP BY host,session ORDER BY updated DESC').all()},
+    sessions(){return db.prepare('SELECT host,label,session,count(*) count,max(saved) updated FROM messages LEFT JOIN hosts USING(host) GROUP BY host,session ORDER BY updated DESC').all()},
     async read({host,session,before=Number.MAX_SAFE_INTEGER,query=''}){
       if(!valid(before)||typeof query!=='string'||query.length>200)throw Error('Invalid query')
       const stmt=db.prepare('SELECT * FROM messages WHERE host=? AND session=? AND seq<? ORDER BY seq DESC LIMIT 64')

@@ -2,7 +2,8 @@ import {createInterface} from 'node:readline'
 import {request,dataRoot} from '../core/local.mjs'
 
 const root=dataRoot()
-const call=(method,params)=>request(root,method,params)
+let coreId
+const call=(method,params)=>request(root,method,params,coreId)
 const write=frame=>process.stdout.write(JSON.stringify({jsonrpc:'2.0',...frame})+'\n')
 const lines=createInterface({input:process.stdin})
 let sessionId, cursor, timer, lastTasks, nextTasks=0, closed=false, fastUntil=0
@@ -18,7 +19,7 @@ async function sync(){
   syncing=true
   try{
     const s=await call('status')
-    if(s.sessionId!==sessionId||s.seq<cursor)throw Error()
+    if(s.coreId!==coreId||s.sessionId!==sessionId||s.seq<cursor)throw Error()
     while(s.seq>cursor){
       const page=await call('history',{after:cursor})
       if(page.start!==cursor||page.seq<=cursor)throw Error()
@@ -42,12 +43,14 @@ async function dispatch(method,p){
     if(sessionId||p.version!==1)throw Error()
     const status=await call('status')
     if(typeof status.web!=='boolean')throw Error()
+    coreId=status.coreId
+    if(p.coreId!==undefined&&p.coreId!==coreId)throw Error('Core changed')
     const after=p.sessionId===status.sessionId&&Number.isSafeInteger(p.cursor)&&p.cursor>=0&&p.cursor<=status.seq?p.cursor:undefined
     const page=await call('history',{after})
     sessionId=status.sessionId
     cursor=page.seq
     schedule(true)
-    return {version:1,backend:p.product==='telemono'?'telemono-core':'project8443-core',capabilities:['history','prompt','tasks','search'],sessionId,reset:after===undefined,page}
+    return {version:1,backend:p.product==='telemono'?'telemono-core':'project8443-core',capabilities:['history','prompt','tasks','search'],coreId,sessionId,reset:after===undefined,page}
   }
   if(!sessionId||p.sessionId!==sessionId)throw Error()
   if(method==='ping')return {ok:true}
