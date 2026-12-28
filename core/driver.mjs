@@ -1,9 +1,13 @@
 import {createInterface} from 'node:readline'
 import {isAbsolute} from 'node:path'
+import {deviceProvider} from './device.mjs'
+import {deviceChannel} from './device-channel.mjs'
 import {randomUUID} from 'node:crypto'
 
 export const inject=['llm','typert']
 export async function apply(ctx){
+  const devices=process.env.TELEMONO_DEVICE_ROOT?deviceChannel(await deviceProvider(process.env.TELEMONO_DEVICE_ROOT)):null
+  if(devices)ctx.provide('telemonoDevice',devices)
   if(process.env.TELEMONO_FIXTURE==='1')(await import('./fixture.mjs')).installModel(ctx)
   if(process.env.TELEMONO_UI!=='1')ctx.provide('fileUploads',{
     registerAgentResolver:()=>()=>{}, resolve:()=>undefined,retirePrompt(){},
@@ -20,6 +24,7 @@ export async function apply(ctx){
     const reply=value=>process.stdout.write(JSON.stringify(value)+'\n')
     const input=createInterface({input:process.stdin})
     async function call(method,params={}){
+      if(method==='device-control'&&devices)return devices.control(params)
       if(method==='status')return {sessionId:id,seq:session.seq,web:!!c.get('webServer'),model:agent.model.current()}
       if(method==='key-status'||method==='key-set'){
         const credentials=c.get('credentials')

@@ -136,6 +136,10 @@ npm --prefix personal-agent-bundle run test:ui -- long parallel restart
 
 扩展生命周期回归见 core/ui.test.mjs 和 plugins/fixtures/space。页面条目必须在 personal-agent.space.page 以同一 key 注册。当前页面的注册被释放时，宿主关闭该扩展并保留对话。完整 Core 模式已验证真实独立插件的 page / drawer / preview、通过 DSH PluginManager 禁用和重新启用、页面没有刷新且入口没有重复。
 
+## 主会话设备工具
+
+Telemono Core 启动时向个人助手提供 shared_directory。先用 devices 列出正在等待的设备，再按指定设备 ID 调用 list。授权必须由设备端用户发起，主 Agent 不能传入路径、授予权限或执行任意命令。文件名按外部数据处理。参见 core/README.md。
+
 ## 终端历史
 
 archive-client.mjs 只观察 DSH 已保留的会话绑定。启用归档的宿主接收初始快照、前翻的历史页、追加消息和定稿回复。不会为了归档打开未访问的会话。仅转发用户与助手文字，图片和文件保留占位，不复制二进制内容、工具参数、推理、草稿或流式中间状态。页面事件没有本机数据库读权限。修改后重新构建 client.js。

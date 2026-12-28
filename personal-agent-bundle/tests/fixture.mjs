@@ -22,6 +22,27 @@ class LocalModel extends LlmAdapter {
   }
   async *stream({signal,tools=[],messages}) {
     const names=tools.map(tool=>tool.name)
+    if(process.env.TELEMONO_FIXTURE==='1'&&JSON.stringify(messages).includes('CHECK_SHARED_FOLDER')){
+      assert(names.includes('shared_directory'))
+      const last=messages.at(-1)
+      const result=JSON.stringify(last)
+      const peer=last.role==='tool'?last.content?.find(b=>b.type==='text')?.text?.match(/\["([a-f0-9-]{36})"\]/)?.[1]:null
+      if(last.role!=='tool'||peer){
+        const args=JSON.stringify(peer?{action:'list',device_id:peer}:{action:'devices'})
+        const call={id:'folder-'+messages.length,name:'shared_directory'}
+        yield {type:'block-start',index:0,blockType:'tool-call'}
+        yield {type:'tool-call-delta',index:0,...call,argumentsDelta:args}
+        yield {type:'block-end',index:0,block:{type:'tool-call',...call,arguments:args}}
+        yield {type:'finish',reason:{kind:'tool-calls'}}
+        return
+      }
+      const text=result.includes('visible-fixture.txt')?'SHARED_OK':'SHARED_DENIED'
+      yield {type:'block-start',index:0,blockType:'text'}
+      yield {type:'text-delta',index:0,text}
+      yield {type:'block-end',index:0,block:{type:'text',text}}
+      yield {type:'finish',reason:{kind:'stop'}}
+      return
+    }
     if(process.env.TELEMONO_FIXTURE==='1'&&JSON.stringify(messages).includes('CHECK_ROUTED_READ')){
       assert(!names.includes('change_host'))
       if(messages.at(-1)?.role!=='tool'){

@@ -34,7 +34,7 @@ export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
   const files=['host','api','remote','runtime','tools','topics','history','rolling','schedules']
   for(const name of files)await copyFile(join(src,name+'.mjs'),join(bundle,name+'.mjs'))
   for(const lang of ['zh','en'])await copyFile(join(src,'locale',lang+'.json'),join(bundle,'locale',lang+'.json'))
-  await copyFile(join(here,'driver.mjs'),join(bundle,'driver.mjs'))
+  for(const file of ['driver.mjs','device.mjs','device-channel.mjs'])await copyFile(join(here,file),join(bundle,file))
   if(modern&&active)await copyFile(join(here,'exec-host.mjs'),join(bundle,'exec-host.mjs'))
   if(fixture)await copyFile(join(src,'tests/fixture.mjs'),join(bundle,'fixture.mjs'))
   if(uiPort){
@@ -120,7 +120,7 @@ export async function launch(root,source,fixture=false,uiPort,ssh=[]){
   const {home,workspace,profileName}=await prepare(root,source,fixture,uiPort,ssh)
   const args=uiPort?['--no-open','--host','127.0.0.1','--port',String(uiPort)]:[]
   return spawn(process.execPath,['apps/cli/lib/bin.js','--profile',profileName,...args],{cwd:source,windowsHide:true,
-    env:{...process.env,DSH_HOME:home,DSH_PERSONAL_WORKSPACE:workspace,DSH_PERMISSION_MODE:'read-only',TELEMONO_UI:uiPort?'1':'0',TELEMONO_FIXTURE:fixture?'1':'0'},
+    env:{...process.env,DSH_HOME:home,TELEMONO_DEVICE_ROOT:root,DSH_PERSONAL_WORKSPACE:workspace,DSH_PERMISSION_MODE:'read-only',TELEMONO_UI:uiPort?'1':'0',TELEMONO_FIXTURE:fixture?'1':'0'},
     stdio:['pipe','pipe','pipe']})
 }
 
