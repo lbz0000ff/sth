@@ -78,3 +78,9 @@ telemono desktop 是受信任 SSH 子进程内部命令。临时授权通过子�
 Core 仍持有权威会话。更新主机工作台客户端后，桌面和已授权的移动网页可以保存 DSH 实际载入的对话文字。精简协议 history 附带事件时间，旧版缺少时间时仍可读取。终端副本不回写主机会话。部署后刷新已打开的客户端页面。
 
 升级前运行 `node core/index.mjs doctor --ui --execution`。它只读检查执行主机包及策略，不连接 SSH。0.4.0-rc.1 已改用按会话授权的 execHostPolicy，旧 allowHostSwitch 配置不再有效。适配完成前保留版本检查，勿直接切换生产目录。
+
+### DSH 0.4.0-rc.1 隔离验证
+
+将 TELEMONO_DSH 指向另行构建的候选源码目录，再运行 npm --prefix core run compat。测试通过 doctor --ui --execution --fixture 检查候选依赖。fixtureOnly 为 true 时仅覆盖临时配置与测试模型，生产启动仍拒绝版本不匹配。请勿手工创建 .telemono-candidate 或复制真实 profile 到测试目录。
+
+候选版使用 exec-host-policy，每个会话只允许一台执行主机。切换前检查目标注册、目录与会话空闲状态。切换失败不会自动回到本机。旧版环境事件无法直接作为新版授权，两个版本的 profile 禁止混用。图形端通过「添加其他机器上的文件夹」选择远程工作区。测试仅在本地替身中验证文件操作，SSH 别名只验证登记和展示。

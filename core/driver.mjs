@@ -44,6 +44,10 @@ export async function apply(ctx){
         }))
       }
       if(method==='target'){
+        if(c.get('execHostPolicy')){
+          if((params.local===true||params.host!==undefined)&&c.get('agents').turnBoundaryOf(session).openTurnStartSeq!=null)throw Error('Session busy')
+          return (await import('./exec-host.mjs')).target(c,session,agent,params)
+        }
         const router=c.get('toolEnvironments')
         if(!router)throw Error('Environment routing not enabled')
         if((params.local===true||params.host!==undefined)&&c.get('agents').turnBoundaryOf(session).openTurnStartSeq!=null)throw Error('Session busy')
@@ -55,7 +59,7 @@ export async function apply(ctx){
         return {selected:router.selectionOf(session)??null,hosts:router.hosts(),ui:!!c.get('environmentOption')}
       }
       if(method==='environments'){
-        const registry=c.get('environments')
+        const registry=c.get('execHosts')??c.get('environments')
         return {available:!!registry,items:registry?registry.list().map(({handle,displayName})=>({handle,displayName})):[]}
       }
       if(method==='bundle-toggle'){

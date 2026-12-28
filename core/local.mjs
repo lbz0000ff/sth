@@ -86,7 +86,7 @@ export function dataRoot(env=process.env,home=homedir()){
 }
 export async function cli([command,...args]){
   if(command==='doctor'){
-    const report=await doctor(sourcePath(),args.includes('--ui'),args.includes('--execution'))
+    const report=await doctor(sourcePath(),args.includes('--ui'),args.includes('--execution'),args.includes('--fixture'))
     console.log(JSON.stringify(report,null,2))
     if(report.issues.length)process.exitCode=1
     return

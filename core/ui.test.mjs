@@ -98,12 +98,17 @@ try{
   assert.equal((await call('target')).ui,true)
   await button('工作区').click()
   await page.locator('html[data-personal-view="workbench"]:not([data-personal-switch])').waitFor()
-  await page.getByRole('button',{name:'新建会话'}).filter({hasText:'新会话'}).click()
-  const pickerButton=page.locator('[data-environment] button').first()
-  await pickerButton.waitFor()
-  await page.getByText('预览版说明',{exact:true}).waitFor()
-  await button('继续').click()
-  await pickerButton.click()
+  const remoteFolder=button('添加其他机器上的文件夹')
+  if(await remoteFolder.count()){
+    await remoteFolder.click()
+  }else{
+    await page.getByRole('button',{name:'新建会话'}).filter({hasText:'新会话'}).click()
+    const pickerButton=page.locator('[data-environment] button').first()
+    await pickerButton.waitFor()
+    await page.getByText('预览版说明',{exact:true}).waitFor()
+    await button('继续').click()
+    await pickerButton.click()
+  }
   await page.getByText('build-box',{exact:true}).first().waitFor()
   console.log('PASS native execution environment picker lists explicitly registered host')
 }finally{await browser?.close();await service.close()}

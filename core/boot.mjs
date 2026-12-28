@@ -12,21 +12,30 @@ const scoped = ('tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-
 export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
   const home=join(root,'home'),workspace=join(root,'workspace')
   const active=ssh.length>0||existsSync(join(root,'environment-routing'))
-  const {issues}=await compatibility(source,!!uiPort,ssh,fixture,active)
-  const packages=runtimePackages(ssh,!!uiPort,fixture,active)
+  const {issues,modern,version}=await compatibility(source,!!uiPort,ssh,fixture,active)
+  const packages=runtimePackages(ssh,!!uiPort,fixture,active,modern)
   if(issues.length)throw Error(issues.join(', '))
   const profileName=profileFor(root)
   const profile=join(home,'profiles',profileName)
+  const marker=join(profile,'.telemono-candidate')
+  if(modern&&existsSync(profile)&&!existsSync(marker))throw Error('Candidate requires a fresh isolated profile')
+  if(!modern&&existsSync(marker))throw Error('Cannot downgrade a candidate profile')
+  if(modern){
+    await mkdir(profile,{recursive:true,mode:0o700})
+    if(!existsSync(marker))await writeFile(marker,version,{flag:'wx'})
+  }
   const modules=join(profile,'node_modules')
   const bundle=join(modules,'@local/dsh-personal-agent')
   const src=join(here,'../personal-agent-bundle')
   await mkdir(join(bundle,'locale'),{recursive:true,mode:0o700})
   await mkdir(workspace,{recursive:true})
   const pkg=JSON.parse(await readFile(join(src,'package.json'),'utf8'))
+  if(modern)pkg.engines.dsh=version
   const files=['host','api','remote','runtime','tools','topics','history','rolling','schedules']
   for(const name of files)await copyFile(join(src,name+'.mjs'),join(bundle,name+'.mjs'))
   for(const lang of ['zh','en'])await copyFile(join(src,'locale',lang+'.json'),join(bundle,'locale',lang+'.json'))
   await copyFile(join(here,'driver.mjs'),join(bundle,'driver.mjs'))
+  if(modern&&active)await copyFile(join(here,'exec-host.mjs'),join(bundle,'exec-host.mjs'))
   if(fixture)await copyFile(join(src,'tests/fixture.mjs'),join(bundle,'fixture.mjs'))
   if(uiPort){
     for(const name of ['client.js','icon.svg'])await copyFile(join(src,name),join(bundle,name))
@@ -73,6 +82,13 @@ export async function prepare(root,source,fixture=false,uiPort,ssh=[]){
     {id:'telemono-tool-environment',name:'@deepseek-ai/dsh-tool-environment',config:{style:'switch',allowHostSwitch:false}},
     ...(uiPort?[{id:'telemono-client-environment',name:'@deepseek-ai/dsh-client-ui-environment'}]:[])
   ]:[]
+  if(modern)for(const row of rows){
+    if(row.id==='telemono-client-environment')row.config={workspaces:join(home,'data','client-ui-exec-host','workspaces')}
+    if(row.id==='telemono-tool-environment'){
+      row.name='@deepseek-ai/dsh-exec-host-policy'
+      row.config={style:'switch'}
+    }else row.name=row.name.replace('environment','exec-host')
+  }
   const environments=active?'\n- insert: '+JSON.stringify(rows)+'\n':''
   await writeFile(join(bundle,'cordis.patch.yml'),patch+environments+(uiPort?`
 - insert:

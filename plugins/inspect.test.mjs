@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {candidate} from '../core/adapter.mjs'
 import assert from 'node:assert/strict'
 import {mkdtemp,writeFile,readFile,mkdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -41,8 +42,20 @@ test('existing profile survives bootstrap with custom plugin inventory intact',a
   const path=join(profile,'package.json')
   const raw=JSON.stringify({dependencies:{extra:'1'},dsh:{profile:{bundles:['extra','@local/dsh-personal-agent']}}})
   await writeFile(path,raw)
-  const info=await prepare(old,resolve(process.env.TELEMONO_DSH||'deepseek-harness'))
-  assert.equal(info.profileName,'project8443')
+  const source=resolve(process.env.TELEMONO_DSH||'deepseek-harness')
+  const {version}=JSON.parse(await readFile(join(source,'apps/cli/package.json'),'utf8'))
+  if(version===candidate){
+    await assert.rejects(prepare(old,source,true),/fresh isolated profile/)
+    const fresh=join(home,'fresh')
+    const info=await prepare(fresh,source,true)
+    const current=join(fresh,'home/profiles',info.profileName,'package.json')
+    await writeFile(current,raw)
+    await prepare(fresh,source,true)
+    assert.equal(await readFile(current,'utf8'),raw)
+  }else{
+    const info=await prepare(old,source)
+    assert.equal(info.profileName,'project8443')
+  }
   assert.equal(await readFile(path,'utf8'),raw)
 })
 test('accept old and new v1 servers only',async()=>{
