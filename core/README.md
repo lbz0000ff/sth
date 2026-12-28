@@ -76,3 +76,5 @@ telemono desktop 是受信任 SSH 子进程内部命令。临时授权通过子�
 ## P2 终端历史
 
 Core 仍持有权威会话。更新主机工作台客户端后，桌面和已授权的移动网页可以保存 DSH 实际载入的对话文字。精简协议 history 附带事件时间，旧版缺少时间时仍可读取。终端副本不回写主机会话。部署后刷新已打开的客户端页面。
+
+升级前运行 `node core/index.mjs doctor --ui --execution`。它只读检查执行主机包及策略，不连接 SSH。0.4.0-rc.1 已改用按会话授权的 execHostPolicy，旧 allowHostSwitch 配置不再有效。适配完成前保留版本检查，勿直接切换生产目录。

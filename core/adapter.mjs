@@ -32,8 +32,26 @@ export async function compatibility(source,ui=false,ssh=[],fixture=false,active=
   }
   return {version,expected,issues}
 }
-export async function doctor(source,ui){
+// Inspect installed packages without starting a daemon or contacting SSH targets.
+export async function executionLayout(source,ui){
+  const modern=existsSync(join(source,'packages/experimental/exec-host-policy/package.json'))
+  const names=modern?['exec-host','exec-host-ssh','exec-host-policy',...(ui?['client-ui-exec-host']:[])]:
+    ['environment','environment-ssh','tool-environment',...(ui?['client-ui-environment']:[])]
+  const missing=[]
+  for(const name of names){
+    const dir=join(source,'packages/experimental',name)
+    const pkg=await readFile(join(dir,'package.json'),'utf8').then(JSON.parse).catch(()=>null)
+    if(pkg?.name!=='@deepseek-ai/dsh-'+name||!existsSync(join(dir,'lib/index.js')))missing.push(name)
+  }
+  return {policy:modern?'execHostPolicy':'toolEnvironments',missing}
+}
+export async function doctor(source,ui,execution=false){
   const result=await compatibility(source,ui)
+  if(execution){
+    result.execution=await executionLayout(source,ui)
+    if(result.execution.missing.length)result.issues.push('Missing execution packages: '+result.execution.missing.join(', '))
+    if(result.execution.policy==='execHostPolicy')result.issues.push('Requires per-session host authorization. Legacy allowHostSwitch is unsupported.')
+  }
   const revision=await promisify(execFile)('git',['-C',source,'rev-parse','HEAD'],{windowsHide:true,timeout:4000}).then(r=>r.stdout.trim(),()=>null)
   const modified=await promisify(execFile)('git',['-C',source,'status','--porcelain','--untracked-files=no'],{windowsHide:true,timeout:6000}).then(r=>!!r.stdout.trim(),()=>null)
   return {...result,testedRevision,revision,modified,requiresRegression:revision!==testedRevision||modified!==false}
