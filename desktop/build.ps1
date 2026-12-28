@@ -11,6 +11,10 @@ foreach($name in 'main.mjs','archive.mjs','settings.html','settings.js','setting
   Copy-Item -LiteralPath "$PSScriptRoot/$name" -Destination $app
 }
 New-Item -ItemType Directory "$stage/runtime/resources/protocol" | Out-Null
+New-Item -ItemType Directory "$stage/runtime/resources/core" | Out-Null
+foreach($name in 'device.mjs','device-relay.mjs'){
+  Copy-Item "$PSScriptRoot/../core/$name" "$stage/runtime/resources/core"
+}
 Copy-Item "$PSScriptRoot/../protocol/client.mjs" "$stage/runtime/resources/protocol"
 Copy-Item "$PSScriptRoot/../personal-agent-config.mjs" "$stage/runtime/resources"
 Copy-Item "$PSScriptRoot/install.ps1","$PSScriptRoot/Install.cmd" $stage

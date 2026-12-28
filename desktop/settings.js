@@ -27,8 +27,28 @@ $('apply').onclick=async()=>{
   try{await call('save',data())}catch{$('result').textContent='保存失败，请检查连接设置。'}
   $('apply').disabled=false
 }
+let shareTimer,shareRevision=0,sharing=false
+async function folder(action){
+  clearTimeout(shareTimer)
+  const revision=++shareRevision
+  const button=$('share')
+  if(action!=='share-status')button.disabled=true
+  try{
+    const result=await call(action)
+    if(revision!==shareRevision)return
+    sharing=result.active
+    button.textContent=sharing?'撤销共享':'共享目录清单…'
+    $('receipt').textContent=result.message||''
+    $('receipt').dataset.phase=result.ready?'ready':result.done?'done':sharing?'connecting':'idle'
+    if(sharing)shareTimer=setTimeout(()=>folder('share-status'),350)
+  }catch{
+    $('receipt').textContent='无法确认共享状态，请关闭设置停止共享。'
+  }finally{if(revision===shareRevision)button.disabled=false}
+}
+$('share').onclick=()=>folder(sharing?'revoke':'share')
 call('read').then(info=>{
   initial=info
+  if(info.coreId){$('share').hidden=false;void folder('share-status')}
   if(info.historyError)$('warning').textContent='本机历史写入失败，请检查磁盘空间和系统密钥。'
   $('current').textContent=info.current
   $('mode').value=info.host|| (info.local?'local':'full')

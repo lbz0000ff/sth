@@ -1,7 +1,6 @@
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
 import {deviceProvider} from './device.mjs'
-import {request} from './local.mjs'
 
 function channel(input,output){
   const reader=createInterface({input})
@@ -20,6 +19,7 @@ function channel(input,output){
 // Only run at the authenticated end of the owner's SSH command.
 export async function relay(root){
   if(process.stdin.isTTY||process.stdout.isTTY)throw Error('SSH stdio required')
+  const {request}=await import('./local.mjs')
   const {coreId}=await request(root,'status')
   const io=channel(process.stdin,process.stdout)
   let peer,lease
@@ -46,11 +46,11 @@ export async function relay(root){
   }
 }
 
-export async function share(root,directory,child,ready,signal){
+export async function share(root,directory,child,ready,signal,expectedCore){
   const io=channel(child.stdout,child.stdin)
-  const cancel=()=>{child.kill();io.close()}
+  const cancel=()=>{child.stdin.end();io.close()}
   signal?.addEventListener('abort',cancel,{once:true})
-  const timeout=setTimeout(cancel,35000)
+  const timeout=setTimeout(()=>{cancel();child.kill()},35000)
   child.stdin.on('error',()=>{})
   child.on('error',()=>io.close())
   let device,peer
@@ -58,6 +58,7 @@ export async function share(root,directory,child,ready,signal){
     signal?.throwIfAborted()
     device=await deviceProvider(root)
     const {coreId}=await io.read()
+    if(expectedCore!==undefined&&coreId!==expectedCore)throw Error('Core identity changed')
     await device.allow(coreId,directory,20000)
     peer=coreId
     io.send({peer:device.id})
@@ -74,8 +75,13 @@ export async function share(root,directory,child,ready,signal){
     clearTimeout(timeout)
     io.close()
     child.stdin.end()
-    if(child.exitCode===null)child.kill()
     if(peer)await device.revoke(peer)
+    if(child.exitCode===null&&child.signalCode===null){
+      await new Promise(resolve=>{
+        const timer=setTimeout(()=>{child.kill();resolve()},1500)
+        child.once('close',()=>{clearTimeout(timer);resolve()})
+      })
+    }
   }
 }
 

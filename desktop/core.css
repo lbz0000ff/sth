@@ -39,7 +39,9 @@ textarea{resize:none;flex:1;min-width:0;max-height:26vh;field-sizing:content;pad
 .sheet #result{color:var(--ink)}
 #apply{background:var(--accent);color:var(--panel);padding:4px 22px}
 .sheet button:disabled{opacity:.48;cursor:default}
-#library,#earlier{background:var(--bubble);color:var(--accent);padding:0 16px}
+#share[hidden],#receipt:empty{display:none}
+#receipt{overflow-wrap:anywhere}
+#library,#earlier,#share{background:var(--bubble);color:var(--accent);padding:0 16px}
 #history{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:20px;width:min(700px,88vw);padding:16px 22px}
 #history[open]{display:flex;flex-direction:column;max-height:88vh;height:740px}
 #history::backdrop{background:#16110d66}

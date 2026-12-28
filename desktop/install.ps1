@@ -38,7 +38,7 @@ $nonce=[guid]::NewGuid().ToString('N')
 $stage=Join-Path $parent "Telemono-stage-$nonce"
 $backup=Join-Path $parent "Telemono-previous-$nonce"
 Copy-Item -LiteralPath $source -Destination $stage -Recurse
-foreach($file in 'Telemono.exe','resources/app/main.mjs','resources/app/routes.mjs','resources/protocol/client.mjs'){
+foreach($file in 'Telemono.exe','resources/app/main.mjs','resources/app/routes.mjs','resources/core/device.mjs','resources/core/device-relay.mjs','resources/protocol/client.mjs'){
   if(!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)){throw "Missing $file"}
 }
 [IO.File]::WriteAllText("$stage/resources/local.json",(@{config=$ConfigPath;node=$node}|ConvertTo-Json))

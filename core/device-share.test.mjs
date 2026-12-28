@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {mkdtemp,mkdir,writeFile,readFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
@@ -28,6 +29,8 @@ async function ask(){
   throw Error('Missing device reply')
 }
 try{
+  await assert.rejects(share(desktop,dir,relay(),()=>assert.fail('wrong Core accepted'),undefined,randomUUID()),/Core identity changed/)
+  await assert.rejects(readFile(join(desktop,'device/audit.jsonl')),{code:'ENOENT'})
   const ready=Promise.withResolvers()
   const sent=share(desktop,dir,relay(),ready.resolve)
   sent.catch(ready.reject)

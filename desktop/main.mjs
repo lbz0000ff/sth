@@ -102,7 +102,7 @@ else {
     wc.on('dom-ready',async()=>{
       if(current && new URL(wc.getURL()).origin===current)await wc.insertCSS(await styles).catch(()=>{})
     })
-    openSettings=setup(win,first,smoke,history,()=>({target,historyError,host:first?null:host,current:first?'首次使用，请选择在哪里运行助手。':(pi?target:'Windows 本机')+' · '+status}),switchHost)
+    openSettings=setup(win,first,smoke,history,()=>({target,coreId:pi&&!first&&hostLabel.startsWith('core:')?hostLabel.slice(5):null,historyError,host:first?null:host,current:first?'首次使用，请选择在哪里运行助手。':(pi?target:'Windows 本机')+' · '+status}),switchHost)
     const splash=win.loadFile(first?settingsPath:join(import.meta.dirname,'start.html')).catch(()=>{})
     wc.on('before-input-event',(event,key)=>{
       if(key.type!=='keyDown'||key.isComposing||!key.control||key.alt||key.meta)return
@@ -256,7 +256,10 @@ else {
           menu()
           if(verifyPi&&!verified){
             verified=true
-            void verify().catch(()=>app.exit(4))
+            void verify().catch(async error=>{
+              if(test&&error.message.startsWith('Missing share phase'))await writeFile(join(smoke,'share-phase.txt'),error.message)
+              app.exit(4)
+            })
           }
         }
       },fixture,target)
@@ -282,6 +285,36 @@ else {
             await wait(100)
           }
           if(!await child.webContents.executeJavaScript("document.getElementById('mode').value==='pi' && !!document.getElementById('address').value"))throw Error()
+          if(process.env.TELEMONO_SHARE_TEST==='1'){
+            const run=code=>child.webContents.executeJavaScript(code)
+            async function phase(name){
+              for(let i=0;i<90;i++){
+                if(await run("document.getElementById('receipt').dataset.phase==="+JSON.stringify(name)))return
+                await wait(100)
+              }
+              throw Error('Missing share phase '+name+' '+await run("document.getElementById('receipt').dataset.phase"))
+            }
+            await phase('idle')
+            const click=()=>run("document.getElementById('share').click()")
+            await click()
+            await phase('ready')
+            await writeFile(join(smoke,'share.png'),(await child.webContents.capturePage()).resize({width:380}).toPNG())
+            await click()
+            await phase('idle')
+            await click()
+            await phase('ready')
+            await wc.executeJavaScript("input.value='CHECK_SHARED_FOLDER';input.dispatchEvent(new Event('input'));document.querySelector('form').requestSubmit()")
+            await phase('done')
+            for(let i=0;i<60;i++){
+              if(await wc.executeJavaScript("document.querySelector('#feed .assistant')?.textContent==='SHARED_OK'")){
+                await writeFile(join(smoke,'pi-check.json'),JSON.stringify({test:true,backend,shared:true}))
+                tunnel.close()
+                return app.exit(0)
+              }
+              await wait(150)
+            }
+            throw Error('Missing device reply')
+          }
           child.close()
           const handoff=process.env.TELEMONO_HANDOFF==='1'
           const expected=handoff?['紧接着问','收到后续消息。','再聊别的','换个话题继续。']:['再聊别的','换个话题继续。']
