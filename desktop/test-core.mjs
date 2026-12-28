@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 const home=await mkdtemp(join(tmpdir(),'telemono-ui-'))
-const service=await serve(home,resolve('deepseek-harness'),true)
+const service=await serve(home,resolve(process.env.TELEMONO_DSH||'deepseek-harness'),true)
 try{
   const child=spawn((process.env.TELEMONO_ELECTRON||process.env.LIUSHENG_ELECTRON)||'E:/hardware-agent/node_modules/electron/dist/electron.exe',
     [...((process.env.TELEMONO_ELECTRON||process.env.LIUSHENG_ELECTRON)?[]:[resolve('desktop')]),'--verify-pi'],

@@ -6,6 +6,7 @@ const cwd=resolve(import.meta.dirname,'..')
 const source=process.env.TELEMONO_DSH?sourcePath():join(cwd,'deepseek-harness')
 if(!existsSync(join(cwd,'protocol/test.mjs')))throw Error('Full compatibility tests require the Telemono source checkout')
 for(const args of [
+  ['--test','personal-agent-bundle/tests/upstream-history.mjs'],
   ['core/index.mjs','doctor','--ui','--execution'],
   ['--test','desktop/archive.test.mjs','core/adapter.test.mjs','plugins/inspect.test.mjs'],
   ['core/device.test.mjs'],['core/test.mjs'],['core/environment.test.mjs'],['core/pairing.test.mjs'],['core/qr.test.mjs'],['protocol/test.mjs'],['core/ui.test.mjs'],['core/mobile.test.mjs']
