@@ -63,7 +63,7 @@ SDK 里最值得借的设计是将某些正确性约束移出模型。比如晚�
 
 ## 4 · 现有程序的可复现实验
 
-LINAR 现有代码在 [调度器](E:/EchoLily/agent/orchestrator/memory_extractor.py#L22) 取会话轮次，在 [提取器](E:/EchoLily/agent/memory/extractor.py#L87) 按轮次差判断，随后由 [编译器](E:/EchoLily/agent/memory/compiler.py#L195) 分配到 USR.md 和 AGT.md。长时间单轮工具工作可能产生大量消息却不触发提取。要把“压根没写入”和“写入后污染回答”分开追踪。没有这次运行的遥测，无法追认当初 Hermes 混乱的唯一原因。
+LINAR 的调度器读取会话轮次，提取器按轮次差判断是否提取，编译器再将结果分配到 USR.md 和 AGT.md。长时间单轮工具工作可能产生大量消息却不触发提取。要把“压根没写入”和“写入后污染回答”分开追踪。没有这次运行的遥测，无法追认当初 Hermes 混乱的唯一原因。
 
 个人 DSH 的 [selectTopics](../../personal-agent-bundle/topics.mjs#L84) 用最后一条用户消息匹配别名，处理重名及英文词边界，最多选三个话题，按摘要回执消除已见版本。这个机制是可用的精确检索对照。现有人工确认笔记还可以作为可信来源，日常自动候选应当另存并可撤回。
 
