@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
-import {sessionLink,coreIdentity} from './client.mjs'
+import {sessionLink,coreIdentity,retryDelay} from './client.mjs'
 import {gateway} from '../mobile/gateway.mjs'
 
 test('desktop gateway only supplies Core identity on the authenticated route',async()=>{
@@ -19,27 +19,45 @@ test('desktop gateway only supplies Core identity on the authenticated route',as
   }finally{server.closeAllConnections();server.close()}
 })
 
-test('reconnection cannot switch identity or downgrade after the first handshake',{timeout:6000},async()=>{
+for(const replacement of [randomUUID(),undefined,'invalid','rejected']){
+test('stop reconnecting after identity change: '+(replacement===undefined?'downgrade':replacement.length===36?'changed':replacement),{timeout:6000},async()=>{
   const original=randomUUID()
   assert.equal(coreIdentity(undefined),null)
   assert.throws(()=>coreIdentity('invalid'))
-  const seen=[],ids=[original,randomUUID(),undefined]
+  const seen=[],ids=[original,replacement]
   let attempts=0,lostCount=0
   const done=Promise.withResolvers()
   const link=sessionLink((type,data)=>{
     if(type==='page')seen.push(data)
-    if(type==='offline'&&++lostCount===3)done.resolve()
+    if(type==='offline'&&++lostCount===2)done.resolve(data)
   },(receive,lost)=>{
     const coreId=ids[attempts++]
     return {close(){},send({method,id}){
+      if(coreId==='rejected')return queueMicrotask(()=>receive({jsonrpc:'2.0',id,error:{code:-32001}}))
       const result=method==='hello'?{version:1,backend:'telemono-core',coreId,sessionId:'same',reset:true,page:{seq:2,start:0,items:[]}}:{ok:true}
       queueMicrotask(()=>receive({jsonrpc:'2.0',id,result}))
       if(method==='ping')setImmediate(lost)
     }}
   })
   try{
-    await done.promise
+    assert.equal(await done.promise,'identity')
+    assert.equal(attempts,2)
     assert.equal(seen.length,1)
     assert.throws(()=>link.call('prompt'))
   }finally{link.close()}
+})
+}
+
+test('backoff is bounded and explicit security failures do not retry',()=>{
+  for(const reason of ['identity','auth','certificate','manual','incompatible','unknown'])
+    assert.equal(retryDelay(reason,0,0),null)
+  assert.equal(retryDelay('timeout',0,0),250)
+  assert.equal(retryDelay('transport',1,0.333),666)
+  assert.equal(retryDelay('transport',5,1),16000)
+  assert.equal(retryDelay('transport',6,1),30000)
+  assert.equal(retryDelay('transport',Number.MAX_SAFE_INTEGER,0),15000)
+  for(const invalid of [-1,NaN,Infinity,'0',null]){
+    assert.equal(retryDelay('transport',invalid,1),null)
+    assert.equal(retryDelay('transport',0,invalid),null)
+  }
 })

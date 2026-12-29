@@ -5,7 +5,7 @@
 | 入口 | 本版已实现 | 使用说明 |
 | --- | --- | --- |
 | telemono-core 0.12.0 | 纯 CLI 与可选工作台，显式 SSH 执行环境和工具目标选择 | [Core](core/README.md) |
-| telemono-desktop 0.10.0 | 本机历史与离线检索、首次选择工作空间、Ctrl+, 连接设置、SSH 主机诊断、Windows 本机工作台 | [桌面端](desktop/README.md) |
+| telemono-desktop 0.10.1 | 本机历史与多关键词检索、首次选择工作空间、Ctrl+, 连接设置、SSH 主机诊断、Windows 本机工作台 | [桌面端](desktop/README.md) |
 | Telemono Android 0.3.1 / iPad PWA | Core 完整界面或旧 Web Host，Android 可用专用局域网包 | [移动端](mobile/README.md) |
 
 [架构与插件兼容决策](docs/ARCHITECTURE.md) · [端到端协议 v1](protocol/README.md)

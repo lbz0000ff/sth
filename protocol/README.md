@@ -4,6 +4,8 @@ Windows 0.6 通过已验证的 SSH 会话在树莓派启动一个 bridge.mjs，�
 
 ## 共用客户端
 
+精简客户端对临时传输故障采用带随机抖动的指数退避，首次等待 250–500 毫秒，最长 30 秒，收到 ping 后清零。握手发现身份变化、无效身份或协议不兼容时停止自动重连。新版桥用 -32001 表示身份不符，旧桥的通用拒绝仍按暂时不可用处理，不能据此判断具体原因。
+
 client.mjs 无 Node 或 Electron 依赖。sessionLink(emit, open) 返回 call(method, params) 与 close()。open(receive, lost) 同步返回含 send(frame) 和 close() 的对象，异步调用 receive(解析后的对象) 或 lost()。传输层负责认证、分帧和连接期间发送缓冲。桌面示例在 desktop/core-link.mjs。移动端可实现相同接口，未接入现有 WebView。
 
 emit 依次处理 page、tasks、online、offline 等事件。online 携带心跳往返毫秒数。page.reset 为真时替换历史，否则追加。断线按 750 ms 开始退避，最长 15 秒，内存保留游标，进程重启重新取最近一页。未确认的写入不会自动重发。每次调用超时 15 秒。下层 client(send,onEvent) 允许自行管理生命周期。

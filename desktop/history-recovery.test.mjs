@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {archive,checkedHistory,repairArchive} from './archive.mjs'
+import {sessionLink} from '../protocol/client.mjs'
 
 const request={host:'A',session:'S',generation:3,cursor:4}
 const page={start:4,seq:7,items:[{seq:5,role:'user',text:'hello'}]}
@@ -28,6 +29,37 @@ test('manual and automatic catch-up reject misattributed, malformed and stalled 
   }
   let live=true
   await repairArchive(db,'A','S',async()=>{live=false;return page},()=>live)
+})
+
+test('a late transport callback cannot satisfy a new history request after reconnect',{timeout:4000},async t=>{
+  const connections=[]
+  let online=Promise.withResolvers(),generation=0
+  const link=sessionLink(type=>{
+    if(type==='offline')generation++
+    if(type==='online')online.resolve()
+  },(receive,lost)=>{
+    const transport={lost,close(){},send({method,id}){
+      const reply=result=>receive({jsonrpc:'2.0',id,result})
+      if(method==='history'){transport.reply=reply;return}
+      queueMicrotask(()=>reply(method==='hello'?{backend:'telemono-core',version:1,
+        sessionId:'S',reset:true,page}:{ok:true}))
+    }}
+    connections.push(transport)
+    return transport
+  })
+  t.after(()=>link.close())
+  await online.promise
+  const active=()=>({...request,generation})
+  const load=()=>checkedHistory(active(),active,after=>link.call('history',{after}))
+  const old=load()
+  online=Promise.withResolvers()
+  connections[0].lost()
+  await assert.rejects(old,/disconnected/)
+  await online.promise
+  const fresh=load()
+  connections[0].reply({...page,seq:99})
+  connections[1].reply(page)
+  assert.equal((await fresh).seq,7)
 })
 
 test('offline search normalizes all words, paginates, and isolates hosts and sessions',async t=>{

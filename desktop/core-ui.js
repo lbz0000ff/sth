@@ -113,7 +113,9 @@ api.listen((type,value)=>{
   if(type==='online'||type==='offline'){
     ready=type==='online'
     if(!ready)historyVersion++
-    $('#link').textContent=ready?'精简会话 · '+value+' ms':'连接中断，正在重连…'
+    $('#link').textContent=ready?'精简会话 · '+value+' ms':
+      value==='identity'?'主机身份异常，已停止重连，请核对连接设置':
+      value==='incompatible'?'主机版本不兼容，已停止重连':'连接中断，正在重连…'
     document.body.dataset.ready=String(ready)
     update()
   }

@@ -76,7 +76,10 @@ lines.on('line',line=>{
       if(req.jsonrpc!=='2.0'||!Number.isSafeInteger(req.id))throw Error()
       id=req.id
       write({id,result:await dispatch(req.method,req.params||{})})
-    }catch{write({id,error:{code:-32000,message:'Request rejected or Core unavailable'}})}
+    }catch(error){
+      const code=error?.message==='Core changed'?-32001:-32000
+      write({id,error:{code,message:'Request rejected or Core unavailable'}})
+    }
     finally{queued--}
   })
 })

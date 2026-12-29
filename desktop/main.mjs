@@ -262,7 +262,10 @@ else {
         if(type==='online')void syncHistory()
         wc.send('core:event',type,value)
         if(type==='tasks')notices.sync(value.tasks.filter(t=>t.unread).map(t=>t.id))
-        if(type==='offline'){latency=undefined;state('Core 连接中断，正在重试')}
+        if(type==='offline'){
+          latency=undefined
+          state(value?'连接已暂停，请检查主机身份和版本':'Core 连接中断，正在重试')
+        }
         if(type==='online'){
           latency=value
           state(route?route+' · 已连接':'Core 已连接')

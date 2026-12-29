@@ -34,7 +34,7 @@ export function client(send,onEvent){
       if(!w)return
       pending.delete(frame.id)
       clearTimeout(w.timer)
-      if(frame.error)w.reject(Error('rejected'))
+      if(frame.error)w.reject(Error(frame.error.code===-32001?'Core changed':'rejected'))
       else w.resolve(frame.result)
     },
     close(){
@@ -47,12 +47,19 @@ export function client(send,onEvent){
 
 // open(receive, lost) returns a connected transport with send(frame) and close().
 // Deliver incoming frames asynchronously. Each reconnect gets a new transport.
+export function retryDelay(reason,attempt,random=Math.random()){
+  if(!['timeout','transport'].includes(reason)||!Number.isSafeInteger(attempt)||attempt<0||
+    !Number.isFinite(random)||random<0||random>1)return null
+  const cap=attempt>=6?30000:500*2**attempt
+  return Math.floor(cap*(0.5+0.5*random))
+}
+
 export function sessionLink(emit,open){
   let active,api,coreId,sessionId,cursor,retry,heartbeat,stopped=false,attempt=0,ready=false
   function connect(){
     if(stopped)return
     const token=active={}
-    function lost(){
+    function lost(error){
       if(active!==token)return
       active=null
       ready=false
@@ -60,8 +67,11 @@ export function sessionLink(emit,open){
       api.close()
       token.transport?.close()
       if(stopped)return
-      emit('offline')
-      retry=setTimeout(connect,Math.min(15000,750*2**Math.min(attempt++,5)))
+      const reason=['Core changed','Invalid Core identity'].includes(error?.message)?'identity':
+        error?.message==='incompatible'?'incompatible':error?.message==='timeout'?'timeout':'transport'
+      const delay=retryDelay(reason,attempt++)
+      emit('offline',delay===null?reason:undefined)
+      if(!stopped&&delay!==null)retry=setTimeout(connect,delay)
     }
     function apply(page,reset=false){
       if(!reset&&page.start!==cursor)return lost()
@@ -83,7 +93,12 @@ export function sessionLink(emit,open){
     }catch{return lost()}
     async function ping(){
       const start=performance.now()
-      try{await rpc.call('ping');if(active===token)emit('online',Math.round(performance.now()-start))}catch{lost()}
+      try{
+        await rpc.call('ping')
+        if(active!==token)return
+        attempt=0
+        emit('online',Math.round(performance.now()-start))
+      }catch(error){lost(error)}
     }
     rpc.hello({sessionId,cursor,coreId:coreId??undefined}).then(r=>{
       if(active!==token)return
@@ -98,7 +113,6 @@ export function sessionLink(emit,open){
       ready=true
       for(const frame of early)notify(frame)
       if(active!==token)return
-      attempt=0
       void ping()
       heartbeat=setInterval(ping,20000)
     }).catch(lost)
