@@ -405,9 +405,21 @@ async function apply(ctx) {
   function openModelSettings() {
     openNativeSettings(/模型|Models/i)
   }
-  const alerts = createTaskAlerts(window, () => {
-    if (snapshot.mode === 'chat' && !snapshot.dialog) dialog({ kind: 'tasks' })
-  })
+  function openTaskNotice(){
+    if(snapshot.mode!=='chat')home()
+    dialog({kind:'tasks'})
+  }
+  window.addEventListener('telemono:open-tasks',openTaskNotice,{signal})
+  const alerts = createTaskAlerts(window,openTaskNotice)
+  let lastUnread
+  function publishUnread(){
+    if(!root.hasAttribute('data-telemono-archive')||snapshot.connection!=='ready')return
+    const ids=snapshot.tasks.filter(t=>t.unread).map(t=>t.id).sort()
+    const key=JSON.stringify(ids)
+    if(key===lastUnread)return
+    lastUnread=key
+    window.dispatchEvent(new CustomEvent('telemono:unread',{detail:ids}))
+  }
   function fillPrompt(text, append = true) {
     const binding = ctx.sessions.binding(snapshot.main)
     if (!binding || selected() !== snapshot.main) return false
@@ -482,6 +494,7 @@ async function apply(ctx) {
   update(readDockState())
   let stopHistory
   function enableHistory(){
+    publishUnread()
     if(!stopHistory&&root.hasAttribute('data-telemono-archive')){
       stopHistory=observeHistory(ctx.sessions,page=>window.dispatchEvent(new CustomEvent('telemono:history',{detail:page})))
     }
@@ -568,6 +581,7 @@ async function apply(ctx) {
             topicHints: frame.topicHints ?? [],
             connection: 'ready',
           })
+          publishUnread()
           alerts.sync(frame.tasks)
           delay = 800
         }

@@ -46,3 +46,7 @@ Telemono 同名版本可退出托盘后运行 Install.cmd 更新。安装器在�
 Windows 在仓库根目录运行 node core/mobile.test.mjs --handoff，或 npm --prefix core run compat -- --handoff。默认用 desktop 内安装的 Electron。外部开发运行时用 TELEMONO_ELECTRON_DEV 指定 electron.exe，已打包版本用 TELEMONO_ELECTRON 指定当前代码构建出的 Telemono.exe。TELEMONO_DSH 可指定独立上游目录。
 
 隔离的手机浏览器发送首条消息并断网，隐藏的 Windows 精简窗口读取上文并回复，再打开本机历史检查这两轮的顺序。独立平板浏览器接收回复，手机恢复后检查两端主会话、去重、离线重开和撤销配对。使用本机协议桥和模拟模型，不经过真实 SSH、蜂窝网络或 iPadOS。
+
+## 新版任务通知
+
+新版个人插件和精简模式按未读任务 ID 变化发出通知。旧插件仍依赖聊天页提示。首次连接不重放，运行中重连后合并提醒新增未读，其他设备已读时关闭对应通知。点击通知打开任务列表。系统通知不包含任务标题或正文。

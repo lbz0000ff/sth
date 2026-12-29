@@ -382,6 +382,14 @@ try {
     await button('关闭').click()
     await page.waitForFunction(expected=>document.body.hasAttribute('data-ds-dark-theme')===expected,dark)
     const other=await page.context().newPage()
+    await other.addInitScript(()=>{
+      window.taskSnapshots=[]
+      window.addEventListener('telemono:unread',e=>window.taskSnapshots.push(e.detail))
+      document.addEventListener('DOMContentLoaded',()=>{
+        document.documentElement.setAttribute('data-telemono-archive','')
+        window.dispatchEvent(new Event('telemono:archive-ready'))
+      },{once:true})
+    })
     await other.goto(origin)
     await other.locator('.pa-presence').filter({hasText:'进行中'}).waitFor({timeout:12000})
     const y=await top()
@@ -389,6 +397,8 @@ try {
     await writeFile(join(dshHome,'finish'),'done')
     await page.locator('.pa-glance').waitFor()
     await other.locator('.pa-glance').waitFor({timeout:5000})
+    await other.waitForFunction(()=>window.taskSnapshots.at(-1)?.length===1)
+    assert.deepEqual(await other.evaluate(()=>window.taskSnapshots.map(ids=>ids.length)),[0,1])
     await verifyHistory(other)
 
     await button('稍后查看',other).click()
@@ -401,6 +411,8 @@ try {
     await page.locator('.pa-glance-open').click()
     await page.locator('.pa-dialog .pa-result').filter({hasText:'测试结果：使用本地 SSD。'}).waitFor()
     await other.locator('.pa-glance').waitFor({state:'detached',timeout:5000})
+    await other.waitForFunction(()=>window.taskSnapshots.at(-1)?.length===0)
+    assert.deepEqual(await other.evaluate(()=>window.taskSnapshots.map(ids=>ids.length)),[1,0])
     await capture('result')
     await button('结果存为话题').click()
     await page.locator('[name=aliases]').waitFor()

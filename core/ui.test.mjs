@@ -50,6 +50,19 @@ try{
   console.log('PASS CLI reply in full UI')
   page.setDefaultTimeout(9000)
   const button=name=>page.getByRole('button',{name,exact:true}).first()
+  const unread=await page.evaluate(()=>{
+    let snapshot
+    window.addEventListener('telemono:unread',event=>{snapshot=event.detail},{once:true})
+    document.documentElement.setAttribute('data-telemono-archive','')
+    window.dispatchEvent(new Event('telemono:archive-ready'))
+    window.dispatchEvent(new Event('telemono:open-tasks'))
+    return snapshot
+  })
+  assert.deepEqual(unread,[])
+  await page.locator('.pa-dialog[data-panel="tasks"]').waitFor()
+  await button('主对话').click()
+  await page.locator('.pa-dialog').waitFor({state:'detached'})
+  console.log('PASS native unread baseline and notification click opens task list')
   await button('提醒一览').click()
   await page.locator('.pa-agenda h2').waitFor()
   await button('返回').click()

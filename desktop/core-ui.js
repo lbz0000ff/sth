@@ -104,6 +104,7 @@ $('form').onsubmit=async e=>{
   }
 }
 api.listen((type,value)=>{
+  if(type==='open-tasks')panel('tasks')
   if(type==='page')page(value)
   if(type==='online'||type==='offline'){
     ready=type==='online'

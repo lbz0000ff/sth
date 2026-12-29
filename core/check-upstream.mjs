@@ -8,7 +8,7 @@ if(!existsSync(join(cwd,'protocol/test.mjs')))throw Error('Full compatibility te
 for(const args of [
   ['--test','personal-agent-bundle/tests/upstream-history.mjs'],
   ['core/index.mjs','doctor','--ui','--execution','--fixture'],
-  ['--test','desktop/archive.test.mjs','protocol/identity.test.mjs','core/adapter.test.mjs','core/exec-host.test.mjs','plugins/inspect.test.mjs'],
+  ['--test','desktop/archive.test.mjs','desktop/task-notices.test.mjs','protocol/identity.test.mjs','core/adapter.test.mjs','core/exec-host.test.mjs','plugins/inspect.test.mjs'],
   ['core/device.test.mjs'],['core/device-share.test.mjs'],['core/test.mjs'],['core/environment.test.mjs'],['core/pairing.test.mjs'],['core/qr.test.mjs'],['protocol/test.mjs'],['core/ui.test.mjs'],['core/mobile.test.mjs',...(process.argv.includes('--handoff')?['--handoff']:[])]
 ]){
   const result=spawnSync(process.execPath,args,{cwd,env:{...process.env,TELEMONO_DSH:source},windowsHide:true,stdio:'inherit'})

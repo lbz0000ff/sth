@@ -1,3 +1,4 @@
+import {taskNotices} from './task-notices.mjs'
 import {archive,repairArchive} from './archive.mjs'
 import {app,safeStorage,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain,nativeTheme} from 'electron'
 import {join} from 'node:path'
@@ -132,6 +133,22 @@ else {
         savePage({sessionId:page.sessionId,items:page.items})
       }
     })
+    const notices=taskNotices({
+      focused:()=>smoke||quitting||win.isDestroyed()||win.isFocused(),
+      notify:()=>new Notification({title:'Telemono',body:'后台任务有新进展，点击查看。',icon}),
+      open:()=>{
+        if(quitting||wc.isDestroyed())return
+        show()
+        if(pi&&!full)wc.send('core:event','open-tasks')
+        else wc.send('telemono:open-tasks')
+      }
+    })
+    win.on('focus',notices.clear)
+    app.on('before-quit',notices.clear)
+    ipcMain.on('task-snapshot',(e,ids)=>{
+      if(e.sender!==wc||e.senderFrame!==wc.mainFrame||!current||e.senderFrame?.origin!==current)return
+      if(Array.isArray(ids)&&ids.length<=4096&&ids.every(id=>typeof id==='string'&&id.length<=256))notices.sync(ids)
+    })
     ipcMain.on('task-update',e=>{
       if(smoke || e.sender!==wc || !current || e.senderFrame?.origin!==current || win.isFocused() || Date.now()-lastNotice<3000)return
       lastNotice=Date.now()
@@ -230,7 +247,7 @@ else {
       })
       const test=verifyPi && process.env.P8443_FIXTURE==='1'
       const fixture=test?{home:smoke,node:process.env.P8443_NODE,bridge:process.env.P8443_BRIDGE}:null
-      let verified=false,unread,backend
+      let verified=false,backend
       const connectCore=()=>coreLink((type,value)=>{
         if(quitting||wc.isDestroyed())return
         if(type==='identity'){bindHost(value);return}
@@ -240,15 +257,7 @@ else {
         if(type==='offline')generation++
         if(type==='online')void syncHistory()
         wc.send('core:event',type,value)
-        if(type==='tasks'){
-          const next=new Set(value.tasks.filter(t=>t.unread).map(t=>t.id))
-          if(!smoke&&unread&&!win.isFocused()&&[...next].some(id=>!unread.has(id))){
-            const note=new Notification({title:'Telemono',body:'远程主机有新的任务结果。',icon})
-            note.on('click',show)
-            note.show()
-          }
-          unread=next
-        }
+        if(type==='tasks')notices.sync(value.tasks.filter(t=>t.unread).map(t=>t.id))
         if(type==='offline'){latency=undefined;state('Core 连接中断，正在重试')}
         if(type==='online'){
           latency=value

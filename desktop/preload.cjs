@@ -5,12 +5,19 @@ if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
     document.documentElement.setAttribute('data-telemono-archive','')
     window.dispatchEvent(new Event('telemono:archive-ready'))
   }
-  if(document.documentElement)archiveReady()
-  else addEventListener('DOMContentLoaded',archiveReady,{once:true})
   ipcRenderer.on('telemono:transport-ready',()=>window.dispatchEvent(new Event('telemono:transport-ready')))
   // Watch the notice only, never the conversation's streaming text.
-  let previous,nav
+  let previous,nav,structured=false
+  ipcRenderer.on('telemono:open-tasks',()=>window.dispatchEvent(new Event('telemono:open-tasks')))
+  window.addEventListener('telemono:unread',event=>{
+    if(!Array.isArray(event.detail))return
+    structured=true
+    notices.disconnect()
+    attach.disconnect()
+    ipcRenderer.send('task-snapshot',event.detail)
+  })
   function readNotice(){
+    if(structured)return
     const value=nav.querySelector('.pa-glance-open')?.textContent || ''
     if(value && previous!==undefined && value!==previous)ipcRenderer.send('task-update')
     previous=value
@@ -25,6 +32,7 @@ if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
     notices.observe(nav,{childList:true,subtree:true,characterData:true})
   }
   function track(){
+    if(structured)return
     notices.disconnect()
     attach.disconnect()
     previous=undefined
@@ -36,6 +44,9 @@ if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
     new MutationObserver(track).observe(document.documentElement,{attributes:true,attributeFilter:['data-personal-view']})
     track()
   },{once:true})
+
+  if(document.documentElement)archiveReady()
+  else addEventListener('DOMContentLoaded',archiveReady,{once:true})
 
   const tip=document.createElement('div')
   tip.id='ls-tip'
