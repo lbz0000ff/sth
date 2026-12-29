@@ -73,13 +73,16 @@ export function archive(file,vault){
     async read({host,session,before=Number.MAX_SAFE_INTEGER,query=''}){
       if(!valid(before)||typeof query!=='string'||query.length>200)throw Error('Invalid query')
       const stmt=db.prepare('SELECT * FROM messages WHERE host=? AND session=? AND seq<? ORDER BY seq DESC LIMIT 64')
-      const needle=query.normalize('NFKC').toLowerCase().trim(),items=[]
+      const words=query.normalize('NFKC').toLowerCase().split(/\s+/u).filter(Boolean),items=[]
       while(true){
         const rows=stmt.all(host,session,before)
         for(const row of rows){
           const text=decode(row)
           before=row.seq
-          if(needle&&!text.normalize('NFKC').toLowerCase().includes(needle))continue
+          if(words.length){
+            const normalized=text.normalize('NFKC').toLowerCase()
+            if(!words.every(word=>normalized.includes(word)))continue
+          }
           if(items.length===50)return {before:items.at(-1).seq,items:items.reverse()}
           items.push({seq:row.seq,role:row.role,time:row.time,text})
         }
@@ -89,6 +92,26 @@ export function archive(file,vault){
     },
     close(){key.fill(0);db.close()}
   }
+}
+
+// v1 authenticates the host via the transport. Old servers omit page identity.
+export async function checkedHistory(request,active,fetchPage){
+  const {host,session,generation,cursor}=request
+  if(!host||!session||!valid(generation)||!valid(cursor))throw Error('Invalid history request')
+  const page=await fetchPage(cursor)
+  const current=active()
+  if(!current||current.generation!==generation||current.host!==host||current.session!==session)
+    throw Error('Stale history')
+  return validatePage(page,host,session,cursor)
+}
+
+function validatePage(page,host,session,cursor){
+  if(page?.start!==cursor||!valid(page.seq)||page.seq<=cursor||
+    (page.sessionId!==undefined&&page.sessionId!==session)||
+    (page.host!==undefined&&page.host!==host)||!Array.isArray(page.items)||
+    page.items.some(item=>!valid(item?.seq)||item.seq<cursor||item.seq>=page.seq))
+    throw Error('History discontinuity')
+  return {...page,sessionId:session}
 }
 
 // Fill holes between previously visited ranges. Never overwrite the live RPC
@@ -102,8 +125,7 @@ export async function repairArchive(db,host,sessionId,fetchPage,current){
     while(after<row.lo&&current()){
       const page=await fetchPage(after)
       if(!current())return
-      if(page.start!==after||page.seq<=after)throw Error('History discontinuity')
-      db.save(host,{...page,sessionId})
+      db.save(host,validatePage(page,host,sessionId,after))
       after=page.seq
       await yieldLoop()
     }

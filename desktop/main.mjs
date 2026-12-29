@@ -1,5 +1,5 @@
 import {taskNotices} from './task-notices.mjs'
-import {archive,repairArchive} from './archive.mjs'
+import {archive,repairArchive,checkedHistory} from './archive.mjs'
 import {app,safeStorage,BrowserWindow,Menu,Tray,Notification,globalShortcut,ipcMain,nativeTheme} from 'electron'
 import {join} from 'node:path'
 import {readFile,writeFile} from 'node:fs/promises'
@@ -229,6 +229,7 @@ else {
       await win.loadFile(source)
       const url=wc.getURL()
       let sessionId,repairing=false,generation=0
+      const context=()=>quitting?null:{host:hostLabel,session:sessionId,generation}
       async function syncHistory(){
         if(!history||repairing||!sessionId||quitting)return
         const gen=generation
@@ -240,9 +241,12 @@ else {
       }
       ipcMain.handle('core:call',async(event,method,params)=>{
         if(event.sender!==wc||event.senderFrame!==wc.mainFrame||event.senderFrame.url!==url)throw Error('Unknown caller')
-        const session=sessionId
-        const result=await tunnel.call(method,params)
-        if(method==='history'&&session)savePage({...result,sessionId:session})
+        if(method!=='history')return tunnel.call(method,params)
+        const request={...context(),cursor:params?.after}
+        const result=await checkedHistory(request,context,after=>tunnel.call('history',{after}))
+        if(quitting||generation!==request.generation||hostLabel!==request.host||sessionId!==request.session)
+          throw Error('Stale history')
+        savePage(result)
         return result
       })
       const test=verifyPi && process.env.P8443_FIXTURE==='1'
@@ -253,7 +257,7 @@ else {
         if(type==='identity'){bindHost(value);return}
         if(type==='route'){route=value;return}
         if(type==='backend'){backend=value;return}
-        if(type==='page'){if(value.reset)generation++;sessionId=value.sessionId;savePage(value)}
+        if(type==='page'){if(value.reset||sessionId!==value.sessionId)generation++;sessionId=value.sessionId;savePage(value)}
         if(type==='offline')generation++
         if(type==='online')void syncHistory()
         wc.send('core:event',type,value)
@@ -275,6 +279,7 @@ else {
       tunnel=connectCore()
       wc.on('render-process-gone',()=>{
         if(quitting||smoke)return
+        generation++
         tunnel.close()
         setTimeout(async()=>{
           if(quitting||wc.isDestroyed())return

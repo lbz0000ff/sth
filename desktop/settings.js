@@ -58,16 +58,27 @@ call('read').then(info=>{
   if(!info.testing&&(info.host==='pi'||info.host==='full'))$('check').click()
 })
 let threads=[],cursor,reading=0,delay
+$('history').onclose=()=>{reading++;clearTimeout(delay)}
 $('dismiss').onclick=()=>$('history').close()
 $('library').onclick=async()=>{
+  const token=++reading
+  clearTimeout(delay)
+  $('rows').replaceChildren()
+  $('threads').replaceChildren()
+  $('earlier').hidden=true
+  $('query').disabled=true
+  $('summary').textContent='正在读取…'
   $('history').showModal()
   $('query').value=''
   try{
-    threads=await call('sessions')
+    const sessions=await call('sessions')
+    if(token!==reading)return
+    threads=sessions
+    $('query').disabled=false
     $('threads').replaceChildren(...threads.map((s,i)=>new Option(
       (s.label?s.label+' · '+s.host.slice(5,13):s.host)+' · '+new Date(s.updated).toLocaleDateString()+' · '+s.count+' 条 · '+s.session.slice(0,8),i)))
     await showHistory()
-  }catch{$('summary').textContent='无法读取本机历史'}
+  }catch{if(token===reading)$('summary').textContent='无法读取本机历史'}
 }
 async function showHistory(older=false){
   const token=++reading
@@ -80,7 +91,8 @@ async function showHistory(older=false){
   try{
     const result=await call('messages',{host:thread.host,session:thread.session,before:cursor,query:$('query').value})
     if(token!==reading)return
-    const height=box.scrollHeight
+    const anchor=older&&rows.firstElementChild
+    const top=anchor&&anchor.getBoundingClientRect().top
     rows.prepend(...result.items.map(row=>{
       const article=document.createElement('article'),label=document.createElement('small'),p=document.createElement('p')
       label.textContent=(row.role==='user'?'我':'助手')+(row.time?' · '+new Date(row.time).toLocaleString():'')
@@ -91,7 +103,8 @@ async function showHistory(older=false){
     cursor=result.before
     $('earlier').hidden=cursor===undefined
     $('summary').textContent=rows.childElementCount?'已显示 '+rows.childElementCount+' 条':'没有匹配的消息'
-    box.scrollTop=older?box.scrollHeight-height:box.scrollHeight
+    if(anchor)box.scrollTop+=anchor.getBoundingClientRect().top-top
+    else box.scrollTop=box.scrollHeight
   }catch{if(token===reading)$('summary').textContent='读取失败，原记录仍保留。'}
   finally{if(token===reading)$('earlier').disabled=false}
 }

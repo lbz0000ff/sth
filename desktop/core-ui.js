@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s)
 const api=window.p8443,feed=$('#feed'),port=$('#scroll'),input=$('textarea'),hint=$('#hint')
 let ready=false,start=0,session,pending,mode='chat',tasks=[],timer,searchVersion=0
+let historyVersion=0
 const update=()=>{$('#send').disabled=!ready||!!pending||!input.value.trim()}
 function bubble(row){
   const p=document.createElement('p')
@@ -11,6 +12,7 @@ function bubble(row){
 function page(data){
   const bottom=port.scrollHeight-port.scrollTop-port.clientHeight<60
   if(data.reset){
+    historyVersion++
     feed.replaceChildren()
     start=data.start
     if(session&&session!==data.sessionId){pending=null;hint.textContent='主会话已切换，请核对草稿'}
@@ -59,16 +61,18 @@ $('input').oninput=search
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>panel(b.id)
 $('#close').onclick=()=>panel('chat')
 $('#older').onclick=async()=>{
-  const button=$('#older')
+  const button=$('#older'),version=historyVersion
   button.disabled=true
   try{
     const result=await api.call('history',{after:Math.max(0,start-512)})
-    const height=port.scrollHeight
+    if(version!==historyVersion||result.sessionId!==session)return
+    const anchor=feed.firstElementChild
+    const top=anchor?.getBoundingClientRect().top
     feed.prepend(...result.items.filter(x=>x.seq<start).map(bubble))
     start=result.start
     button.hidden=!start
-    port.scrollTop+=port.scrollHeight-height
-  }catch{hint.textContent='暂时无法加载历史'}
+    if(anchor)port.scrollTop+=anchor.getBoundingClientRect().top-top
+  }catch{if(version===historyVersion)hint.textContent='暂时无法加载历史'}
   finally{button.disabled=false}
 }
 input.oninput=update
@@ -108,6 +112,7 @@ api.listen((type,value)=>{
   if(type==='page')page(value)
   if(type==='online'||type==='offline'){
     ready=type==='online'
+    if(!ready)historyVersion++
     $('#link').textContent=ready?'精简会话 · '+value+' ms':'连接中断，正在重连…'
     document.body.dataset.ready=String(ready)
     update()
